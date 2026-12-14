@@ -5,7 +5,8 @@ import ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialOpenOuterWall
 # Smooth wall-side continuation at the full outer seam
 
 The signed outer seam has a smooth wall-side continuation through the zero
-rim in the original normalized pants (X, lines 652–656 and 864–883).
+rim in the original normalized pants
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
 -/
 
 open TauCeti Set Topology TopologicalSpace Manifold
@@ -26,7 +27,7 @@ private abbrev PlaneDiff := ℂ ≃ₘ[ℝ] ℂ
 open private width width_gt turn turn_end wallQ
   from ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 open private trace from ExoticS4.Paper.Manifold.SatelliteCutPantsStrips
-open private rimDirection wallHeightTranslate
+open private wallHeightTranslate
   from ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialOpenOuterWall
 open private radius_disk_eq from ExoticS4.Paper.Manifold.SatelliteEndPantsAnnuli
 
@@ -98,27 +99,28 @@ private theorem wallHeight_eq (e : Bool) (q : fullOuterSeamDomain) (hd : 0 ≤ q
 
 /-- The extension from native phase and signed depth to the opened strip
 undoes winding and rounding, changes to the ray from the corresponding
-puncture, and translates the affine wall height by one half. -/
+puncture, and translates the affine wall height by one half
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def fullOuterWallStripDiffeomorph (e b : Bool) (n : ℤ) (s : I) :
     (Circle × ℝ) ≃ₘ⟮OuterWallModel, OuterWallModel⟯ (Circle × ℝ) :=
   (((Diffeomorph.refl (𝓡 1) Circle ∞).prodCongr (wallHeight e)).trans
     (wallPhaseShear n s)).trans
-      ((rimDirectionDiffeomorph b).symm.prodCongr wallHeightTranslate.symm)
+      ((rimAngleDiffeomorph b).symm.prodCongr wallHeightTranslate.symm)
 
-/-- The strip-coordinate extension agrees with the exact native wall
-parameters, including signed depth zero. -/
+/-- Given a point of nonnegative signed depth, the strip-coordinate extension agrees with
+the native wall parameters, including at the zero rim
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem fullOuterWallStripDiffeomorph_apply_wall (e b : Bool) (n : ℤ) (s : I)
     (q : fullOuterSeamDomain) (hd : 0 ≤ q.val.2) :
     let t := fullOuterSeamWallHeight e q hd
     fullOuterWallStripDiffeomorph e b n s q.val =
-      ((rimDirectionDiffeomorph b).symm (fullOuterSeamUnwoundPhase n s q.val.1 t),
+      ((rimAngleDiffeomorph b).symm (fullOuterSeamUnwoundPhase n s q.val.1 t),
         t.val - 1 / 2) := by
   intro t
-  change ((rimDirectionDiffeomorph b).symm
+  change ((rimAngleDiffeomorph b).symm
     ((wallPhaseExtension n s (wallHeight e q.val.2))⁻¹ * q.val.1),
     wallHeight e q.val.2 - 1 / 2) = _
   rw [show wallHeight e q.val.2 = t.val from wallHeight_eq e q hd, wallPhaseExtension_inv]
-
 
 private theorem openRimParam_wall (x : Ioo (-(2 : ℝ)) 2) (t : I)
     (hx : x.val = t.val - 1 / 2) : (openRimParam x).val = (1, t) := by
@@ -135,23 +137,22 @@ private theorem closedOuterWall_place (p : ℕ) (hp : Odd p) (n : ℤ) (b : Bool
     (x : openStripParameters b) (t : I) (hx : x.val.2 = t.val - 1 / 2)
     (hw : facing b x.val.1 < 1 / 4) :
     (stripHomeomorph p hp n b (toStripSide b x)).val =
-      placementHomeomorph p hp n (wallQ (rimDirectionDiffeomorph b x.val.1) t) := by
+      placementHomeomorph p hp n (wallQ (rimAngleDiffeomorph b x.val.1) t) := by
   apply (placementHomeomorph p hp n).symm.injective
   rw [Homeomorph.symm_apply_apply, Subtype.ext_iff, strip_coordinates,
     openRimParam_wall _ t hx]
   refine Prod.ext (Subtype.ext ?_) rfl
   change (halfAnnulus b (x.val.1, 1)).val.val =
-    2 * (rimDirection b x.val.1 : ℂ)
-  rw [halfAnnulus_outer, (radius_disk_eq b x.val.1).mpr
-    ((chord_lt_rimSlope_iff b x.val.1).mpr hw).le]
-  change ray b x.val.1 (rimRadius b x.val.1) =
-    2 * ((1 / 2 : ℝ) • ray b x.val.1 (rimRadius b x.val.1))
-  rw [Complex.real_smul]
-  push_cast
+    2 * (rimAngleDiffeomorph b x.val.1 : ℂ)
+  rw [halfAnnulus_outer, rimAngleDiffeomorph_coe]
+  have hr : outerRadius b x.val.1 = rimRadius b x.val.1 :=
+    (radius_disk_eq b x.val.1).mpr ((chord_lt_rimSlope_iff b x.val.1).mpr hw).le
+  rw [hr]
   ring
 
 /-- The open full-seam domain on which the extended wall coordinates
-belong to the selected opened pants. -/
+belong to the selected opened pants
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def outerSeamWallBranchDomain (e b : Bool) (n : ℤ) (s : I) : Opens fullOuterSeamDomain :=
   ⟨(fun q : fullOuterSeamDomain ↦ fullOuterWallStripDiffeomorph e b n s q.val) ⁻¹'
     (openStripParameters b : Set _),
@@ -162,14 +163,16 @@ private def wallBranchStrip (e b : Bool) (n : ℤ) (s : I) (q : outerSeamWallBra
     openStripParameters b :=
   ⟨fullOuterWallStripDiffeomorph e b n s q.val.val, q.property⟩
 
-/-- The wall branch extends into the same normalized source pants on an
-open neighborhood of each regular point of the zero rim. -/
+/-- Given a plane diffeomorphism fixing `0` and `1`, the wall branch extends into the normalized
+source pants on an open neighborhood of each regular point of the zero rim
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def outerSeamWallBranch (e b : Bool) (n : ℤ) (s : I) (E : PlaneDiff)
     (h₀ : E 0 = 0) (h₁ : E 1 = 1) (q : outerSeamWallBranchDomain e b n s) : planarPants :=
   normalizedStripPoint E h₀ h₁ b (wallBranchStrip e b n s q)
 
-/-- In opened-pants coordinates the wall branch is smoothly locally
-invertible, including across zero signed depth. -/
+/-- Given a plane diffeomorphism fixing `0` and `1`, the wall branch is a local diffeomorphism
+in the opened-pants coordinates, including at zero signed depth
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem outerSeamWallBranch_local (e b : Bool) (n : ℤ) (s : I) (E : PlaneDiff)
     (h₀ : E 0 = 0) (h₁ : E 1 = 1) :
     IsLocalDiffeomorph OuterWallModel 𝓘(ℝ, ℂ) ∞ (outerSeamWallBranch e b n s E h₀ h₁) := by
@@ -184,8 +187,10 @@ theorem outerSeamWallBranch_local (e b : Bool) (n : ℤ) (s : I) (E : PlaneDiff)
   exact hh.comp (hg := normalizedStripPoint_local E h₀ h₁ b _)
 
 set_option maxRecDepth 4096 in
-/-- The smooth extension equals the actual old rescaled source chart on
-the nonnegative wall side, including at the regular zero rim. -/
+/-- Given a plane diffeomorphism fixing `0` and `1`, the smooth extension agrees with the normalized
+pants replacement for the inverse rescaled source on the nonnegative wall side, including at
+the regular zero rim
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem outerSeamWallBranch_eq_replacement (p : ℕ) (hp : Odd p) (e b : Bool)
     (n : ℤ) (s : I) (E : PlaneDiff) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (q : outerSeamWallBranchDomain e b n s) (hd : 0 ≤ q.val.val.2) :
@@ -197,7 +202,7 @@ theorem outerSeamWallBranch_eq_replacement (p : ℕ) (hp : Odd p) (e b : Bool)
   let x := wallBranchStrip e b n s q
   let C := normalizedChart p hp n s b E
   let z := outerSeamWallBranch e b n s E h₀ h₁ q
-  have hx : x.val = ((rimDirectionDiffeomorph b).symm w, t.val - 1 / 2) :=
+  have hx : x.val = ((rimAngleDiffeomorph b).symm w, t.val - 1 / 2) :=
     fullOuterWallStripDiffeomorph_apply_wall e b n s q.val hd
   have ht : |x.val.2| ≤ 1 / 2 := by
     rw [hx, abs_le]
@@ -209,10 +214,10 @@ theorem outerSeamWallBranch_eq_replacement (p : ℕ) (hp : Odd p) (e b : Bool)
     rw [normalizedChart_strip_symm, closedOuterWall_place p hp n b x t (congrArg Prod.snd hx) hw,
       fullOuterSeamSourcePoint_wall p hp e n s q.val hd]
     change physicalAmbient p hp n s
-      (placementHomeomorph p hp n (wallQ (rimDirectionDiffeomorph b x.val.1) t)) =
+      (placementHomeomorph p hp n (wallQ (rimAngleDiffeomorph b x.val.1) t)) =
         physicalAmbient p hp n s (placementHomeomorph p hp n (wallQ w t))
-    rw [show x.val.1 = (rimDirectionDiffeomorph b).symm w from congrArg Prod.fst hx,
-      (rimDirectionDiffeomorph b).apply_symm_apply]
+    rw [show x.val.1 = (rimAngleDiffeomorph b).symm w from congrArg Prod.fst hx,
+      (rimAngleDiffeomorph b).apply_symm_apply]
   have hz : z.val ∈ C.target := by
     rw [normalizedChart_target p hp n s b E h₀ h₁]
     exact z.property
@@ -225,13 +230,13 @@ theorem outerSeamWallBranch_eq_replacement (p : ℕ) (hp : Odd p) (e b : Bool)
   rw [fullOuterSeamPantsReplacement_val p hp e b n s E hq, ← he]
   exact C.right_inv hz
 
-
-/-- At signed depth zero the full wall extension retains the native phase
-before changing to the direction of a ray from the puncture. -/
+/-- Given a point at zero signed depth, the full wall extension retains the native phase
+before changing to the direction of a ray from the puncture
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem fullOuterWallStripDiffeomorph_apply_zero (e b : Bool) (n : ℤ) (s : I)
     (q : fullOuterSeamDomain) (hd : q.val.2 = 0) :
     fullOuterWallStripDiffeomorph e b n s q.val =
-      ((rimDirectionDiffeomorph b).symm q.val.1, (endpointHeight e : ℝ) - 1 / 2) := by
+      ((rimAngleDiffeomorph b).symm q.val.1, (endpointHeight e : ℝ) - 1 / 2) := by
   have ht : fullOuterSeamWallHeight e q (le_of_eq hd.symm) = endpointHeight e := by
     apply Subtype.ext
     rw [fullOuterSeamWallHeight_val, hd]
@@ -243,9 +248,9 @@ theorem fullOuterWallStripDiffeomorph_apply_zero (e b : Bool) (n : ℤ) (s : I)
   rw [fullOuterSeamUnwoundPhase, hturn, Circle.exp_zero, inv_one, one_mul]
   cases e <;> simp [endpointHeight]
 
-private theorem inverseRimDirection_facing (b : Bool) (w : Circle)
+private theorem inverseRimAngle_facing (b : Bool) (w : Circle)
     (hw : if b then 1 / 4 < (w : ℂ).re else (w : ℂ).re < 1 / 4) :
-    facing b ((rimDirectionDiffeomorph b).symm w) < 1 / 4 := by
+    facing b ((rimAngleDiffeomorph b).symm w) < 1 / 4 := by
   have hre : (2 * (w : ℂ)).re = 2 * (w : ℂ).re := Complex.re_ofReal_mul _ _
   have hhalf : inHalf b (2 * (w : ℂ)) := by
     cases b <;> simp only [inHalf, Bool.false_eq_true, ite_false, ite_true] at hw ⊢ <;>
@@ -266,25 +271,24 @@ private theorem inverseRimDirection_facing (b : Bool) (w : Circle)
     have heq := (halfAnnulus_on_chord b u).mpr h
     rw [he, hre] at heq
     cases b <;> simp only [Bool.false_eq_true, ite_false, ite_true] at hw <;> linarith
-  have heq : rimDirectionDiffeomorph b u = w := by
+  have heq : rimAngleDiffeomorph b u = w := by
     apply Subtype.ext
     have hr : outerRadius b u = rimRadius b u :=
       (radius_disk_eq b u).mpr ((chord_lt_rimSlope_iff b u).mpr hu).le
-    change (1 / 2 : ℝ) • ray b u (rimRadius b u) = (w : ℂ)
-    rw [← hr, ← halfAnnulus_outer, he, Complex.real_smul]
-    push_cast
+    rw [rimAngleDiffeomorph_coe, ← hr, ← halfAnnulus_outer, he]
     ring
-  rwa [← heq, (rimDirectionDiffeomorph b).symm_apply_apply]
+  rwa [← heq, (rimAngleDiffeomorph b).symm_apply_apply]
 
-/-- Every regular point of the actual zero rim belongs to the domain of
-the smooth wall continuation in its strict-side normalized pants. -/
+/-- Given a point at zero signed depth whose native phase is strictly on the chosen side of the
+separating chord, the point belongs to the domain of the smooth wall extension
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem outerSeamWallBranchDomain_mem_zero (e b : Bool) (n : ℤ) (s : I)
     (q : fullOuterSeamDomain) (hd : q.val.2 = 0)
     (hw : if b then 1 / 4 < (q.val.1 : ℂ).re else (q.val.1 : ℂ).re < 1 / 4) :
     q ∈ outerSeamWallBranchDomain e b n s := by
   change fullOuterWallStripDiffeomorph e b n s q.val ∈ openStripParameters b
   rw [fullOuterWallStripDiffeomorph_apply_zero e b n s q hd]
-  refine ⟨?_, fun hh ↦ (inverseRimDirection_facing b q.val.1 hw).not_ge hh.1⟩
+  refine ⟨?_, fun hh ↦ (inverseRimAngle_facing b q.val.1 hw).not_ge hh.1⟩
   cases e <;> norm_num [endpointHeight]
 
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants

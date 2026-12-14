@@ -1,5 +1,5 @@
-import ExoticS4.Paper.Manifold.SatelliteBoundaryRadialRescaledComparison
-import ExoticS4.Paper.Manifold.SatelliteRadialOuterCut
+import ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialOpenOuterWall
+import ExoticS4.Paper.Manifold.SatelliteIntrinsicFullOuterSeam
 import ExoticS4.Paper.Manifold.SatelliteRadialOuterNativeTransition
 
 /-!
@@ -8,7 +8,7 @@ import ExoticS4.Paper.Manifold.SatelliteRadialOuterNativeTransition
 On the untwisted lower outer seam, the opened square has the same parameter
 speed along the end and wall edges. The corresponding physical normal
 derivatives in the rounded outer strip can be compared at the chord
-coordinate one third (X, lines 652–656 and 864–883).
+coordinate one third (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883).
 -/
 
 open TauCeti Set Filter Topology Manifold
@@ -22,8 +22,12 @@ open EndPantsAnnuli SeparatingSlit DrilledTube CornerRounding StandardMarking
 open AnnulusEndpoint BarAtlas SmoothRadialModel
 
 open private trace trace_on_end trace_on_outer from ExoticS4.Paper.Manifold.SatelliteCutPantsStrips
+open private outerWall_place outerWall_rescaling
+  from ExoticS4.Paper.Manifold.SatelliteIntrinsicRadialOpenOuterWall
+open private turn from ExoticS4.Paper.Manifold.SatelliteRoundedCuff
 
-/-- The selected rim angle at the lower end of the untwisted outer wall. -/
+/-- The selected rim angle at the lower end of the untwisted outer wall
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def radialOuterSeamAngle : Circle := corePhase true (1 / 3)
 
 private theorem radialOuterSeamAngle_re : (radialOuterSeamAngle : ℂ).re = 1 / 6 := by
@@ -32,7 +36,8 @@ private theorem radialOuterSeamAngle_re : (radialOuterSeamAngle : ℂ).re = 1 / 
   rw [Real.cos_arccos (by norm_num) (by norm_num)]
   norm_num
 
-/-- A signed neighborhood in the open perimeter parameter at the lower outer corner. -/
+/-- A signed neighborhood in the open perimeter parameter at the lower outer corner
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def radialOuterSeamInterval : Set ℝ := Ioo (-(1 / 1024)) (1 / 1024)
 
 private def outerSeamLevel (d : radialOuterSeamInterval) : Height :=
@@ -94,7 +99,9 @@ private theorem outerSeamPhysical_mem (p : ℕ) (hp : Odd p)
   rw [normalizedChart_source, ← physicalAmbient_initial p hp 0 (outerSeamPhysical p hp d)]
   exact (roundCutSide p hp 0 0 false (stripHomeomorph p hp 0 false (outerSeamStrip d))).property
 
-/-- The point of the normalized standard pants at the given opened-square parameter. -/
+/-- Given a plane diffeomorphism fixing `0` and `1`, the normalized standard pants point
+at the given opened-square parameter
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def radialOuterSeamPantsPoint (p : ℕ) (hp : Odd p)
     (e : ℂ ≃ₘ[ℝ] ℂ) (e₀ : e 0 = 0) (e₁ : e 1 = 1) (d : radialOuterSeamInterval) :
     planarPants :=
@@ -103,13 +110,15 @@ def radialOuterSeamPantsPoint (p : ℕ) (hp : Odd p)
     rw [← normalizedChart_target p hp 0 0 false e e₀ e₁]
     exact (normalizedChart p hp 0 0 false e).map_source (outerSeamPhysical_mem p hp e d)⟩
 
-/-- The real extension of the normalized opened-square curve near the lower outer seam. -/
+/-- The real extension of the normalized opened-square curve near the lower outer seam
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def radialOuterSeamPantsCurve (e : ℂ ≃ₘ[ℝ] ℂ) (d : ℝ) : ℂ :=
   e ((1 - sectorCollapse ((((2 + (d - 1 / 2)) / (2 - (d - 1 / 2)) : ℝ) : ℂ) *
     (radialOuterSeamAngle : ℂ)))⁻¹)
 
-/-- At the outer seam the opened-square curve uses the unchanged angular
-coordinate and the smooth normalized Möbius parameter. -/
+/-- Given a plane diffeomorphism fixing `0` and `1`, the opened-square curve at the outer seam
+uses the unchanged angular coordinate and the smooth normalized Möbius parameter
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem radialOuterSeamPantsPoint_coe (p : ℕ) (hp : Odd p)
     (e : ℂ ≃ₘ[ℝ] ℂ) (e₀ : e 0 = 0) (e₁ : e 1 = 1) (d : radialOuterSeamInterval) :
     (radialOuterSeamPantsPoint p hp e e₀ e₁ d).val = radialOuterSeamPantsCurve e d.val := by
@@ -127,7 +136,8 @@ theorem radialOuterSeamPantsPoint_coe (p : ℕ) (hp : Odd p)
 
 open private sector_radial from ExoticS4.Paper.Manifold.SatelliteCutPantsPlane
 
-/-- The normalized source curve is smooth across the opened-square seam. -/
+/-- The normalized source curve is smooth across the opened-square seam
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem radialOuterSeamPantsCurve_smooth (e : ℂ ≃ₘ[ℝ] ℂ) :
     ContDiffAt ℝ ∞ (radialOuterSeamPantsCurve e) 0 := by
   let r (d : ℝ) := (2 + (d - 1 / 2)) / (2 - (d - 1 / 2))
@@ -170,7 +180,8 @@ private def outerSeamPantsDepth (d : ℝ) : ℝ :=
   RadialAngle.radius false outerSeamAngleParameter (1 + d) - 2
 
 /-- The signed native depth along the normalized opened-square curve.
-Negative parameter enters the pants, and positive parameter enters the wall. -/
+Negative parameter enters the pants, and positive parameter enters the wall
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 def radialOuterSeamDepth (d : ℝ) : ℝ :=
   if d ≤ 0 then outerSeamPantsDepth d else (2 * Real.pi - 1) * d
 
@@ -185,7 +196,8 @@ private theorem outerSeamPantsDepth_deriv : HasDerivAt outerSeamPantsDepth (1 / 
 private theorem radialOuterSeamDepth_zero : radialOuterSeamDepth 0 = 0 := by
   simp [radialOuterSeamDepth, outerSeamPantsDepth, outerSeamRadiusAtOne]
 
-/-- The opened-square end edge has native signed-depth derivative one eighth. -/
+/-- The opened-square end edge has native signed-depth derivative one eighth
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem radialOuterSeamDepth_left :
     HasDerivWithinAt radialOuterSeamDepth (1 / 8) (Iic 0) 0 := by
   apply outerSeamPantsDepth_deriv.hasDerivWithinAt.congr_of_mem
@@ -194,7 +206,8 @@ theorem radialOuterSeamDepth_left :
   · exact show (0 : ℝ) ≤ 0 from le_rfl
 
 /-- The adjoining wall edge has native signed-depth derivative equal to the
-complementary angular length. -/
+complementary angular length
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem radialOuterSeamDepth_right :
     HasDerivWithinAt radialOuterSeamDepth (2 * Real.pi - 1) (Ici 0) 0 := by
   have h : HasDerivAt (fun d : ℝ ↦ (2 * Real.pi - 1) * d) (2 * Real.pi - 1) 0 := by
@@ -208,7 +221,8 @@ theorem radialOuterSeamDepth_right :
   · exact show (0 : ℝ) ≤ 0 from le_rfl
 
 /-- The physical signed depth on the two sides of the lower outer seam
-has unequal derivatives in the standard opened-square coordinate. -/
+has unequal derivatives in the standard opened-square coordinate
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem radialOuterSeamDepth_not_differentiable :
     ¬ DifferentiableAt ℝ radialOuterSeamDepth 0 := by
   intro hd
@@ -278,11 +292,14 @@ private theorem outerSeam_pants_nonpos (d : radialOuterSeamInterval) (hd : d.val
   rw [radialOuterSeamDepth, ite_eq_left hd]
   exact sub_nonpos.mpr h
 
-/-- The compact bar charts used to interpret the intrinsic boundary. -/
+/-- The compact bar charts used to interpret the intrinsic boundary
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 local instance outerSeamBarCharts (p : ℕ) (hp : Odd p) :
-    ChartedSpace (EuclideanHalfSpace (2+1)) (Bar p hp) := barChartedSpace p hp
+    ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
+/-- The smooth structure on the compact bar (Paper X, §2.4, lines 864–883). -/
 local instance outerSeamBarManifold (p : ℕ) (hp : Odd p) :
-    IsManifold (𝓡∂ (2+1)) ∞ (Bar p hp) := barIsManifold p hp
+    IsManifold (𝓡∂ (2 + 1)) ∞ (Bar p hp) := barIsManifold p hp
+/-- The induced smooth structure on the compact bar boundary (Paper X, §2.4, lines 864–883). -/
 local instance outerSeamBoundaryManifold (p : ℕ) (hp : Odd p) :
     IsManifold (𝓡 2) ∞ ↥((𝓡∂ 3).boundary (Bar p hp)) :=
   isManifold_boundary (n := 2) (k := ∞) (Bar p hp)
@@ -292,23 +309,43 @@ private def outerSeamCoords (d : radialOuterSeamInterval)
   ⟨(1 / 3, radialOuterSeamDepth d.val), by constructor <;> norm_num,
     ⟨by linarith [(abs_lt.mp hnear).1], by linarith [(abs_lt.mp hnear).2]⟩⟩
 
+private def outerSeamOpenWall (d : radialOuterSeamInterval) (hd : 0 < d.val) :
+    openOuterWallParameters false :=
+  ⟨(radialOuterSeamAngle, d.val - 1 / 2), by
+    change (radialOuterSeamAngle : ℂ).re < 1 / 4 ∧ d.val - 1 / 2 ∈ Ioo (-(1 / 2 : ℝ)) (1 / 2)
+    rw [radialOuterSeamAngle_re]
+    exact ⟨by norm_num, by constructor <;> linarith [d.property.2]⟩⟩
+
 private theorem outerSeam_wall_chart (p : ℕ) (hp : Odd p)
     (d : radialOuterSeamInterval) (hd : 0 < d.val) (hnear : |radialOuterSeamDepth d.val| < 1 / 32) :
-    (outerStripDiffeomorph p hp false true 0 (outerSeamCoords d hnear)).val.val =
-      outsideAnnulus p hp (radialOuterSeamAngle, outerSeamHeight d) := by
+    (outerStripDiffeomorph p hp false true 0 (outerSeamCoords d hnear)).val =
+      radialOuterWall p hp 0 0 (outerWallTorusPoint false (outerSeamOpenWall d hd)) := by
   let q := outerSeamCoords d hnear
+  let x := outerWallTorusPoint false (outerSeamOpenWall d hd)
   let v : Band := ⟨q.val.2, q.property.2.1.le, q.property.2.2.le⟩
+  let y := outerStripInFullSeam false true 0 q
   have hL : 0 < 2 * Real.pi - 1 := by linarith [Real.pi_gt_three]
   have hv₀ : v.val = (2 * Real.pi - 1) * d.val := ite_eq_right hd.not_ge
   have hv : 0 ≤ v.val := hv₀ ▸ (mul_pos hL hd).le
-  change arc p hp 1 false true 0 (1 / 3) v = _
-  unfold arc
-  have hnear' : |v.val| ≤ 1 / 32 := hnear.le
-  rw [polar_rounded_near false true 0 _ hnear', outer_end p hp false _ v hv]
+  have hy : 0 ≤ y.val.2 := hv
+  apply Subtype.ext
+  change (outerStripMap p hp false true 0 q).val = (radialOuterWall p hp 0 0 x).val
+  rw [← fullOuterSeamMap_outerStrip, fullOuterSeamMap_wall p hp false y hy,
+    radialOuterWall, outsideFaceDiffeomorph_apply_coe]
   apply congrArg (outsideAnnulus p hp)
-  refine Prod.ext rfl (Subtype.ext ?_)
-  change v.val / (2 * Real.pi - 1) = max d.val 0
-  rw [hv₀, max_eq_left hd.le, mul_comm, mul_div_cancel_right₀ _ hL.ne']
+  refine Prod.ext ?_ (Subtype.ext ?_)
+  · change Circle.exp (polar 1 false true 0 (1 / 3) v.val) = outerPhase 0 0 x.2 * x.1
+    rw [polar_rounded_near false true 0 _ (show |v.val| ≤ 1 / 32 from hnear.le)]
+    have hphase : outerPhase 0 0 x.2 = 1 := by simp [outerPhase, turn, windingRate]
+    rw [hphase, one_mul]
+    change radialOuterSeamAngle = rimAngleDiffeomorph false radialOuterSeamAngle
+    apply Subtype.ext
+    rw [rimAngleDiffeomorph_coe]
+    simp [ray, EndPantsAnnuli.center, RadialCollar.rimRadius]
+  · change (fullOuterSeamWallHeight false y hy).val = x.2.val
+    rw [fullOuterSeamWallHeight_val]
+    change v.val / (2 * Real.pi - 1) = d.val - 1 / 2 + 1 / 2
+    rw [hv₀, mul_comm, mul_div_cancel_right₀ _ hL.ne', sub_add_cancel]
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 800000 in
@@ -318,16 +355,16 @@ private theorem outerSeam_rescaled_chart (p : ℕ) (hp : Odd p) (d : radialOuter
     (radialRescaledPhysicalBoundary p hp 0 0 (outerSeamPhysical p hp d)).val =
       physicalBar p hp
         (outerStripDiffeomorph p hp false true 0 (outerSeamCoords d hnear)).val.val := by
-  let P := placementHomeomorph p hp 0
-  let a := P.symm (radialRescaledPhysicalBoundary p hp 0 0 (outerSeamPhysical p hp d))
-  have ha := outerSeam_rescaled_placement p hp d
-  change a.val = _ at ha
-  rw [← P.apply_symm_apply (radialRescaledPhysicalBoundary p hp 0 0 (outerSeamPhysical p hp d))]
-  change (P a).val = _
-  change physicalBar p hp (boundarySurface p hp (boundaryTwist 0 a)) = _
-  apply congrArg (physicalBar p hp)
   by_cases hd : d.val ≤ 0
-  · have hh : outerSeamHeight d = 0 := Subtype.ext (max_eq_right hd)
+  · let P := placementHomeomorph p hp 0
+    let a := P.symm (radialRescaledPhysicalBoundary p hp 0 0 (outerSeamPhysical p hp d))
+    have ha := outerSeam_rescaled_placement p hp d
+    change a.val = _ at ha
+    rw [← P.apply_symm_apply (radialRescaledPhysicalBoundary p hp 0 0 (outerSeamPhysical p hp d))]
+    change (P a).val = _
+    change physicalBar p hp (boundarySurface p hp (boundaryTwist 0 a)) = _
+    apply congrArg (physicalBar p hp)
+    have hh : outerSeamHeight d = 0 := Subtype.ext (max_eq_right hd)
     rw [hh] at ha
     let r : retainedFaces :=
       ⟨((smoothHalfAnnulus false (radialOuterSeamAngle, outerSeamRadius d)).val, 0), Or.inl rfl⟩
@@ -335,27 +372,19 @@ private theorem outerSeam_rescaled_chart (p : ℕ) (hp : Odd p) (d : radialOuter
       boundaryTwist_retained, boundarySurface_retained]
     exact (outerStripDiffeomorph_endPlanar p hp false true 0 (outerSeamCoords d hnear)
       (outerSeam_pants_nonpos d hd) hnear.le _ (outerSeam_pants_planar d hd)).symm
-  · have hr : outerSeamRadius d = 1 := Subtype.ext (by
-      change 1 + min d.val 0 = 1
-      rw [min_eq_right (le_of_not_ge hd), add_zero])
-    let w : Circle × I := (radialOuterSeamAngle, outerSeamHeight d)
-    have hzw : (smoothHalfAnnulus false (radialOuterSeamAngle, outerSeamRadius d)).val =
-        outerCuff radialOuterSeamAngle := by
-      apply Subtype.ext
-      rw [hr, smoothHalfAnnulus_apply_coe, ← exp_outerSeamAngleParameter, RadialAngle.profile_exp]
-      change ray false (Circle.exp outerSeamAngleParameter)
-        (RadialAngle.radius false outerSeamAngleParameter 1) = _
-      rw [outerSeamRadiusAtOne]
-      norm_num [ray, EndPantsAnnuli.center, outerCuff]
-    have ha' : a = ⟨pantsAnnulus w, Or.inr ⟨w, rfl⟩⟩ := Subtype.ext (by rw [ha, hzw]; rfl)
-    rw [ha', boundaryTwist_outer, boundarySurface_outer,
-      outerSeam_wall_chart p hp d (lt_of_not_ge hd) hnear]
-    apply congrArg (outsideAnnulus p hp)
-    simp [outerWallTurn, w]
+  · let x := outerSeamOpenWall d (lt_of_not_ge hd)
+    let a := (stripHomeomorph p hp 0 false (toStripSide false (outerWallToStrip false x))).val
+    change (radialRescaledPhysicalBoundary p hp 0 0 a).val = _
+    rw [outerSeam_wall_chart p hp d (lt_of_not_ge hd) hnear, ← physicalAmbient_initial p hp 0 a]
+    dsimp only [a]
+    rw [outerWall_rescaling, outerWall_place]
+    exact radialOuterWall_place p hp 0 0 (outerWallTorusPoint false x)
 
-/-- In a neighborhood of the lower outer seam, the exact rescaled comparison
-maps the normalized opened-square curve to the constant chord one third with
-the specified signed depth in the native outer-strip chart. -/
+/-- Given a plane diffeomorphism fixing `0` and `1` and a marked homeomorphism with the
+prescribed rescaled radial formula on the lower pants, the comparison locally maps the
+normalized opened-square curve to the constant chord one third with the specified signed
+depth in the native outer-strip chart
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem intrinsicRadialRescaledStandardBoundary_outerSeam (p : ℕ) (hp : Odd p)
     (e : ℂ ≃ₘ[ℝ] ℂ) (e₀ : e 0 = 0) (e₁ : e 1 = 1)
     (H : MarkedSurface ≃ₜ (𝓡∂ 3).boundary (Bar p hp))
