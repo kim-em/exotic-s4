@@ -13,8 +13,8 @@ The action groupoid of the point by the affine group with coordinate Hopf algebr
 has affine terms with coordinate rings `k`, `H` and `H ⊗[k] H`. In these coordinates
 a descent datum is a module on the point and an automorphism on the first overlap.
 Its unit and cocycle equations are scalar extension along the counit, the comultiplication
-and the two tensor inclusions. This is the abelian point-atlas comparison used in
-X 4345–4353 and 4673–4717.
+and the two tensor inclusions. This gives the affine Čech descent calculation for the
+point-atlas comparison in X 4345–4353 and 4683–4684.
 -/
 
 open CategoryTheory WithConv
@@ -70,7 +70,8 @@ structure Hom (V W : Descent k H) where
   comm : linear.baseChange H ∘ₗ V.transition.val =
     W.transition.val ∘ₗ linear.baseChange H
 
-/-- A descent morphism is determined by its map on the atlas (X 4673–4717). -/
+/-- Given two morphisms of descent data with the same map on the atlas, they coincide
+(X 4683–4684). -/
 @[ext]
 theorem Hom.ext {V W : Descent k H} {f g : Hom k H V W} (h : f.linear = g.linear) :
     f = g := by
@@ -174,8 +175,8 @@ def representation (V : Descent k H) :
     rw [← Category.assoc, h]
     simp
 
-/-- The point action of the comparison functor is scalar extension of the Čech transition
-(X 4345–4353, 4673–4717). -/
+/-- Given a descent datum and an algebra-valued point, the comparison acts at that point by
+scalar extension of the Čech transition (X 4345–4353, 4683–4684). -/
 @[simp]
 theorem representation_action (V : Descent k H) {A : CommAlgCat.{u} k}
     (x : TauCeti.HopfAlgebra.points (H := H) A) :
@@ -210,7 +211,8 @@ private abbrev universal :
     TauCeti.HopfAlgebra.points (H := H) (overlap k H) :=
   toConv (AlgHom.id k H)
 
-/-- The action at the universal point is the Čech transition (X 4673–4717). -/
+/-- Given a descent datum, its action at the universal point is its Čech transition
+(X 4683–4684). -/
 @[simp]
 theorem action_universal (V : Descent k H) :
     V.action k H (universal k H) = V.transition := by
@@ -315,8 +317,8 @@ instance : Abelian (Descent k H) := by
     ⟨fun _ ↦ Adjunction.hasLimitsOfShape_of_equivalence (equivalence k H).functor⟩
   exact abelianOfEquivalence (toPointRepresentation k H)
 
-/-- The affine comparison sends short exact sequences of Čech descent data to short exact
-sequences of point representations (X 4345–4353, 4673–4717). -/
+/-- Given a short exact sequence of Čech descent data, the affine comparison sends it to a
+short exact sequence of point representations (X 4345–4353, 4683–4684). -/
 theorem shortExact_map {S : ShortComplex (Descent k H)} (hS : S.ShortExact) :
     (S.map (toPointRepresentation k H)).ShortExact :=
   hS.map_of_exact _
@@ -420,14 +422,15 @@ def schemeAction (V : Descent k H) {A : CommAlgCat.{u} k}
     (g : relativeSpec k A ⟶ relativeSpec k (overlap k H)) :=
   sheafIso k H V (V.action k H (Spec.mapMulEquiv.symm g))
 
-/-- The scheme action recovers the Čech transition at the universal scheme point
-(X 4673–4717). -/
+/-- Given a descent datum, its scheme action at the universal scheme point is its Čech
+transition (X 4683–4684). -/
 theorem schemeAction_universal (V : Descent k H) :
     schemeAction k H V (𝟙 (relativeSpec k (overlap k H))) = transitionIso k H V := by
   rw [← universal_schemePoint k H, schemeAction, MulEquiv.symm_apply_apply, action_universal]
   rfl
 
-/-- The identity arrow acts by the identity of the pulled-back sheaf (X 4673–4717). -/
+/-- Given a descent datum pulled back to an affine scheme over the point, the identity arrow
+acts by the identity of the pulled-back sheaf (X 4683–4684). -/
 theorem schemeAction_one (V : Descent k H) (A : CommAlgCat.{u} k) :
     schemeAction k H V (1 : relativeSpec k A ⟶ relativeSpec k (overlap k H)) = Iso.refl _ := by
   rw [schemeAction, map_one, action_one]
@@ -439,8 +442,8 @@ theorem schemeAction_one (V : Descent k H) (A : CommAlgCat.{u} k) :
   apply Iso.ext
   simp only [Iso.trans_hom, Iso.refl_hom, Category.id_comp, Iso.symm_hom, Iso.hom_inv_id]
 
-/-- Actions on the pulled-back sheaf compose in the order of the arrows of the action groupoid
-(X 4673–4717). -/
+/-- Given two arrows of the action groupoid, their actions on the pulled-back sheaf compose
+in the order of those arrows (X 4683–4684). -/
 theorem schemeAction_mul (V : Descent k H) {A : CommAlgCat.{u} k}
     (g h : relativeSpec k A ⟶ relativeSpec k (overlap k H)) :
     schemeAction k H V (g * h) = schemeAction k H V h ≪≫ schemeAction k H V g := by
@@ -553,9 +556,10 @@ private theorem restrictAtlasIso_comm (V : Descent k H) {A B : CommAlgCat.{u} k}
     (atlasPullbackIso k H V A) (G.mapIso (tensorBaseChangeIso k H V φ))
     (atlasPullbackIso k H V B) d (G.map d') hn
 
-/-- Restricting an arrow along an affine scheme map pulls back its action on the atlas sheaf.
+/-- Given an arrow and an affine scheme map, restricting the arrow pulls back its action
+on the atlas sheaf.
 The comparison of the two presentations of the pullback is `restrictAtlasIso`
-(X 4673–4717). -/
+(X 4683–4684). -/
 theorem schemeAction_restrict (V : Descent k H) {A B : CommAlgCat.{u} k}
     (φ : A ⟶ B) (g : relativeSpec k A ⟶ relativeSpec k (overlap k H)) :
     (Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom φ.hom.toRingHom))).map
@@ -587,8 +591,8 @@ def restrictTransition (V : Descent k H) {A : CommAlgCat.{u} k} (φ : overlap k 
       (transitionIso k H V) ≪≫
     restrictAtlasIso k H V φ
 
-/-- The pullback of the universal transition is the action of the corresponding scheme point
-(X 4673–4717). -/
+/-- Given an affine scheme map to `Spec H`, pulling back the universal transition gives
+the action of the corresponding scheme point (X 4683–4684). -/
 theorem restrictTransition_eq (V : Descent k H) {A : CommAlgCat.{u} k} (φ : overlap k H ⟶ A) :
     restrictTransition k H V φ = schemeAction k H V (Spec.mapMulEquiv (toConv φ.hom)) := by
   have h := schemeAction_restrict k H V φ (𝟙 (relativeSpec k (overlap k H)))
@@ -598,14 +602,15 @@ theorem restrictTransition_eq (V : Descent k H) {A : CommAlgCat.{u} k} (φ : ove
   rw [Iso.inv_comp_eq, h]
   rfl
 
-/-- Restriction of the universal sheaf transition to the unit section is the identity
-(X 4673–4717). -/
+/-- Given a descent datum, restriction of its universal sheaf transition to the unit
+section is the identity (X 4683–4684). -/
 theorem restrictTransition_unit (V : Descent k H) :
     restrictTransition k H V (counit k H) = Iso.refl _ := by
   rw [restrictTransition_eq, overlap_unit, schemeAction_one]
 
-/-- On the scheme of composable arrows the pullback of the universal transition along
-multiplication is the composite of its two projection pullbacks (X 4673–4717). -/
+/-- Given a descent datum, on the scheme of composable arrows the pullback of its universal
+transition along multiplication is the composite of its two projection pullbacks
+(X 4683–4684). -/
 theorem restrictTransition_cocycle (V : Descent k H) :
     restrictTransition k H V (comul k H) =
       restrictTransition k H V (right k H) ≪≫ restrictTransition k H V (left k H) := by

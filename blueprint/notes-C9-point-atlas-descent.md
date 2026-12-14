@@ -26,7 +26,7 @@ composable arrows satisfy the sheaf unit and cocycle equations through
 TauCeti at `1b626015c500a5dcdeedabfe87e3fcd52cf28248` provides
 `ModObj.actionQuotient`, the overlap comparison
 `twoFiberProductFiberEquivalenceOfUnique`, and scheme-level fpqc descent
-`qcohPseudofunctor_isStack_fpqcTopology`. The pin lacks a dedicated category
+`qcohPseudofunctor_isStack_fpqcTopology`. That revision lacks a dedicated category
 of quasi-coherent sheaves on the quotient stack. One can formulate it using
 strong transformations from the quotient to `qcohPseudofunctor.over` on
 the big fpqc site. The full subpseudofunctor on objects in the essential
@@ -34,9 +34,9 @@ image of the atlas retains the action groupoid arrows and places both
 pseudofunctors in the same universe for the stackification comparison.
 The remaining abelian step is to identify restriction from that stack
 category with the affine category above, including compatibility with the
-pullback pseudofunctor's composition isomorphisms. The private dependency
-artifact tree lacks the quotient, stackification, and scheme fpqc QCoh
-oleans needed to check that step.
+pullback pseudofunctor's composition isomorphisms. The dependency cache used for
+the original check lacked compiled artifacts for the quotient, stackification,
+and fpqc descent for quasi-coherent sheaves.
 
 X 4345–4353 compares bounded-below Ind-derived calculations with rational
 cochains. X 4673–4717 uses equivariant point-atlas flag pushforward and
