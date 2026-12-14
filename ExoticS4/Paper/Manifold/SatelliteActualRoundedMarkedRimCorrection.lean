@@ -1,4 +1,4 @@
-import ExoticS4.Paper.Manifold.SatelliteActualRoundedRimBanksPaste
+import ExoticS4.Paper.Manifold.SatelliteActualRoundedRimHalfRectangles
 import ExoticS4.Paper.Manifold.SatelliteRimPatchMarkedTransfer
 
 /-!
@@ -6,7 +6,7 @@ import ExoticS4.Paper.Manifold.SatelliteRimPatchMarkedTransfer
 
 Reparametrize one rectangle in a normalized pair of pants to obtain a marked
 boundary homeomorphism that is a local diffeomorphism near a closed rim arc.
-Paper X, §2.2, lines 652–656 and §2.4, lines 864–883, describes the marking.
+Paper X, §2.2, lines 649–656 and §2.4, lines 860–875, describes the marking.
 The signed-depth coordinates and the supported correction are constructions of the formalization.
 -/
 
@@ -40,8 +40,8 @@ reparametrize one closed rectangle of the marked
 boundary comparison. The replacement preserves every cuff parametrization. The
 original rectangle has the prescribed outer seam parametrization. Over the central
 subrectangle the new parametrization rescales the signed depth by a positive
-constant in smooth wall coordinates (Paper X, §2.2, lines 652–656 and §2.4,
-lines 864–883). -/
+constant in smooth wall coordinates (Paper X, §2.2, lines 649–656 and §2.4,
+lines 860–875). -/
 theorem exists_actual_rounded_marked_rim_correction (p : ℕ) (hp : Odd p) (e : Bool)
     (i : Fin 2) (n : ℤ) (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (M : MarkedSurface ≃ₜ ↥((𝓡∂ 3).boundary (Bar p hp)))
@@ -73,9 +73,10 @@ theorem exists_actual_rounded_marked_rim_correction (p : ℕ) (hp : Odd p) (e : 
   have hF : F ∈ ({F, id} : Set _) := by simp
   have hI : id ∈ ({F, id} : Set _) := by simp
   obtain ⟨O, K, P, hP, hbd, hinv⟩ := exists_rimPatch_pasted_halfRectangles hd hstraight
-    (fun v hv T hT ↦ by
-      have H := (hdata v hv).2.1 T hT
-      exact ⟨H.1, H.2.1, H.2.2.1⟩)
+    (fun v hv ↦ by
+      have Hend := (hdata v hv).2.1 F hF
+      have Hwall := (hdata v hv).2.1 id hI
+      exact ⟨Hend.2.1.mpr, Hend.1.depth_neg.mpr, Hwall.1.depth_pos.mpr⟩)
   let Q := ClosedRimRectangle A Z (-d) d
   have hPv (q : Q) : P q ∈ Icc l u ×ˢ Icc (-d) d :=
     ⟨Ioo_subset_Icc_self (hP q).1.1, (hP q).1.2⟩
@@ -149,8 +150,8 @@ open private cover cover_local from ExoticS4.Paper.Manifold.SatelliteUniformRoun
 /-- Given a common parametrization of the central rectangle in which the source
 rescales signed depth by a positive constant in smooth wall coordinates, the
 corrected comparison is a local diffeomorphism at the preimage of each outer
-seam point over the open central rectangle (Paper X, §2.2, lines 652–656 and
-§2.4, lines 864–883). -/
+seam point over the open central rectangle (Paper X, §2.2, lines 649–656 and
+§2.4, lines 860–875). -/
 theorem MarkedRimPatchComparison.local_of_affine_depth_scaling
     {p : ℕ} {hp : Odd p} {e : Bool} {i : Fin 2}
     {M : MarkedSurface ≃ₜ ↥((𝓡∂ 3).boundary (Bar p hp))}
@@ -206,8 +207,8 @@ agrees with the original on the complement and at every phase of all three cuffs
 The original image of the patch lies in the prescribed open angular interval
 with bounded signed depth. The corrected comparison is a local diffeomorphism
 at the preimages of seam points of sufficiently small signed depth over the
-closed core, including its endpoints (Paper X, §2.2, lines 652–656 and §2.4,
-lines 864–883). -/
+closed core, including its endpoints (Paper X, §2.2, lines 649–656 and §2.4,
+lines 860–875). -/
 theorem exists_actual_rounded_single_rim_patch (p : ℕ) (hp : Odd p) (e : Bool)
     (i : Fin 2) (n : ℤ) (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     (M : MarkedSurface ≃ₜ ↥((𝓡∂ 3).boundary (Bar p hp)))

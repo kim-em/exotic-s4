@@ -15,12 +15,14 @@ private abbrev Pt := ℝ × ℝ
 /-- Given straightened end and wall maps and a sign-preserving angular compression,
 paste the two half-rectangle embeddings with a common signed-depth parametrization.
 The original and compressed embeddings agree on the rectangle boundary
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+(Paper X, §2.2, lines 649–656 and §2.4, lines 860–875). -/
 theorem exists_rimPatch_pasted_halfRectangles {l u A Z d a c : ℝ} (hd : 0 < d)
     {η : ℝ → ℝ} {F : Pt → Pt}
     (hstraight : ∀ T ∈ ({F, id} : Set (Pt → Pt)), HasStraightRimBranch l u A Z d a c η T)
-    (hs : ∀ v ∈ Icc l u ×ˢ Icc (-d) d, ∀ T ∈ ({F, id} : Set (Pt → Pt)),
-      AngularCompressionOn a c η T v ∧ ((T v).2 < 0 ↔ v.2 < 0) ∧ (0 < (T v).2 ↔ 0 < v.2)) :
+    (hs : ∀ v ∈ Icc l u ×ˢ Icc (-d) d,
+      (v.2 < 0 → (F v).2 < 0) ∧
+        (v.2 < 0 → (angularCompressLift c (angularCutoffDepth a η) F v).2 < 0) ∧
+        (0 < v.2 → 0 < (angularCompressLift c (angularCutoffDepth a η) id v).2)) :
     let Q := ClosedRimRectangle A Z (-d) d
     let N := angularCompressLift c (angularCutoffDepth a η)
     ∃ (O K : RimHalfRectangleEmbeddings A Z (-d) d) (P : Q → Pt),
@@ -32,10 +34,8 @@ theorem exists_rimPatch_pasted_halfRectangles {l u A Z d a c : ℝ} (hd : 0 < d)
         ∀ h : (if v.2 ≤ 0 then (F v).1 else v.1) ∈ Icc A Z,
           P ⟨((if v.2 ≤ 0 then (F v).1 else v.1), v.2), h, hv.2⟩ = v) := by
   intro Q N
-  have hF : F ∈ ({F, id} : Set (Pt → Pt)) := by simp
-  have hI : id ∈ ({F, id} : Set (Pt → Pt)) := by simp
-  obtain ⟨L, hLm, hLr, hLi, hLe, hLb, hLz⟩ := hstraight F hF
-  obtain ⟨W, hWm, hWr, hWi, hWe, hWb, hWz⟩ := hstraight id hI
+  obtain ⟨L, hLm, hLr, hLi, hLe, hLb, hLz⟩ := hstraight F (by simp)
+  obtain ⟨W, hWm, hWr, hWi, hWe, hWb, hWz⟩ := hstraight id (by simp)
   have hl : ClosedRimRectangle A Z (-d) 0 ⊆ Q := fun _ h ↦
     ⟨h.1, h.2.1, h.2.2.trans hd.le⟩
   have hu : ClosedRimRectangle A Z 0 d ⊆ Q := fun _ h ↦
@@ -59,12 +59,12 @@ theorem exists_rimPatch_pasted_halfRectangles {l u A Z d a c : ℝ} (hd : 0 < d)
       (fun q ↦ hsL ⟨_, hl q.property⟩) (fun q ↦ hsW ⟨_, hu q.property⟩)
       (fun q ↦ hzL ⟨_, hl q.property⟩) (fun q ↦ hzW ⟨_, hu q.property⟩)
   let O := mk F id (by simp) (by simp)
-    (fun q h ↦ (hs _ (hr (hLm q.property)) F hF).2.1.mpr ((hLd q).trans_lt h))
+    (fun q h ↦ (hs _ (hr (hLm q.property))).1 ((hLd q).trans_lt h))
     (fun q h ↦ (hWd q).symm ▸ h)
     (fun q h ↦ (hLz _ q.property h).2.1) (fun q h ↦ (hWz _ q.property h).2.1)
   let K := mk (N F) (N id) (by simp) (by simp)
-    (fun q h ↦ (hs _ (hr (hLm q.property)) F hF).1.depth_neg.mpr ((hLd q).trans_lt h))
-    (fun q h ↦ (hs _ (hr (hWm q.property)) id hI).1.depth_pos.mpr (h.trans_eq (hWd q).symm))
+    (fun q h ↦ (hs _ (hr (hLm q.property))).2.1 ((hLd q).trans_lt h))
+    (fun q h ↦ (hs _ (hr (hWm q.property))).2.2 (h.trans_eq (hWd q).symm))
     (fun q h ↦ (hLz _ q.property h).2.2) (fun q h ↦ (hWz _ q.property h).2.2)
   let P (q : Q) := if q.val.2 ≤ 0 then L q.val else W q.val
   refine ⟨O, K, P, ?_, ?_, ?_⟩
@@ -104,8 +104,8 @@ open SignedDepth StandardMarking BarAtlas
 core, a plane homeomorphism carries the original embedding to the compressed one and
 fixes the complement of the original interior image. The original embedding recovers
 the marked seam replacement. In the common signed-depth parametrization the compressed
-embedding scales depth on the inner strip (Paper X, §2.2, lines 652–656 and §2.4,
-lines 864–883). -/
+embedding scales depth on the inner strip (Paper X, §2.2, lines 649–656 and §2.4,
+lines 860–875). -/
 theorem exists_actual_rimPatch_plane_correction (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
     (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     {l L U u : ℝ} (hl : l < L) (hLU : L ≤ U) (hu : U < u)
@@ -134,9 +134,10 @@ theorem exists_actual_rimPatch_plane_correction (p : ℕ) (hp : Odd p) (e b : Bo
   have hF : F ∈ ({F, id} : Set _) := by simp
   have hI : id ∈ ({F, id} : Set _) := by simp
   obtain ⟨O, K, P, hP, hbd, hinv⟩ := exists_rimPatch_pasted_halfRectangles hd hstraight
-    (fun v hv T hT ↦ by
-      have J := (hdata v hv).2.1 T hT
-      exact ⟨J.1, J.2.1, J.2.2.1⟩)
+    (fun v hv ↦ by
+      have Hend := (hdata v hv).2.1 F hF
+      have Hwall := (hdata v hv).2.1 id hI
+      exact ⟨Hend.2.1.mpr, Hend.1.depth_neg.mpr, Hwall.1.depth_pos.mpr⟩)
   obtain ⟨H, hH, _, hfix⟩ := exists_ambient_pastedRimRectangle_replacement
     (hAL.trans (hLU.trans_lt hUZ)) (neg_lt_zero.mpr hd) hd O K
     (fun q hq ↦ by

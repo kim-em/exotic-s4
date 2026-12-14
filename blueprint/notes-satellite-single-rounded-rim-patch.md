@@ -1,7 +1,7 @@
 # Relative correction on one rounded satellite rim patch
 
-Paper X, §2.2, lines 652–656, specifies the two self cuffs and the external
-cuff. Section 2.4, lines 864–883, describes the product with the pair of pants
+Paper X, §2.2, lines 649–656, specifies the two self cuffs and the external
+cuff. Section 2.4, lines 860–875, describes the product with the pair of pants
 and the separating curve on its boundary. The signed-depth coordinates and
 the relative correction on a rim patch are constructions of the formalization.
 
@@ -24,8 +24,8 @@ Under these hypotheses, `exists_actual_rounded_single_rim_patch` gives a
 homeomorphism `M'`, an open patch, and $0 < d < R$. The homeomorphism agrees
 with `M` on the complement of the patch and at every phase of all three
 literal cuff parametrizations. The original image of every point in the
-patch lies on the native outer seam at a lifted angle in $(l,u)$ and absolute
-signed depth at most $d$. For every supplied native seam point with angle
+patch lies on the physical outer seam at a lifted angle in $(l,u)$ and absolute
+signed depth at most $d$. For every supplied physical seam point with angle
 in $[L,U]$ and absolute signed depth less than $d/4$, `M'` is a smooth
 local diffeomorphism at its preimage. This gives a smooth local inverse there
 and includes both endpoints of the angular interval.
