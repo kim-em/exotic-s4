@@ -359,6 +359,8 @@ private theorem rimPatch_common_chart {l u r : ℝ} (hlu : l ≤ u) (hr : 0 < r)
 
 /-- Given a regular rim interval and an angular cutoff, the end face and wall admit
 straightened embeddings of a common rectangle at every rounding time.
+The branches, angular sides, depth rescaling coefficient, and open partial homeomorphism can be
+chosen once for all sufficiently small positive widths.
 The original and compressed maps have positive Jacobians on a neighborhood
 of the closed strip. The angular cutoff vanishes on the preimages of uniform
 neighborhoods of both angular sides, and the original signed formulas hold on
@@ -366,8 +368,8 @@ an open neighborhood of the closed strip. Both compressed maps agree with
 the same linear depth rescaling on the inner rectangle. When the lifted angle
 parametrizes the rim interval injectively, both original branches factor
 through a single open partial homeomorphism
-(Paper X, §2.2, lines 649–656 and §2.4, lines 860–875). -/
-theorem exists_actual_rimPatch_straight_branches_with_edge_neighborhoods
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem exists_actual_rimPatch_straight_branches_for_small_widths
     (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
     (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
     {l L U u : ℝ} (hl : l < L) (hLU : L ≤ U) (hu : U < u)
@@ -376,35 +378,36 @@ theorem exists_actual_rimPatch_straight_branches_with_edge_neighborhoods
     {η : ℝ → ℝ} (hη : ContDiff ℝ ∞ η) (hηv : ∀ x, η x ∈ Icc 0 1)
     (hzl : ∀ᶠ x in 𝓝 l, η x = 0) (hzu : ∀ᶠ x in 𝓝 u, η x = 0)
     (hcore : ∀ x ∈ Icc L U, η x = 1) {R : ℝ} (hR : 0 < R) :
-    ∃ (B : ℝ × ℝ → planarPants) (F : ℝ × ℝ → ℝ × ℝ) (A Z d c : ℝ),
-      l < A ∧ A < L ∧ U < Z ∧ Z < u ∧ 0 < d ∧ d < R ∧ 0 < c ∧
+    ∃ (B : ℝ × ℝ → planarPants) (F : ℝ × ℝ → ℝ × ℝ) (A Z D c : ℝ),
+      l < A ∧ A < L ∧ U < Z ∧ Z < u ∧ 0 < D ∧ D < R ∧ 0 < c ∧
       (InjOn Circle.exp (Icc l u) →
         ∃ J : OpenPartialHomeomorph (ℝ × ℝ) planarPants,
           (∀ v ∈ J.source, J v = B v ∧ IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B v) ∧
-          ∀ v ∈ Icc l u ×ˢ Icc (-d) d, v ∈ J.source ∧ F v ∈ J.source) ∧
-      (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)), HasStraightRimBranch l u A Z d (d / 4) c η T) ∧
-      (∃ X : Set (ℝ × ℝ), IsOpen X ∧ Icc l u ×ˢ Icc (-d) d ⊆ X ∧
-        ∀ v ∈ X, ∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)),
-          ContDiffAt ℝ ∞ T v ∧ 0 < jacobian (fderiv ℝ T v) ∧
-          AngularCompressionOn (d / 4) c η T v) ∧
-      (∀ v ∈ Icc l u ×ˢ Icc (-d) d,
-        IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B v ∧
-        (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)),
-          AngularCompressionOn (d / 4) c η T v ∧ ((T v).2 < 0 ↔ v.2 < 0) ∧
-          (0 < (T v).2 ↔ 0 < v.2) ∧ (v.1 ∈ Icc L U → (T v).1 ∈ Ioo A Z) ∧
-          (v.1 ∈ Icc L U → |v.2| ≤ d / 4 →
-            angularCompressLift c (angularCutoffDepth (d / 4) η) T v = (v.1, c * v.2))) ∧
-        ∃ q : fullOuterSeamDomain, q.val = (Circle.exp v.1, v.2) ∧
-          q ∈ (fullOuterSeamPantsReplacement p hp e b n s E).source ∧
-          (v.2 ≤ 0 → fullOuterSeamPantsReplacement p hp e b n s E q = B (F v)) ∧
-          (0 ≤ v.2 → fullOuterSeamPantsReplacement p hp e b n s E q = B v)) ∧
-      (∃ ε > 0, ∀ v ∈ Icc l u ×ˢ Icc (-d) d, ∀ T ∈ ({F, id} : Set _),
-        |(T v).1 - A| < ε ∨ |(T v).1 - Z| < ε → η v.1 = 0) ∧
-      ∃ Y : Set (ℝ × ℝ), IsOpen Y ∧ Icc l u ×ˢ Icc (-d) d ⊆ Y ∧
-        ∀ v ∈ Y, ∃ q : fullOuterSeamDomain, q.val = (Circle.exp v.1, v.2) ∧
-          q ∈ (fullOuterSeamPantsReplacement p hp e b n s E).source ∧
-          (v.2 ≤ 0 → fullOuterSeamPantsReplacement p hp e b n s E q = B (F v)) ∧
-          (0 ≤ v.2 → fullOuterSeamPantsReplacement p hp e b n s E q = B v) := by
+          ∀ v ∈ Icc l u ×ˢ Icc (-D) D, v ∈ J.source ∧ F v ∈ J.source) ∧
+      ∀ d : ℝ, 0 < d → d ≤ D →
+        (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)), HasStraightRimBranch l u A Z d (d / 4) c η T) ∧
+        (∃ X : Set (ℝ × ℝ), IsOpen X ∧ Icc l u ×ˢ Icc (-d) d ⊆ X ∧
+          ∀ v ∈ X, ∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)),
+            ContDiffAt ℝ ∞ T v ∧ 0 < jacobian (fderiv ℝ T v) ∧
+            AngularCompressionOn (d / 4) c η T v) ∧
+        (∀ v ∈ Icc l u ×ˢ Icc (-d) d,
+          IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B v ∧
+          (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)),
+            AngularCompressionOn (d / 4) c η T v ∧ ((T v).2 < 0 ↔ v.2 < 0) ∧
+            (0 < (T v).2 ↔ 0 < v.2) ∧ (v.1 ∈ Icc L U → (T v).1 ∈ Ioo A Z) ∧
+            (v.1 ∈ Icc L U → |v.2| ≤ d / 4 →
+              angularCompressLift c (angularCutoffDepth (d / 4) η) T v = (v.1, c * v.2))) ∧
+          ∃ q : fullOuterSeamDomain, q.val = (Circle.exp v.1, v.2) ∧
+            q ∈ (fullOuterSeamPantsReplacement p hp e b n s E).source ∧
+            (v.2 ≤ 0 → fullOuterSeamPantsReplacement p hp e b n s E q = B (F v)) ∧
+            (0 ≤ v.2 → fullOuterSeamPantsReplacement p hp e b n s E q = B v)) ∧
+        (∃ ε > 0, ∀ v ∈ Icc l u ×ˢ Icc (-d) d, ∀ T ∈ ({F, id} : Set _),
+          |(T v).1 - A| < ε ∨ |(T v).1 - Z| < ε → η v.1 = 0) ∧
+        ∃ Y : Set (ℝ × ℝ), IsOpen Y ∧ Icc l u ×ˢ Icc (-d) d ⊆ Y ∧
+          ∀ v ∈ Y, ∃ q : fullOuterSeamDomain, q.val = (Circle.exp v.1, v.2) ∧
+            q ∈ (fullOuterSeamPantsReplacement p hp e b n s E).source ∧
+            (v.2 ≤ 0 → fullOuterSeamPantsReplacement p hp e b n s E q = B (F v)) ∧
+            (0 ≤ v.2 → fullOuterSeamPantsReplacement p hp e b n s E q = B v) := by
   obtain ⟨B, F, S, r, m, hS, hCS, hr, hrR, hm, _, hdata⟩ :=
     exists_uniform_roundedRim_coordinates p hp e b n s E h₀ h₁ _ isCompact_Icc hreg hR
   let c := min m 1 / 2
@@ -447,13 +450,22 @@ theorem exists_actual_rimPatch_straight_branches_with_edge_neighborhoods
       exact ⟨g', hg', fun _ ↦ ⟨J, hJ, himg⟩⟩
     · exact ⟨1, zero_lt_one, fun h ↦ False.elim (hInj h)⟩
   obtain ⟨g', hg', hJ⟩ := hpartial
-  let d := min (min g g') (min k j) / 2
-  have hd : 0 < d := half_pos (lt_min (lt_min hg hg') (lt_min hk hj))
-  have hdg : d < min (min g g') (min k j) := half_lt_self (lt_min (lt_min hg hg') (lt_min hk hj))
+  let D := min (min g g') (min k j) / 2
+  have hmin : 0 < min (min g g') (min k j) := lt_min (lt_min hg hg') (lt_min hk hj)
+  have hD : 0 < D := half_pos hmin
+  have hDmin : D < min (min g g') (min k j) := half_lt_self hmin
+  have hDR : D < R :=
+    (hDmin.trans_le ((min_le_right ..).trans (min_le_left k j))).trans (hkr.trans hrR)
+  refine ⟨B, F, A, Z, D, c, hlA, hAL, hUZ, hZu, hD, hDR, hc, ?_, ?_⟩
+  · intro hInj
+    obtain ⟨J, hJ, himg⟩ := hJ hInj
+    have hDg' := hDmin.trans_le ((min_le_left ..).trans (min_le_right g g'))
+    exact ⟨J, hJ, fun v hv ↦ himg v ⟨hv.1, abs_le.mp ((abs_le.mpr hv.2).trans hDg'.le)⟩⟩
+  intro d hd hdD
+  have hdg := hdD.trans_lt hDmin
   have hdk := hdg.trans_le ((min_le_right ..).trans (min_le_left k j))
   have hdj := hdg.trans_le ((min_le_right ..).trans (min_le_right k j))
   have hdd := hdg.trans_le ((min_le_left ..).trans (min_le_left g g'))
-  have hdg' := hdg.trans_le ((min_le_left ..).trans (min_le_right g g'))
   have ha : 0 < d / 4 := by positivity
   let X := (V ∩ W) ×ˢ Ioo (-min k j) (min k j)
   have hX : IsOpen X := (hV.inter hW).prod isOpen_Ioo
@@ -478,11 +490,7 @@ theorem exists_actual_rimPatch_straight_branches_with_edge_neighborhoods
     · exact Or.inr (by simpa [h] using hε)
   have hY : Icc l u ×ˢ Icc (-d) d ⊆ S ×ˢ Ioo (-r) r := fun v hv ↦
     ⟨hCS hv.1, abs_lt.mp ((abs_le.mpr hv.2).trans_lt (hdk.trans hkr))⟩
-  refine ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdk.trans (hkr.trans hrR), hc,
-    ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro hInj
-    obtain ⟨J, hJ, himg⟩ := hJ hInj
-    exact ⟨J, hJ, fun v hv ↦ himg v ⟨hv.1, abs_le.mp ((abs_le.mpr hv.2).trans hdg'.le)⟩⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro T hT
     apply exists_rimPatch_straight_branch (hl.trans (hLU.trans_lt hu)) hAZ hd (by linarith) hX hRX
       (fun v hv ↦ ⟨(hb T hT v hv).2.1, (hb T hT v hv).2.2.1,
@@ -512,6 +520,59 @@ theorem exists_actual_rimPatch_straight_branches_with_edge_neighborhoods
     · obtain rfl : T = id := h; exact ⟨hAL.trans_le hx.1, hx.2.trans_lt hUZ⟩
   · exact ⟨ε, hε, fun v hv T hT ↦ (hG v.2 hv.2).2.2.1 v.1 hv.1 T hT⟩
   · exact ⟨S ×ˢ Ioo (-r) r, hS.prod isOpen_Ioo, hY, fun v hv ↦ (hdata v hv).2.2.2.2⟩
+
+/-- Given a regular rim interval and an angular cutoff, the end face and wall admit
+straightened embeddings of a common rectangle at every rounding time.
+The original and compressed maps have positive Jacobians on a neighborhood
+of the closed strip. The angular cutoff vanishes on the preimages of uniform
+neighborhoods of both angular sides, and the original signed formulas hold on
+an open neighborhood of the closed strip. Both compressed maps agree with
+the same linear depth rescaling on the inner rectangle. When the lifted angle
+parametrizes the rim interval injectively, both original branches factor
+through a single open partial homeomorphism
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem exists_actual_rimPatch_straight_branches_with_edge_neighborhoods
+    (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
+    (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
+    {l L U u : ℝ} (hl : l < L) (hLU : L ≤ U) (hu : U < u)
+    (hreg : ∀ θ ∈ Icc l u,
+      if b then 1 / 4 < (Circle.exp θ : ℂ).re else (Circle.exp θ : ℂ).re < 1 / 4)
+    {η : ℝ → ℝ} (hη : ContDiff ℝ ∞ η) (hηv : ∀ x, η x ∈ Icc 0 1)
+    (hzl : ∀ᶠ x in 𝓝 l, η x = 0) (hzu : ∀ᶠ x in 𝓝 u, η x = 0)
+    (hcore : ∀ x ∈ Icc L U, η x = 1) {R : ℝ} (hR : 0 < R) :
+    ∃ (B : ℝ × ℝ → planarPants) (F : ℝ × ℝ → ℝ × ℝ) (A Z d c : ℝ),
+      l < A ∧ A < L ∧ U < Z ∧ Z < u ∧ 0 < d ∧ d < R ∧ 0 < c ∧
+      (InjOn Circle.exp (Icc l u) →
+        ∃ J : OpenPartialHomeomorph (ℝ × ℝ) planarPants,
+          (∀ v ∈ J.source, J v = B v ∧ IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B v) ∧
+          ∀ v ∈ Icc l u ×ˢ Icc (-d) d, v ∈ J.source ∧ F v ∈ J.source) ∧
+      (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)), HasStraightRimBranch l u A Z d (d / 4) c η T) ∧
+      (∃ X : Set (ℝ × ℝ), IsOpen X ∧ Icc l u ×ˢ Icc (-d) d ⊆ X ∧
+        ∀ v ∈ X, ∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)),
+          ContDiffAt ℝ ∞ T v ∧ 0 < jacobian (fderiv ℝ T v) ∧
+          AngularCompressionOn (d / 4) c η T v) ∧
+      (∀ v ∈ Icc l u ×ˢ Icc (-d) d,
+        IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B v ∧
+        (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)),
+          AngularCompressionOn (d / 4) c η T v ∧ ((T v).2 < 0 ↔ v.2 < 0) ∧
+          (0 < (T v).2 ↔ 0 < v.2) ∧ (v.1 ∈ Icc L U → (T v).1 ∈ Ioo A Z) ∧
+          (v.1 ∈ Icc L U → |v.2| ≤ d / 4 →
+            angularCompressLift c (angularCutoffDepth (d / 4) η) T v = (v.1, c * v.2))) ∧
+        ∃ q : fullOuterSeamDomain, q.val = (Circle.exp v.1, v.2) ∧
+          q ∈ (fullOuterSeamPantsReplacement p hp e b n s E).source ∧
+          (v.2 ≤ 0 → fullOuterSeamPantsReplacement p hp e b n s E q = B (F v)) ∧
+          (0 ≤ v.2 → fullOuterSeamPantsReplacement p hp e b n s E q = B v)) ∧
+      (∃ ε > 0, ∀ v ∈ Icc l u ×ˢ Icc (-d) d, ∀ T ∈ ({F, id} : Set _),
+        |(T v).1 - A| < ε ∨ |(T v).1 - Z| < ε → η v.1 = 0) ∧
+      ∃ Y : Set (ℝ × ℝ), IsOpen Y ∧ Icc l u ×ˢ Icc (-d) d ⊆ Y ∧
+        ∀ v ∈ Y, ∃ q : fullOuterSeamDomain, q.val = (Circle.exp v.1, v.2) ∧
+          q ∈ (fullOuterSeamPantsReplacement p hp e b n s E).source ∧
+          (v.2 ≤ 0 → fullOuterSeamPantsReplacement p hp e b n s E q = B (F v)) ∧
+          (0 ≤ v.2 → fullOuterSeamPantsReplacement p hp e b n s E q = B v) := by
+  obtain ⟨B, F, A, Z, D, c, hlA, hAL, hUZ, hZu, hD, hDR, hc, hchart, hwidth⟩ :=
+    exists_actual_rimPatch_straight_branches_for_small_widths
+      p hp e b n s E h₀ h₁ hl hLU hu hreg hη hηv hzl hzu hcore hR
+  exact ⟨B, F, A, Z, D, c, hlA, hAL, hUZ, hZu, hD, hDR, hc, hchart, hwidth D hD le_rfl⟩
 
 /-- Given nested angular intervals in a regular outer rim arc, a smooth cutoff
 with values in `[0, 1]` that is zero near the outer endpoints and one on the
