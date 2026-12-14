@@ -1,4 +1,8 @@
+import Mathlib.Geometry.Manifold.Diffeomorph
 import Mathlib.Geometry.Manifold.Instances.Sphere
+import Mathlib.Topology.Compactness.LocallyCompact
+import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
+import TauCeti.Geometry.Manifold.SmoothIsotopy.Basic
 import TauCeti.Geometry.Manifold.SmoothIsotopy.Extension
 
 /-!
@@ -21,8 +25,9 @@ private abbrev CylinderModel := (𝓡 1).prod 𝓘(ℝ)
 private abbrev CylinderDiff := Cylinder ≃ₘ⟮CylinderModel, CylinderModel⟯ Cylinder
 private abbrev CylinderCurve := C^∞⟮𝓡 1, Circle; CylinderModel, Cylinder⟯
 
-/-- Given a smooth isotopy of an outer anchor with track in an open set, extend its endpoint
-map by a cylinder diffeomorphism supported on a compact subset of that open set
+/-- Given a smooth isotopy of a parametrized circle whose full track lies in an open set,
+a cylinder diffeomorphism realizes the endpoint map and is the identity off a compact
+subset of that open set
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 private theorem exists_outerAnchorExtension {f g : CylinderCurve}
     (F : SmoothIsotopy f g) {U : Set Cylinder} (hU : IsOpen U)
@@ -45,8 +50,8 @@ private theorem exists_outerAnchorExtension {f g : CylinderCurve}
   · rw [Diffeotopy.final_apply]
     exact hfix 1 x (fun h ↦ hx (interior_subset h))
 
-/-- Given smooth isotopies of the two outer anchors to parametrized latitudes with tracks
-in disjoint open sets avoiding the central circle, one compactly supported cylinder
+/-- Given smooth isotopies of the two outer anchors to parametrized latitudes with full
+tracks in disjoint open sets avoiding the central circle, a compactly supported cylinder
 diffeomorphism realizes both endpoint maps and fixes a neighborhood of the central circle
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_outerAnchorDiffeomorph {f₁ g₁ f₂ g₂ : CylinderCurve}

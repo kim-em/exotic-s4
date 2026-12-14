@@ -1,5 +1,9 @@
+import ExoticS4.Paper.Manifold.SatellitePreferredTransitionCuffBuffer
 import ExoticS4.Paper.Manifold.SatellitePreferredTransitionOuterAnchorIsotopy
 import ExoticS4.Paper.Manifold.SatellitePreferredTransitionTargetCoordinates
+import Mathlib.Geometry.Manifold.Diffeomorph
+import Mathlib.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.SmoothIsotopy.Basic
 
 /-!
 # Conditional target coordinate change at the preferred outer anchors
@@ -21,6 +25,9 @@ private abbrev Cylinder := Circle × ℝ
 private abbrev CylinderModel := (𝓡 1).prod 𝓘(ℝ)
 private abbrev CylinderDiff := Cylinder ≃ₘ⟮CylinderModel, CylinderModel⟯ Cylinder
 
+/-- Given a cylinder diffeomorphism fixing the complement of the buffer image,
+postcomposition preserves the buffer image
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 private theorem range_comp_eq_of_fixed_compl {A : Type*} {E : A → Cylinder}
     (H : CylinderDiff) (hfix : ∀ x ∉ range E, H x = x) :
     range (fun q ↦ H (E q)) = range E := by
@@ -41,12 +48,13 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {Y : Type*} [TopologicalSpace Y] {J : ModelWithCorners ℝ F Y}
   {W : Type*} [TopologicalSpace W] [ChartedSpace Y W]
 
-/-- Given the open buffer coordinates of the preferred exterior cuff comparison and two
-parametrized smooth isotopies whose tracks lie in disjoint open subsets of the buffer image
-away from the zero section, there are new buffer coordinates with the same image, the supplied
-latitudes at the signed outer levels, and the same physical comparison everywhere on the buffer.
-The ambient diffeomorphism fixes a neighborhood of each point of the zero section and is the
-identity off a compact subset of the two open sets
+/-- Given the open buffer coordinates, a smooth diffeomorphism to the physical target, and
+smooth isotopies of the two parametrized outer anchors, suppose their full tracks lie in
+disjoint open subsets of the buffer image away from the zero-depth circle. The transported
+coordinates have the same image and the prescribed parametrizations at the signed outer levels.
+Inverse precomposition of the physical target diffeomorphism preserves the physical comparison
+everywhere on the open buffer. The ambient diffeomorphism fixes a neighborhood of the
+zero-depth circle and is the identity off a compact subset of the two open sets
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_outerAnchorTargetCoordinates
     {L R a b : ℝ} (hR : 0 < R) (hRL : R < L)

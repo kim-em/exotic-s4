@@ -41,7 +41,7 @@ theorem preferredTransitionCuffCoordinates_targetTransport {L : ℝ}
   rw [preferredTransitionCuffCoordinates_val, preferredTransitionCuffCoordinates_val]
   rfl
 
-/-- Given a target cylinder diffeomorphism and a smooth parametrization of the
+/-- Given a target cylinder diffeomorphism and a diffeomorphism to the
 physical target, transport by inverse precomposition gives the same physical
 value at every point of the open buffer
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
