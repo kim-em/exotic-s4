@@ -9,7 +9,7 @@ The two accesses to the exterior cutoff slice agree in the positive transverse p
 after the common track to the cutoff (X, lines 947–955 and 1034–1039).
 -/
 
-open TauCeti Set Topology Complex
+open TauCeti Set Topology Complex Metric
 open OAI.AlgebraicTopology.VanKampen
 open scoped OAI.AlgebraicTopology.VanKampen unitInterval
 
@@ -247,5 +247,217 @@ theorem CrossingChartBases.capEquiv_lowerOutsideMeridians (B : CrossingChartBase
   constructor
   · rw [lower, outsideMarkedInnerMeridian_lower_word A l]
   · rw [lower, outsideMarkedOuterMeridian_lower_word D l]
+
+
+private abbrev OutsideComponent := Side ((closedBall (-1 : ℂ) 1)ᶜ)
+
+private def outsideZeroInclusion : C(OutsideZeroSlice, OutsideComponent) :=
+  ⟨fun z ↦ zeroOutsideSidePoint z.val z.property,
+    (((continuous_subtypeVal.comp continuous_subtypeVal).prodMk
+      (continuous_const (y := (0 : ℝ)))).subtype_mk _).subtype_mk _⟩
+
+private theorem outsideZeroInclusion_mark : outsideZeroInclusion outsideZeroMark = outsideMark := by
+  apply Subtype.ext
+  apply Subtype.ext
+  exact Prod.ext outsideProjection_val rfl
+
+private def basedExteriorLoop {X : Type*} [TopologicalSpace X] {x y : X}
+    (p : Path x y) (m : Path y y) : Path x x := (p.trans m).trans p.symm
+
+private def outsideCutoffAccessZero (b : Bool) {i : Fin 4}
+    (B : StrandMeridianBall (cutoffHeight b) i)
+    (q : Path (outsideCutoffRay b) (B.meridian 1)) :
+    Path (annularBaseZero b) (bandSliceToZero (cutoffHeight b) (B.meridian 1)) :=
+  (q.map (bandSliceToZero (cutoffHeight b)).continuous).cast
+    (congrArg (bandSliceToZero (cutoffHeight b)) (outsideCutoffRay_eq b).symm) rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem outsideMarkedCutoffMeridian_class (b : Bool) {i : Fin 4} (hi : 2 ≤ i.val)
+    (B : StrandMeridianBall (cutoffHeight b) i)
+    (q : Path (outsideCutoffRay b) (B.meridian 1))
+    (hq : ∀ t, 0 ≤ (q t).val.im ∧ 1 < ‖(q t).val + 1‖)
+    (hγ : ∀ t, 1 < ‖(basedExteriorLoop q B.meridianLoop t).val + 1‖) :
+    ∃ p : Path outsideZeroMark (outsideBandMeridian hi B 1),
+      (∀ t, 0 ≤ (p t).val.val.im) ∧
+      Path.Homotopic.Quotient.mk (outsideMarkedCutoffLoop b
+        (basedExteriorLoop q B.meridianLoop) hγ) =
+      Path.Homotopic.Quotient.mk (((outsideMeridianZeroLoop hi B p).map
+        outsideZeroInclusion.continuous).cast outsideZeroInclusion_mark.symm
+          outsideZeroInclusion_mark.symm) := by
+  let a := outsideMarkAnnularZeroPath b
+  let d := outsideCutoffAccessZero b B q
+  have hd (t : I) : 0 ≤ (d t).val.im ∧ 1 < ‖(d t).val + 1‖ := by
+    change 0 ≤ (bandStraighten (cutoffHeight b, (q t).val)).2.im ∧
+      1 < ‖(bandStraighten (cutoffHeight b, (q t).val)).2 + 1‖
+    exact ⟨bandStraighten_outside_im_nonneg _ _ (hq t).2 (hq t).1,
+      bandStraighten_outside _ (hq t).2⟩
+  let y : OutsideZeroSlice := ⟨annularBaseZero b, (annularBaseZero_upper_outside b).2⟩
+  let a' : Path outsideZeroMark y :=
+    (restrictPath a {z : ZeroSlice | 1 < ‖z.val + 1‖}
+      (outsideMarkAnnularZeroPath_outside b)).cast (Subtype.ext rfl) (Subtype.ext rfl)
+  let d' : Path y (outsideBandMeridian hi B 1) :=
+    (restrictPath d {z : ZeroSlice | 1 < ‖z.val + 1‖}
+      (fun t ↦ (hd t).2)).cast (Subtype.ext rfl) (Subtype.ext rfl)
+  let p := a'.trans d'
+  let m := Circle.expLoop.map (outsideBandMeridian hi B).continuous
+  let e := a'.trans (((d'.trans m).trans d'.symm).trans a'.symm)
+  let f := outsideZeroInclusion
+  have hp (t : I) : 0 ≤ (p t).val.val.im := by
+    change 0 ≤ ((a'.trans d') t).val.val.im
+    rw [Path.trans_apply]
+    split_ifs
+    · exact (outsideMarkAnnularZeroPath_im_pos b _).le
+    · exact (hd _).1
+  have he : outsideMarkedCutoffLoop b (basedExteriorLoop q B.meridianLoop) hγ =
+      (e.map f.continuous).cast outsideZeroInclusion_mark.symm
+        outsideZeroInclusion_mark.symm := by
+    apply Path.ext
+    funext t
+    apply Subtype.ext
+    apply Subtype.ext
+    change ((outsideMarkedZeroLoop b (basedExteriorLoop q B.meridianLoop) t).val, (0 : ℝ)) =
+      (((e t).val.val), 0)
+    simp only [outsideMarkedZeroLoop, outsideCutoffLoopZero, basedExteriorLoop,
+      Path.map_trans, ← Path.map_symm, Path.cast_coe, e, a', d', m, d, outsideCutoffAccessZero,
+      Path.trans_apply, Path.symm_apply]
+    split_ifs <;> rfl
+  have he' : e.Homotopic (outsideMeridianZeroLoop hi B p) := by
+    apply Path.Homotopic.Quotient.eq.mp
+    change Path.Homotopic.Quotient.mk e =
+      Path.Homotopic.Quotient.mk (p.trans (m.trans p.symm))
+    simp only [e, p, Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_symm,
+      rev_trans, Path.Homotopic.Quotient.trans_assoc]
+  refine ⟨p, hp, ?_⟩
+  rw [he]
+  exact Path.Homotopic.Quotient.eq.mpr ((he'.map f).pathCast outsideZeroInclusion_mark.symm
+    outsideZeroInclusion_mark.symm)
+
+private theorem outsideMarkedCutoffMeridians_homotopic (b c : Bool) {i : Fin 4}
+    (hi : 2 ≤ i.val) (B : StrandMeridianBall (cutoffHeight b) i)
+    (D : StrandMeridianBall (cutoffHeight c) i)
+    (q : Path (outsideCutoffRay b) (B.meridian 1))
+    (r : Path (outsideCutoffRay c) (D.meridian 1))
+    (hq : ∀ t, 0 ≤ (q t).val.im ∧ 1 < ‖(q t).val + 1‖)
+    (hr : ∀ t, 0 ≤ (r t).val.im ∧ 1 < ‖(r t).val + 1‖)
+    (hγ : ∀ t, 1 < ‖(basedExteriorLoop q B.meridianLoop t).val + 1‖)
+    (hδ : ∀ t, 1 < ‖(basedExteriorLoop r D.meridianLoop t).val + 1‖) :
+    (outsideMarkedCutoffLoop b (basedExteriorLoop q B.meridianLoop) hγ).Homotopic
+      (outsideMarkedCutoffLoop c (basedExteriorLoop r D.meridianLoop) hδ) := by
+  obtain ⟨a, ha, h₁⟩ := outsideMarkedCutoffMeridian_class b hi B q hq hγ
+  obtain ⟨d, hd, h₂⟩ := outsideMarkedCutoffMeridian_class c hi D r hr hδ
+  apply Path.Homotopic.Quotient.eq.mp
+  rw [h₁, h₂]
+  exact Path.Homotopic.Quotient.eq.mpr
+    (((outsideMeridianZeroLoop_homotopic hi B D a d ha hd).map outsideZeroInclusion).pathCast
+      outsideZeroInclusion_mark.symm outsideZeroInclusion_mark.symm)
+
+/-- Given the two outer-strand accesses, their positive meridians agree at the original
+outside overlap marking (X, lines 947–955 and 1034–1039). -/
+theorem outsideMarkedOuterMeridian_homotopic (b c : Bool)
+    (B : OutsideCutoffOuterAccess b) (D : OutsideCutoffOuterAccess c) :
+    (outsideMarkedOuterMeridian b B).Homotopic (outsideMarkedOuterMeridian c D) :=
+  outsideMarkedCutoffMeridians_homotopic b c (by decide) B.meridianBall D.meridianBall
+    B.whisker D.whisker (fun t ↦ ⟨B.upper t, B.outside t⟩)
+    (fun t ↦ ⟨D.upper t, D.outside t⟩)
+    (outsideCutoffOuterMeridian_outside b B) (outsideCutoffOuterMeridian_outside c D)
+
+private theorem outsideInnerAccess_bounds (b : Bool) (A : OutsideCutoffInnerAccess b)
+    (t : I) :
+    let w := ((outsideAnnularSpoke (cutoffHeight b)).trans A.whisker) t
+    0 ≤ w.val.im ∧ 1 < ‖w.val + 1‖ := by
+  dsimp only
+  rw [Path.trans_apply]
+  split_ifs
+  · refine ⟨?_, outsideAnnularSpoke_outside _ _⟩
+    change 0 ≤ (↑(Real.sqrt (sliceAnnulusRadiusSq (cutoffHeight b) _)) * Complex.I).im
+    simp
+  · exact ⟨A.upper _, A.outside _⟩
+
+/-- Given the two inner positive strand accesses, their meridians agree at the original
+outside overlap marking (X, lines 947–955 and 1034–1039). -/
+theorem outsideMarkedInnerMeridian_homotopic (b c : Bool)
+    (A : OutsideCutoffInnerAccess b) (D : OutsideCutoffInnerAccess c) :
+    (outsideMarkedInnerMeridian b A).Homotopic (outsideMarkedInnerMeridian c D) :=
+  outsideMarkedCutoffMeridians_homotopic b c (by decide) A.meridianBall D.meridianBall
+    ((outsideAnnularSpoke (cutoffHeight b)).trans A.whisker)
+    ((outsideAnnularSpoke (cutoffHeight c)).trans D.whisker)
+    (outsideInnerAccess_bounds b A) (outsideInnerAccess_bounds c D)
+    (outsideCutoffInnerMeridian_outside b A) (outsideCutoffInnerMeridian_outside c D)
+
+private theorem outsideVertexImages_eq
+    (lU : Arrow (roundStar true).center (outsideCutoffAnnularBase true))
+    (lL : Arrow (roundStar false).center (outsideCutoffAnnularBase false))
+    (u : Arrow (roundStar true).center (cutoffCrossingCircleBase true))
+    (v : Arrow (roundStar false).center (cutoffCrossingCircleBase false))
+    {p q : Path outsideMark outsideMark} (h : p.Homotopic q) :
+    nativeSideAtOutside true u (mapBasedLoops ((overlapIntoSide true).comp outsideIntoOverlap)
+        (outsideMarkAnnularWhisker true lU) (toLoop (Path.Homotopic.Quotient.mk p))) =
+      nativeSideAtOutside false v (mapBasedLoops ((overlapIntoSide false).comp outsideIntoOverlap)
+        (outsideMarkAnnularWhisker false lL) (toLoop (Path.Homotopic.Quotient.mk q))) := by
+  rw [nativeSideAtOutside_annularLoop true lU u, nativeSideAtOutside_annularLoop false lL v,
+    crossingChartStar_fromU_outside, crossingChartStar_fromU_outside]
+  exact pathClass_eq (h.map (into {x : ChartLinkComplement |
+    x ∈ crossingOverlap ∧ x.val.1 ∈ (closedBall (-1 : ℂ) 1)ᶜ}))
+
+private theorem outsideNativeRelations
+    (u : Arrow (roundStar true).center (cutoffCrossingCircleBase true))
+    (v : Arrow (roundStar false).center (cutoffCrossingCircleBase false)) :
+    let w := nativeSideLetter true 0 * (nativeSideLetter true 1)⁻¹
+    nativeSideAtOutside true u (nativeSideLetter true 1) =
+      nativeSideAtOutside false v (nativeSideLetter false 0)⁻¹ ∧
+    nativeSideAtOutside true u (w⁻¹ * w⁻¹ * (nativeSideLetter true 1)⁻¹ * w * w) =
+      nativeSideAtOutside false v (nativeSideLetter false 1) := by
+  obtain ⟨A⟩ := exists_outsideInnerMeridianAccess (cutoffHeight true)
+  obtain ⟨B⟩ := exists_outsideOuterMeridianAccess (cutoffHeight true)
+  obtain ⟨C⟩ := exists_outsideInnerMeridianAccess (cutoffHeight false)
+  obtain ⟨D⟩ := exists_outsideOuterMeridianAccess (cutoffHeight false)
+  let : ContractibleSpace (roundCover true true) := roundCover_contractible true true
+  let : ContractibleSpace (roundCover false true) := roundCover_contractible false true
+  let lU := Path.Homotopic.Quotient.mk (PathConnectedSpace.somePath
+    (X := roundCover true true) (roundStar true).center (outsideCutoffAnnularBase true))
+  let lL := Path.Homotopic.Quotient.mk (PathConnectedSpace.somePath
+    (X := roundCover false true) (roundStar false).center (outsideCutoffAnnularBase false))
+  have hout := outsideVertexImages_eq lU lL u v
+    (outsideMarkedOuterMeridian_homotopic true false B D)
+  rw [outsideMarkedOuterMeridian_upper_word B lU,
+    outsideMarkedOuterMeridian_lower_word D lL] at hout
+  have hin := outsideVertexImages_eq lU lL u v (outsideMarkedInnerMeridian_homotopic true false A C)
+  rw [outsideMarkedInnerMeridian_upper_word A lU, outsideMarkedInnerMeridian_lower_word C lL] at hin
+  exact ⟨hout, hin⟩
+
+private theorem eliminateExteriorLetters {P Q G : Type*} [Group P] [Group Q] [Group G]
+    (U : P →* G) (L : Q →* G) (u v : P) (a b : Q)
+    (ho : U v = L a⁻¹)
+    (hi : U ((u * v⁻¹)⁻¹ * (u * v⁻¹)⁻¹ * v⁻¹ * (u * v⁻¹) * (u * v⁻¹)) = L b) :
+    let d := (U u * (U v)⁻¹) ^ 2
+    L a = (U v)⁻¹ ∧ L b = d⁻¹ * (U v)⁻¹ * d := by
+  rw [map_inv] at ho
+  dsimp only
+  refine ⟨inv_eq_iff_eq_inv.mp ho.symm, ?_⟩
+  rw [← hi]
+  simp only [map_mul, map_inv, pow_two, mul_inv_rev, inv_inv, mul_assoc]
+
+private theorem lowerExteriorLettersAt {G : Type*} [Group G]
+    (F : PathGroup ChartLinkComplement (crossingMark false) →* G)
+    (u : Arrow (roundStar true).center (cutoffCrossingCircleBase true))
+    (v : Arrow (roundStar false).center (cutoffCrossingCircleBase false)) :
+    let U := F.comp (nativeSideAtOutside true u)
+    let L := F.comp (nativeSideAtOutside false v)
+    let d := (U (nativeSideLetter true 0) * (U (nativeSideLetter true 1))⁻¹) ^ 2
+    L (nativeSideLetter false 0) = (U (nativeSideLetter true 1))⁻¹ ∧
+      L (nativeSideLetter false 1) = d⁻¹ * (U (nativeSideLetter true 1))⁻¹ * d := by
+  obtain ⟨hout, hin⟩ := outsideNativeRelations u v
+  exact eliminateExteriorLetters (F.comp (nativeSideAtOutside true u))
+    (F.comp (nativeSideAtOutside false v)) (nativeSideLetter true 0) (nativeSideLetter true 1)
+    (nativeSideLetter false 0) (nativeSideLetter false 1) (congrArg F hout) (congrArg F hin)
+
+/-- The two exterior strand relations eliminate the lower vertex letters in the actual
+cap marking. The outer strand is the relation used with the inside outer strand for
+lower cap 14 (X, lines 947–955 and 1034–1039). -/
+theorem crossingChartCapEquiv_lowerExteriorLetters
+    (u : Arrow (roundStar true).center (cutoffCrossingCircleBase true))
+    (v : Arrow (roundStar false).center (cutoffCrossingCircleBase false)) :
+    type_of% (lowerExteriorLettersAt crossingChartCapEquiv.toMonoidHom u v) :=
+  lowerExteriorLettersAt crossingChartCapEquiv.toMonoidHom u v
 
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
