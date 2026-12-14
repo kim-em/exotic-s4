@@ -82,9 +82,9 @@ records both distinctions.
 
 ## Minimal files for the current proved route
 
-Updated by [P125](P125-C7-labelled-drawing.md), draft
-[#2188](https://github.com/kim-em/exotic-s4/pull/2188), based on #2182 at
-`fa9959a8b`. #2167's opposite-face arcs are unused and excluded.
+Updated by [P130](P130-C7-semicircle-cuffs.md), draft
+[#2204](https://github.com/kim-em/exotic-s4/pull/2204), based on #2188 at
+`9a0f8283e`. #2167's opposite-face arcs are unused and excluded.
 
 This is the **file-selective dependency set for the current conditional
 assembly and partial wall and cap results**, relative to main at
@@ -92,26 +92,28 @@ assembly and partial wall and cap results**, relative to main at
 A recursive import audit from `DetectionPlanarPants`,
 `PlanarHandlebodyWallComplement`, `PlanarHandlebodyWallHelices`,
 `PlanarHandlebodyCapHeights`, `PlanarHandlebodyCapArcs`,
-`PlanarHandlebodyCapJunctions`, `PlanarHandlebodyCapDrawing` and
-`KnotBarHamiltonianBasis` visits 1,211 project modules. The table contains
-exactly 54 required C7 source versions beyond that main revision: P122's
-45, four new P125 modules and five existing sphere/edge modules needed to
-retain the original edge labels. An inherited older `WebBoundary.lean`
-is the additional non-C7 byte difference; retain main's version, which
-includes `BicoloredWeb.reverse`.
+`PlanarHandlebodyCapJunctions`, `PlanarHandlebodySemicircleHelices` and
+`KnotBarHamiltonianBasis` visits 1,217 project modules. The table contains
+exactly 58 required C7 source versions beyond that main revision: P125's
+54 and P130's four modules. The inherited older `WebBoundary.lean` is the
+additional non-C7 byte difference; retain main's version, which includes
+`BicoloredWeb.reverse`.
 
-P125 constructs the all-genus Hamiltonian rank bijection and two
-noninterleaving edge families, explicit nonempty pairwise disjoint
-semicircle subsets in the fixed punctured region, their nonempty disjoint
-lifts to both actual caps, and exact right-wall angles and cap-junction equations. The relabelled
-disk-dual free basis is constructed and passed to the unchanged approved
-decision-12 theorem. The full interval parametrizations, both endpoint
-labels, planar complementary regions, simultaneous smooth helix joins,
-whole cuff classes and complementary pants remain open. These subsets do
-not yet discharge any source input of #2149 or make items 6–7
-unconditional. Each PR below gives the latest mathematical code provenance of its listed
-files; use the versions in this stacked tip. This is an import audit,
-not a separately built selective cherry-pick branch.
+P130 parametrizes every full labelled semicircle subset as a closed
+embedded interval on both caps, proves explicit left and right endpoint
+formulas, exact wall angles and original edge incidence in the checked
+Hamiltonian relabelling. Full parallel inner-wall paths make one clockwise
+turn between actual junction heights; the reference paths are vertical.
+All wall paths are closed embedded and simultaneously disjoint. Their
+relative angular displacement is fixed at every height. The complete
+four-segment continuous circle maps have pairwise disjoint full images;
+no smoothness or embedding of these complete circle maps is inferred.
+The reference path closed by the reverse vertical path is nullhomotopic.
+Simultaneous smooth joins, full embedded cuff annuli, nonabelian cuff
+classes with all access paths and complementary pants with exact
+peripheral parameters remain open. No source input of #2149 is discharged
+and items 6–7 remain conditional. These are the versions in the stacked
+tip. This is an import audit, not a separately built selective cherry-pick.
 
 | Source draft PR | Files needed beyond that main revision |
 |---|---|
@@ -135,6 +137,7 @@ not a separately built selective cherry-pick branch.
 | [#2182](https://github.com/kim-em/exotic-s4/pull/2182) | [PlanarHandlebodyCapGraphs.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapGraphs.lean), [PlanarHandlebodyCapSmooth.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapSmooth.lean), [PlanarHandlebodyCapArcs.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapArcs.lean), [PlanarHandlebodyCapJunctions.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapJunctions.lean) |
 | [#2095](https://github.com/kim-em/exotic-s4/pull/2095), now used by P125 | [FiniteStellar.lean](../../ExoticS4/Lib/Simplicial/FiniteStellar.lean), [KnotBarPantsSeedSphere.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsSeedSphere.lean), [KnotBarPantsSphere.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsSphere.lean), [KnotBarPantsDualGraph.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsDualGraph.lean) |
 | [#2188](https://github.com/kim-em/exotic-s4/pull/2188) | [KnotBarPantsHamiltonian.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsHamiltonian.lean), [KnotBarPantsTwoPage.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsTwoPage.lean), [PlanarHandlebodyCapDrawing.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapDrawing.lean), [KnotBarHamiltonianBasis.lean](../../ExoticS4/Paper/Manifold/KnotBarHamiltonianBasis.lean), [KnotBarTriangulationEdges.lean](../../ExoticS4/Paper/Manifold/KnotBarTriangulationEdges.lean) |
+| [#2204](https://github.com/kim-em/exotic-s4/pull/2204) | [PlanarHandlebodySemicircleIntervals.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodySemicircleIntervals.lean), [PlanarHandlebodySemicircleArcs.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodySemicircleArcs.lean), [PlanarHandlebodySemicircleEndpoints.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodySemicircleEndpoints.lean), [PlanarHandlebodySemicircleHelices.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodySemicircleHelices.lean) |
 
 The original relative-Heegaard admission from
 [#2043](https://github.com/kim-em/exotic-s4/pull/2043) is retained in #2134's
