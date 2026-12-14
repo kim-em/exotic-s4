@@ -52,10 +52,11 @@ private theorem germEq_at_image {x : MarkedSurface} (h : J =ᶠ[𝓝 x] M) :
   rw [BoundaryComparisonGermEq, he, M.symm_apply_apply]
   exact ⟨rfl, h⟩
 
-/-- At every frontier point, agreement of the original and individual
-germs implies agreement of the assembled and original comparisons near that
-point and of their inverses near its image
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given four patches `S i` with pairwise disjoint closures, an assembled comparison `J`
+agreeing with `N i` on each `S i` and with `M` off `⋃ i, S i`, and germ agreement of `M`
+and `N i` at every frontier point of each `S i`, at every frontier point `x ∈ frontier (S i)`
+the assembled comparison `J` agrees with `M` near `x` and `J.symm` agrees with `M.symm` near
+`M x` (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem fourRim_frontier_germs
     (hdisj : Pairwise fun i j ↦ Disjoint (closure (S i)) (closure (S j)))
     (hpatch : ∀ i, EqOn J (N i) (S i)) (hoff : EqOn J M (⋃ i, S i)ᶜ)

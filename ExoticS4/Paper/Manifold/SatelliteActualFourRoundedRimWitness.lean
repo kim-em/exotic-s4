@@ -122,8 +122,9 @@ structure ActualFourRoundedRimComparison (p : ℕ) (hp : Odd p) (n : ℤ) (s : I
 open private regularOuterRimSupport_subset_patch from
   ExoticS4.Paper.Manifold.SatelliteDisjointRegularOuterRimSupports
 
-/-- The simultaneous comparison preserves the original germ at every point
-of each closed puncture wall (X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a simultaneous four-rim comparison `W`, `W.homeomorph` preserves the original germ
+at every point of each closed puncture wall
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem ActualFourRoundedRimComparison.punctureWall
     {p : ℕ} {hp : Odd p} {n : ℤ} {s : I} {M : Comparison p hp} {ε : ℝ}
     {P : ∀ b, RegularRimAngularIntervals b ε} (W : ActualFourRoundedRimComparison p hp n s M P)
@@ -147,9 +148,9 @@ variable (W : ActualRoundedRimRectangle p hp M J e b P δ)
 abbrev target (q : ClosedRimRectangle W.left W.right (-W.depth) W.depth) : Boundary p hp :=
   fullOuterSeamMap p hp e (W.native q)
 
-/-- The intrinsic target of the closed marked rectangle is exactly the image of
-the closure of the open marked patch
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a closed rounded rim rectangle `W`, the image under `M` of the closure of its open
+marked patch equals the range of `W.target`
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem image_closure_eq_range :
     M '' closure (markedRimPatch (if b then 1 else 0) W.old) = range W.target := by
   have hclosed : closure (markedRimPatch (if b then 1 else 0) W.old) =
@@ -159,18 +160,19 @@ theorem image_closure_eq_range :
   rw [hclosed, ← range_comp]
   exact congrArg range (funext W.original_seam)
 
-/-- Over every point of the closed rectangle, the simultaneous comparison carries
-the corrected marked parametrization to the prescribed seam point
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a closed rounded rim rectangle `W`, for every parameter `q`, the simultaneous
+comparison carries the corrected marked parametrization `W.new q` to `W.target q`
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem corrected_seam (q : ClosedRimRectangle W.left W.right (-W.depth) W.depth) :
     J (pantsInclusion (if b then 1 else 0) (W.new q)) = W.target q := by
   have h := (W.germ q).1
   rw [← W.correction.seam q, W.correction.homeomorph.symm_apply_apply] at h
   exact (J.symm_apply_eq.mp h).symm.trans (W.correction.seam q)
 
-/-- Over the image of each original marked edge, the simultaneous comparison
-and its inverse have the original ambient germs
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a closed rounded rim rectangle `W` and a point `x` on the frontier of its original
+open marked patch, the simultaneous comparison `J` and its inverse have the original ambient
+germs of `M` and `M.symm` at `M x`
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem germ_at_marked_frontier {x : MarkedSurface}
     (hx : x ∈ frontier (markedRimPatch (if b then 1 else 0) W.old)) :
     BoundaryComparisonGermEq J M (M x) ∧ J.symm =ᶠ[𝓝 (M x)] M.symm := by
@@ -181,9 +183,10 @@ theorem germ_at_marked_frontier {x : MarkedSurface}
   rw [W.original_seam]
   exact W.edge_germ q hq
 
-/-- The zero-depth points over the closed angular core all lie in the closed rectangle
-and have a smooth local inverse in the simultaneous comparison
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a closed rounded rim rectangle `W` with positive core depth `δ`, every zero-depth
+outer-seam parameter over the closed angular core lies in the image of `W.native` at depth
+zero and has a smooth local inverse in `J`
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem zero_core (hδ : 0 < δ) (q : fullOuterSeamDomain) (hq : q.val.2 = 0)
     (hangle : q.val.1 ∈ Circle.exp '' Icc P.coreLower P.coreUpper) :
     ∃ v, W.native v = q ∧ v.val.2 = 0 ∧ IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ J
@@ -191,10 +194,11 @@ theorem zero_core (hδ : 0 < δ) (q : fullOuterSeamDomain) (hq : q.val.2 = 0)
   obtain ⟨v, hv, hl⟩ := W.core q (by simpa [hq] using hδ) hangle
   exact ⟨v, hv, (W.native_depth v).symm.trans (hv.symm ▸ hq), hl⟩
 
-/-- Within a closed marked rectangle, a failure of smooth local invertibility is
-exactly a zero-depth parameter outside the guaranteed angular core at which the
-individual correction fails to be locally smoothly invertible
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a closed rounded rim rectangle `W` with positive core depth `δ`, a parameter `q`
+fails smooth local invertibility for `J` at `J.symm (W.target q)` if and only if `q` has
+depth zero, lies outside the closed angular core, and fails smooth local invertibility for
+the individual correction `W.correction.homeomorph`
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem not_isLocalDiffeomorphAt_iff (hδ : 0 < δ)
     (q : ClosedRimRectangle W.left W.right (-W.depth) W.depth) :
     (¬ IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ J (J.symm (W.target q))) ↔
@@ -211,10 +215,11 @@ theorem not_isLocalDiffeomorphAt_iff (hδ : 0 < δ)
     W.zero_core hδ (W.native q) ((W.native_depth q).trans hzero) hangle
   exact h hc
 
-/-- In the intrinsic image of a closed marked rectangle, the failure locus is
-the image of its zero-depth parameters outside the guaranteed angular core where
-the individual correction fails to be locally smoothly invertible
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given a closed rounded rim rectangle `W` with positive core depth `δ`, the locus within
+`range W.target` where `J` fails to be locally smoothly invertible equals the image under
+`W.target` of the zero-depth parameters outside the closed angular core where
+`W.correction.homeomorph` fails smooth local invertibility
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem failure_locus_eq (hδ : 0 < δ) :
     range W.target ∩
       {y | ¬ IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ J (J.symm y)} =

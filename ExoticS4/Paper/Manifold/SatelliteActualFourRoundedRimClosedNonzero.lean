@@ -1,5 +1,5 @@
 import ExoticS4.Paper.Manifold.SatelliteActualFourRoundedRimWitness
-import ExoticS4.Paper.Manifold.SatelliteActualFourRoundedRimPatches
+import ExoticS4.Paper.Manifold.SatelliteFourRegularRimCorrections
 import ExoticS4.Paper.Manifold.SatelliteFourRimFrontier
 
 /-!
@@ -22,7 +22,7 @@ open BarAtlas CornerRounding DrilledTube SignedDepth StandardMarking
 open private rimAngleSign from ExoticS4.Paper.Manifold.SatelliteNestedRimAngularCutoffs
 
 /-- The compact bar atlas used in the simultaneous correction
-(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+(Paper X, §2.4, lines 861–867). -/
 local instance closedRimBarChart (p : ℕ) (hp : Odd p) :
     ChartedSpace (EuclideanHalfSpace (2 + 1)) (Bar p hp) := barChartedSpace p hp
 
@@ -58,13 +58,15 @@ private theorem exists_larger_rim_core {b : Bool} {ε : ℝ} (P : RegularRimAngu
   · exact (hcore x ⟨h, h'⟩).self_of_nhds
   · exact (hright ⟨h', hx.2⟩).1
 
-/-- One simultaneous correction of the actual rescaled comparison has a smooth local
-inverse throughout all four closed marked rim rectangles at every nonzero signed depth.
-The same comparison covers the closed zero-depth cores in a band of radius less than `R`
-and preserves the three literal cuff maps, the puncture walls and the original germs
-off the supports. Each closed rectangle maps into its regular rim support, and twice
-the common support width is less than `1 / 8`
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given an odd bar parameter `p`, winding `n`, rounding time `s`, planar normalizations
+`E` fixing `0` and `1`, a boundary comparison `M` matching the radially rescaled pants and
+three physical cuffs, nested regular angular intervals `P` with smooth cutoffs, and a depth
+bound `0 < R`, there exists a simultaneous four-rim comparison `W` with `W.coreDepth < R`,
+`2 * W.width < 1 / 8`, and each closed rectangle mapping into its regular rim support. The
+comparison has smooth local inverses at every nonzero signed depth on all four closed
+rectangles and across the closed zero-depth cores in `|t| < W.coreDepth`, while preserving
+the three literal cuff maps, the puncture walls, and the original germs off the supports
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
     (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     (E : Bool → ℂ ≃ₘ[ℝ] ℂ) (hE : ∀ b, E b 0 = 0 ∧ E b 1 = 1)
@@ -239,11 +241,13 @@ theorem exists_actual_four_rounded_rim_corrections_closed_nonzero
   · exact hsmall
   · exact fun e b ↦ htarget (e, b)
 
-/-- At every rounding time the rescaled standard marking admits one comparison with smooth
-local inverses at all nonzero depths on the four closed rounded rim rectangles, and on
-the closed zero-depth cores in a band of radius less than `R`. The rectangles map into
-their respective regular rim supports, and twice the common support width is less than `1 / 8`
-(X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+/-- Given an odd bar parameter `p`, winding `n`, rounding time `s`, angular margin
+`0 < ε < 1 / 8`, and depth bound `0 < R`, there exist a rescaled standard marking `M`,
+nested regular angular intervals `P`, and a simultaneous four-rim comparison `W` with
+`W.coreDepth < R`, `2 * W.width < 1 / 8`, and each closed rectangle mapping into its regular
+rim support, having smooth local inverses at all nonzero depths on the four closed rounded
+rim rectangles and on the closed zero-depth cores in `|t| < W.coreDepth`
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem exists_rescaled_four_rounded_rim_corrections_closed_nonzero
     (p : ℕ) (hp : Odd p) (n : ℤ) (s : I)
     {ε R : ℝ} (hε : 0 < ε) (hε' : ε < 1 / 8) (hR : 0 < R) :
