@@ -104,19 +104,24 @@ private theorem insideSegment_strictAnti (h : Height) (q : Slice h) (him : q.val
   rw [Complex.normSq_apply, Complex.normSq_apply]
   nlinarith
 
-/-- A positive meridian with its whisker inside the original crossing disk, from the common
-inside marking. Its squared radius strictly decreases, and it lies above the real axis until
-its real endpoint (X, lines 947–955 and 1034–1039). -/
+/-- A positive meridian with a whisker from the original inside marking. The whisker's squared
+radius strictly decreases, and it lies above the real axis except possibly at its endpoint
+(X, lines 947–955 and 1034–1039). -/
 structure InsideMeridianWhisker (h : Height) (i : Fin 4) where
   /-- The actual local disk of the selected meridian. -/
   meridianBall : StrandMeridianBall h i
-  small : meridianBall.radius < min (inner h) (outer h - inner h)
   /-- The whisker in the original punctured plane. -/
   whisker : Path (insideSliceMark h) (meridianBall.meridian 1)
-  mem_disk : ∀ t, (whisker t).val ∈ ball (-1 : ℂ) 1
-  im_nonneg : ∀ t, 0 ≤ (whisker t).val.im
   im_pos : ∀ t, t ≠ 1 → 0 < (whisker t).val.im
   radius_strictAnti : StrictAnti (fun t => normSq (whisker t).val)
+
+/-- The radius bound for the meridian disk and containment of the whisker in the crossing disk
+and closed upper half-plane (X, lines 947–955 and 1034–1039). -/
+def InsideMeridianWhisker.IsSmallAndInUpperDisk {h : Height} {i : Fin 4}
+    (W : InsideMeridianWhisker h i) : Prop :=
+  W.meridianBall.radius < min (inner h) (outer h - inner h) ∧
+    (∀ t, (W.whisker t).val ∈ ball (-1 : ℂ) 1) ∧
+    (∀ t, 0 ≤ (W.whisker t).val.im)
 
 private theorem meridian_one_coords {h : Height} {i : Fin 4} (B : StrandMeridianBall h i) :
     (B.meridian 1).val = (((slicePuncture h i).re + B.radius / 2 : ℝ) : ℂ) := by
@@ -124,15 +129,30 @@ private theorem meridian_one_coords {h : Height} {i : Fin 4} (B : StrandMeridian
   unfold StrandMeridianBall.meridianCoord slicePuncture
   simp
 
-/-- The straight upper-half-disk access to a positive meridian about a negative puncture
+/-- The straight upper-half-plane access to a positive meridian with real endpoint in `(-1, 0)`
 (X, lines 947–955 and 1034–1039). -/
 def insideMeridianWhisker {h : Height} {i : Fin 4} (B : StrandMeridianBall h i)
-    (hsmall : B.radius < min (inner h) (outer h - inner h)) (hi : i.val < 2)
     (hre₀ : -1 < (B.meridian 1).val.re)
     (hre₁ : (B.meridian 1).val.re < 0) : InsideMeridianWhisker h i := by
   let q := B.meridian 1
   have him : q.val.im = 0 := by simp [q, meridian_one_coords]
-  refine ⟨B, hsmall, insideSegment h q him, ?_, ?_, ?_, insideSegment_strictAnti h q him hre₀ hre₁⟩
+  refine ⟨B, insideSegment h q him, ?_, insideSegment_strictAnti h q him hre₀ hre₁⟩
+  intro t ht
+  change 0 < (insideSegmentCoord h q t).im
+  rw [insideSegmentCoord_im h q him]
+  have ht' : t.val < 1 := lt_of_le_of_ne t.property.2 (fun he => ht (Subtype.ext he))
+  exact mul_pos (sub_pos.mpr ht') (by norm_num)
+
+/-- For a sufficiently small meridian disk about a negative puncture, the straight whisker
+lies in the physical crossing disk and in the closed upper half-plane
+(X, lines 947–955 and 1034–1039). -/
+theorem insideMeridianWhisker_isSmallAndInUpperDisk {h : Height} {i : Fin 4}
+    (B : StrandMeridianBall h i) (hsmall : B.radius < min (inner h) (outer h - inner h))
+    (hi : i.val < 2) (hre₀ : -1 < (B.meridian 1).val.re) (hre₁ : (B.meridian 1).val.re < 0) :
+    (insideMeridianWhisker B hre₀ hre₁).IsSmallAndInUpperDisk := by
+  let q := B.meridian 1
+  have him : q.val.im = 0 := by simp [q, meridian_one_coords]
+  refine ⟨hsmall, ?_, ?_⟩
   · intro t
     have hq : q.val ∈ ball (-1 : ℂ) 1 := by
       simpa [q, originalPunctureSide, hi] using B.meridian_in_side 1
@@ -142,24 +162,19 @@ def insideMeridianWhisker {h : Height} {i : Fin 4} (B : StrandMeridianBall h i)
     change 0 ≤ (insideSegmentCoord h q t).im
     rw [insideSegmentCoord_im h q him]
     exact mul_nonneg (sub_nonneg.mpr t.property.2) (by norm_num)
-  · intro t ht
-    change 0 < (insideSegmentCoord h q t).im
-    rw [insideSegmentCoord_im h q him]
-    have ht' : t.val < 1 := lt_of_le_of_ne t.property.2 (fun he => ht (Subtype.ext he))
-    exact mul_pos (sub_pos.mpr ht') (by norm_num)
 
 /-- The original access is the straight segment from the inside mark to the meridian
 (X, lines 947–955 and 1034–1039). -/
 theorem insideMeridianWhisker_coord {h : Height} {i : Fin 4} (B : StrandMeridianBall h i)
-    (hsmall : B.radius < min (inner h) (outer h - inner h))
-    (hi : i.val < 2) (hre₀ : -1 < (B.meridian 1).val.re)
+    (hre₀ : -1 < (B.meridian 1).val.re)
     (hre₁ : (B.meridian 1).val.re < 0) (t : I) :
-    ((insideMeridianWhisker B hsmall hi hre₀ hre₁).whisker t).val =
+    ((insideMeridianWhisker B hre₀ hre₁).whisker t).val =
       (1 - t.val) • (insideSliceMark h).val + t.val • (B.meridian 1).val :=
   rfl
 
 private theorem exists_insideOuterMeridianWhisker (h : Height) :
-    ∃ W : InsideMeridianWhisker h 0, ∀ t, h.val / 2 + 7 / 16 < normSq (W.whisker t).val := by
+    ∃ W : InsideMeridianWhisker h 0, W.IsSmallAndInUpperDisk ∧
+      ∀ t, h.val / 2 + 7 / 16 < normSq (W.whisker t).val := by
   let R := Real.sqrt (h.val / 2 + 7 / 16)
   have hR₀ : 0 ≤ R := Real.sqrt_nonneg _
   have hR₂ : R ^ 2 = h.val / 2 + 7 / 16 := Real.sq_sqrt (by linarith [h.property.1])
@@ -173,10 +188,13 @@ private theorem exists_insideOuterMeridianWhisker (h : Height) :
   have hBrad : B.radius < outer h - R := hB.trans_le (min_le_left _ _)
   have hre : (B.meridian 1).val.re = -outer h + B.radius / 2 := by
     simp [meridian_one_coords, slicePuncture]
-  let W := insideMeridianWhisker B hsmall (by decide)
-    (by rw [hre]; linarith [(inner_outer_bounds h).2.2, B.radius_pos])
-    (by rw [hre]; linarith [B.radius_pos])
-  refine ⟨W, fun t => ?_⟩
+  have hre₀ : -1 < (B.meridian 1).val.re := by
+    rw [hre]
+    linarith [(inner_outer_bounds h).2.2, B.radius_pos]
+  have hre₁ : (B.meridian 1).val.re < 0 := by rw [hre]; linarith [B.radius_pos]
+  let W := insideMeridianWhisker B hre₀ hre₁
+  refine ⟨W, insideMeridianWhisker_isSmallAndInUpperDisk B hsmall (by decide) hre₀ hre₁,
+    fun t => ?_⟩
   have hterm : h.val / 2 + 7 / 16 < normSq (B.meridian 1).val := by
     rw [meridian_one_coords, Complex.normSq_ofReal, ← pow_two]
     have hp : (slicePuncture h (0 : Fin 4)).re = -outer h := by simp [slicePuncture]
@@ -190,16 +208,19 @@ private theorem exists_insideOuterMeridianWhisker (h : Height) :
   exact hterm.trans_le hle
 
 private theorem exists_insideInnerMeridianWhisker (h : Height) :
-    ∃ W : InsideMeridianWhisker h 1, normSq (W.whisker 1).val < h.val / 2 + 3 / 8 := by
+    ∃ W : InsideMeridianWhisker h 1, W.IsSmallAndInUpperDisk ∧
+      normSq (W.whisker 1).val < h.val / 2 + 3 / 8 := by
   obtain ⟨B, hsmall⟩ := exists_strandMeridianBall h 1 (min (inner h) (outer h - inner h))
     (lt_min (inner_outer_bounds h).1 (sub_pos.mpr (inner_outer_bounds h).2.1))
   have hB : B.radius < inner h := hsmall.trans_le (min_le_left _ _)
   have hre : (B.meridian 1).val.re = -inner h + B.radius / 2 := by
     simp [meridian_one_coords, slicePuncture]
-  let W := insideMeridianWhisker B hsmall (by decide)
-    (by rw [hre]; linarith [(inner_outer_bounds h).2.1, (inner_outer_bounds h).2.2, B.radius_pos])
-    (by rw [hre]; linarith [(inner_outer_bounds h).1])
-  refine ⟨W, ?_⟩
+  have hre₀ : -1 < (B.meridian 1).val.re := by
+    rw [hre]
+    linarith [(inner_outer_bounds h).2.1, (inner_outer_bounds h).2.2, B.radius_pos]
+  have hre₁ : (B.meridian 1).val.re < 0 := by rw [hre]; linarith [(inner_outer_bounds h).1]
+  let W := insideMeridianWhisker B hre₀ hre₁
+  refine ⟨W, insideMeridianWhisker_isSmallAndInUpperDisk B hsmall (by decide) hre₀ hre₁, ?_⟩
   rw [W.whisker.target]
   change normSq (B.meridian 1).val < _
   rw [meridian_one_coords, Complex.normSq_ofReal, ← pow_two]
@@ -213,17 +234,19 @@ private theorem exists_insideInnerMeridianWhisker (h : Height) :
     _ < inner h ^ 2 := hs
     _ < _ := inner_sq_lt_fixedDisk h
 
-/-- Common whiskers from the original inside mark to both negative strand meridians.
-The outer whisker stays outside the untwisting annulus. The inner whisker crosses each circle
-of that annulus exactly once inwards (X, lines 947–955 and 1034–1039). -/
+/-- Common whiskers in the upper half of the crossing disk from the original inside mark to
+both small negative strand meridians. The outer whisker stays outside the untwisting annulus.
+The inner whisker crosses each circle of that annulus exactly once inwards
+(X, lines 947–955 and 1034–1039). -/
 theorem exists_insideCommonMeridianWhiskers (h : Height) :
     ∃ (W₀ : InsideMeridianWhisker h 0) (W₁ : InsideMeridianWhisker h 1),
       (∀ t, h.val / 2 + 7 / 16 < normSq (W₀.whisker t).val) ∧
       (∀ r ∈ Icc (h.val / 2 + 3 / 8) (h.val / 2 + 7 / 16),
-        ∃! t : I, 0 < t ∧ t < 1 ∧ normSq (W₁.whisker t).val = r) := by
-  obtain ⟨W₀, h₀⟩ := exists_insideOuterMeridianWhisker h
-  obtain ⟨W₁, h₁⟩ := exists_insideInnerMeridianWhisker h
-  refine ⟨W₀, W₁, h₀, ?_⟩
+        ∃! t : I, 0 < t ∧ t < 1 ∧ normSq (W₁.whisker t).val = r) ∧
+      W₀.IsSmallAndInUpperDisk ∧ W₁.IsSmallAndInUpperDisk := by
+  obtain ⟨W₀, hUpper₀, h₀⟩ := exists_insideOuterMeridianWhisker h
+  obtain ⟨W₁, hUpper₁, h₁⟩ := exists_insideInnerMeridianWhisker h
+  refine ⟨W₀, W₁, h₀, ?_, hUpper₀, hUpper₁⟩
   intro r hr
   let f (t : I) := normSq (W₁.whisker t).val
   have hc : Continuous f :=

@@ -8,7 +8,9 @@ crossing model.
 In `FourPlatCrossingInsideAccess`, the fixed horizontal coordinate of the
 original inside mark is `-1 + (11/12) I`. The two whiskers are straight
 segments in the physical crossing disk to the positive real directions of
-the local meridian circles. The outer strand's whisker stays outside the
+the local meridian circles. `exists_insideCommonMeridianWhiskers` gives the
+radius bounds, disk containment, and nonnegative imaginary coordinates for
+these same whiskers. The outer strand's whisker stays outside the
 untwisting annulus. For the inner strand, the squared norm about zero
 strictly decreases, and the whisker meets each circle of the annulus once.
 
@@ -31,6 +33,5 @@ comparison followed by the chosen physical whisker.
 either choice of cutoff and the same negative puncture.
 
 The three modules come from `f796d660868414aada836a9136882b4d74a943c6`.
-The two additional band-straightening facts preserve the open upward radius
-under height transport and identify straightening at height zero with the
-identity on the horizontal plane.
+The additional band-straightening theorem preserves the open upward radius
+under height transport.

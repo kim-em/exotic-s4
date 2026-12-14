@@ -329,10 +329,6 @@ private def straight {h : Height} (x y : Slice h) (hx : 0 < x.val.im) (hy : y.va
   source' := Subtype.ext (by simp [segment])
   target' := Subtype.ext (by simp [segment])
 
-private theorem cutoff_pos (b : Bool) : 0 < (insideCutoffMarkSlice b).val.im := by
-  obtain ⟨r, hr, he⟩ := insideCutoffMarkSlice_vertical b
-  simpa [he, Complex.real_smul] using hr.1
-
 private theorem meridian_im {h : Height} {i : Fin 4} (B : StrandMeridianBall h i) :
     (B.meridian 1).val.im = 0 := by
   change (slicePuncture h i + (B.radius / 2 : ℝ) * ((1 : Circle) : ℂ)).im = 0
