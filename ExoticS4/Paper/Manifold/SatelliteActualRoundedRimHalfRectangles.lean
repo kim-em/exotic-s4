@@ -12,11 +12,11 @@ namespace ExoticS4.KnotBar.SignedDepth
 
 private abbrev Pt := ℝ × ℝ
 
-/-- Given straightened end and wall maps and a sign-preserving angular compression,
-paste the two half-rectangle embeddings with a common signed-depth parametrization.
-The original and compressed embeddings agree on the rectangle boundary
-(Paper X, §2.2, lines 649–656 and §2.4, lines 860–875). -/
-theorem exists_rimPatch_pasted_halfRectangles {l u A Z d a c : ℝ} (hd : 0 < d)
+/-- Given straightened end and wall maps, paste their half-rectangle embeddings
+along the interval at depth zero. The first coordinate of the original embedding
+is the angular coordinate of the rectangle, and the compressed embedding agrees
+with the original on the boundary (Paper X, §2.2, lines 649–656 and §2.4, lines 860–875). -/
+theorem exists_rimPatch_pasted_branches {l u A Z d a c : ℝ} (hd : 0 < d)
     {η : ℝ → ℝ} {F : Pt → Pt}
     (hstraight : ∀ T ∈ ({F, id} : Set (Pt → Pt)), HasStraightRimBranch l u A Z d a c η T)
     (hs : ∀ v ∈ Icc l u ×ˢ Icc (-d) d,
@@ -26,6 +26,7 @@ theorem exists_rimPatch_pasted_halfRectangles {l u A Z d a c : ℝ} (hd : 0 < d)
     let Q := ClosedRimRectangle A Z (-d) d
     let N := angularCompressLift c (angularCutoffDepth a η)
     ∃ (O K : RimHalfRectangleEmbeddings A Z (-d) d) (P : Q → Pt),
+      (∀ q, (O.paste q).1 = q.val.1) ∧
       (∀ q, P q ∈ Ioo l u ×ˢ Icc (-d) d ∧ (P q).2 = q.val.2 ∧
         O.paste q = (if q.val.2 ≤ 0 then F (P q) else P q) ∧
         K.paste q = (if q.val.2 ≤ 0 then N F (P q) else N id (P q))) ∧
@@ -67,7 +68,17 @@ theorem exists_rimPatch_pasted_halfRectangles {l u A Z d a c : ℝ} (hd : 0 < d)
     (fun q h ↦ (hs _ (hr (hWm q.property))).2.2 (h.trans_eq (hWd q).symm))
     (fun q h ↦ (hLz _ q.property h).2.2) (fun q h ↦ (hWz _ q.property h).2.2)
   let P (q : Q) := if q.val.2 ≤ 0 then L q.val else W q.val
-  refine ⟨O, K, P, ?_, ?_, ?_⟩
+  refine ⟨O, K, P, ?_, ?_, ?_, ?_⟩
+  · intro q
+    by_cases h : q.val.2 ≤ 0
+    · rw [O.paste_lower q h]
+      change (F (L q.val)).1 = q.val.1
+      have h := congrArg Prod.fst (hLr q.val q.property)
+      exact h
+    · rw [O.paste_upper q (le_of_not_ge h)]
+      change (W q.val).1 = q.val.1
+      have h := congrArg Prod.fst (hWr q.val q.property)
+      exact h
   · intro q
     by_cases h : q.val.2 ≤ 0
     · simp only [P, ite_eq_left h, O.paste_lower q h, K.paste_lower q h]
@@ -91,6 +102,30 @@ theorem exists_rimPatch_pasted_halfRectangles {l u A Z d a c : ℝ} (hd : 0 < d)
       exact hLi v hv h
     · simp only [P, ite_eq_right ht] at h ⊢
       exact hWi v hv h
+
+/-- Given straightened end and wall maps and a sign-preserving angular compression,
+paste the two half-rectangle embeddings with a common signed-depth parametrization.
+The original and compressed embeddings agree on the rectangle boundary
+(Paper X, §2.2, lines 649–656 and §2.4, lines 860–875). -/
+theorem exists_rimPatch_pasted_halfRectangles {l u A Z d a c : ℝ} (hd : 0 < d)
+    {η : ℝ → ℝ} {F : Pt → Pt}
+    (hstraight : ∀ T ∈ ({F, id} : Set (Pt → Pt)), HasStraightRimBranch l u A Z d a c η T)
+    (hs : ∀ v ∈ Icc l u ×ˢ Icc (-d) d,
+      (v.2 < 0 → (F v).2 < 0) ∧
+        (v.2 < 0 → (angularCompressLift c (angularCutoffDepth a η) F v).2 < 0) ∧
+        (0 < v.2 → 0 < (angularCompressLift c (angularCutoffDepth a η) id v).2)) :
+    let Q := ClosedRimRectangle A Z (-d) d
+    let N := angularCompressLift c (angularCutoffDepth a η)
+    ∃ (O K : RimHalfRectangleEmbeddings A Z (-d) d) (P : Q → Pt),
+      (∀ q, P q ∈ Ioo l u ×ˢ Icc (-d) d ∧ (P q).2 = q.val.2 ∧
+        O.paste q = (if q.val.2 ≤ 0 then F (P q) else P q) ∧
+        K.paste q = (if q.val.2 ≤ 0 then N F (P q) else N id (P q))) ∧
+      (∀ q, q.val ∉ OpenRimRectangle A Z (-d) d → O.paste q = K.paste q) ∧
+      (∀ (v : Pt) (hv : v ∈ Icc l u ×ˢ Icc (-d) d),
+        ∀ h : (if v.2 ≤ 0 then (F v).1 else v.1) ∈ Icc A Z,
+          P ⟨((if v.2 ≤ 0 then (F v).1 else v.1), v.2), h, hv.2⟩ = v) := by
+  obtain ⟨O, K, P, _, hP, hbd, hinv⟩ := exists_rimPatch_pasted_branches hd hstraight hs
+  exact ⟨O, K, P, hP, hbd, hinv⟩
 
 end ExoticS4.KnotBar.SignedDepth
 

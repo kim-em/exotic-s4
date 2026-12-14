@@ -1,6 +1,8 @@
 import ExoticS4.Paper.Manifold.SatelliteRimHalfRectanglePasting
 import ExoticS4.Paper.Manifold.SatelliteIntrinsicOpenPunctureWallLocal
 import ExoticS4.Paper.Manifold.SatelliteFullOuterSeamSourceCalibration
+import ExoticS4.Paper.Manifold.SatelliteBoundaryComparisonGerm
+import ExoticS4.Paper.Manifold.SatelliteCompactRimGerm
 
 /-!
 # Transfer of a relative rim patch through the marked pants
@@ -13,7 +15,7 @@ the original comparison off the open patch. This applies to the boundary marking
 of Paper X, §2.2, lines 652–656 and §2.4, lines 864–883.
 -/
 
-open TauCeti Function Set Topology TopologicalSpace Manifold
+open TauCeti Function Set Filter Topology TopologicalSpace Manifold
 open scoped unitInterval ContDiff Manifold
 
 noncomputable section
@@ -58,6 +60,30 @@ theorem isOpen_markedRimPatch {a b l u : ℝ} (i : Fin 2)
     (hf : IsOpen (f '' RimRectangleInterior a b l u)) : IsOpen (markedRimPatch i f) := by
   rw [markedRimPatch, Function.comp_def, ← image_image (pantsInclusion i) f]
   exact (isOpenEmbedding_pantsInclusion i).isOpenMap _ hf
+
+/-- Given an embedded nondegenerate rim rectangle with open interior image,
+the frontier of that open patch is exactly the image of its four sides
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem frontier_markedRimPatch {a b l u : ℝ} (hab : a < b) (hlu : l < u) (i : Fin 2)
+    {old : ClosedRimRectangle a b l u → planarPants} (ho : IsEmbedding old)
+    (hopen : IsOpen (markedRimPatch i old)) :
+    frontier (markedRimPatch i old) =
+      (pantsInclusion i ∘ old) '' (RimRectangleInterior a b l u)ᶜ := by
+  let R := ClosedRimRectangle a b l u
+  let S := RimRectangleInterior a b l u
+  let : CompactSpace R := isCompact_iff_compactSpace.mp (isCompact_Icc.prod isCompact_Icc)
+  let f := pantsInclusion i ∘ old
+  have hf : IsEmbedding f := (isOpenEmbedding_pantsInclusion i).isEmbedding.comp ho
+  have hclosed : IsClosedEmbedding f := ⟨hf, (isCompact_range hf.continuous).isClosed⟩
+  have hval : (Subtype.val : R → ℝ × ℝ) '' S = OpenRimRectangle a b l u := by
+    exact Subtype.coe_image_of_subset (prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self)
+  have hclosure : closure S = univ := by
+    rw [IsEmbedding.subtypeVal.closure_eq_preimage_closure_image, hval, closure_prod_eq,
+      closure_Ioo hab.ne, closure_Ioo hlu.ne]
+    exact eq_univ_of_forall fun q ↦ q.property
+  rw [frontier, hopen.interior_eq]
+  change closure (f '' S) \ f '' S = f '' Sᶜ
+  rw [hclosed.closure_image_eq, hclosure, ← image_sdiff hf.injective, compl_eq_univ_sdiff]
 
 /-- Given a marked boundary homeomorphism and two rectangle embeddings in one normalized
 pair of pants that agree on the boundary and whose interior images are open and intersect,
@@ -154,6 +180,39 @@ variable {B : MarkedSurface ≃ₜ IntrinsicBoundary p hp}
 variable {old new : ClosedRimRectangle a b l u → planarPants}
 variable {native : ClosedRimRectangle a b l u → fullOuterSeamDomain}
 
+/-- Given relative agreement of the two parametrizations near a rectangle
+point, the comparisons have the same ambient germ over its prescribed seam
+image (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem MarkedRimPatchComparison.germEq_at_seam
+    (C : MarkedRimPatchComparison p hp i e B old new native)
+    (ho : IsEmbedding old)
+    (hNative : ∀ q, B (pantsInclusion i (old q)) = fullOuterSeamMap p hp e (native q))
+    {q : ClosedRimRectangle a b l u} (hnear : ∀ᶠ v in 𝓝 q, old v = new v) :
+    BoundaryComparisonGermEq B C.homeomorph (fullOuterSeamMap p hp e (native q)) := by
+  let : CompactSpace (ClosedRimRectangle a b l u) :=
+    isCompact_iff_compactSpace.mp (isCompact_Icc.prod isCompact_Icc)
+  let f := pantsInclusion i ∘ old
+  have hf : IsEmbedding f := (isOpenEmbedding_pantsInclusion i).isEmbedding.comp ho
+  have hpre : B.symm (fullOuterSeamMap p hp e (native q)) = f q := by
+    rw [← hNative q, B.symm_apply_apply]
+    rfl
+  have hnew : C.homeomorph.symm (fullOuterSeamMap p hp e (native q)) = f q := by
+    rw [← C.seam q, C.homeomorph.symm_apply_apply, ← hnear.self_of_nhds]
+    rfl
+  refine ⟨hpre.trans hnew.symm, hpre.symm ▸ ?_⟩
+  apply compactRim_eventuallyEq hf C.outside.symm
+  filter_upwards [hnear] with v hv
+  exact (hNative v).trans (hv ▸ C.seam v).symm
+
+/-- Given equal ambient germs over a seam point, the inverse comparisons
+agree on a neighborhood of that point
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem BoundaryComparisonGermEq.symm_eventuallyEq
+    {C : MarkedSurface ≃ₜ IntrinsicBoundary p hp} {y : IntrinsicBoundary p hp}
+    (h : BoundaryComparisonGermEq B C y) : B.symm =ᶠ[𝓝 y] C.symm := by
+  have hy : C (B.symm y) = y := by rw [h.1, C.apply_symm_apply]
+  simpa only [hy] using homeomorph_symm_eventuallyEq (g := B) (h := C) h.2
+
 /-- Given a marked comparison and a common parametrization by an open subset of the plane
 in which the new rectangle and native seam domain maps are local diffeomorphisms at the
 chosen point, the comparison is a local diffeomorphism at the preimage of the corresponding
@@ -211,7 +270,11 @@ theorem nonempty_markedRimPatchComparison_of_rescaled
   rw [hOld q]
   exact fullOuterSeamPantsReplacement_marks p hp e n s i E B hB (hnative q)
 
-private theorem rimPatch_comp_openPartialHomeomorph
+/-- Given a rectangle embedding into the source of a normalized pants
+coordinate map, its image in the pants is embedded and its interior image
+is open if the original interior image is open
+(Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
+theorem rimPatch_comp_openPartialHomeomorph
     (J : OpenPartialHomeomorph PatchPlane planarPants)
     (f : ClosedRimRectangle a b l u → PatchPlane) (hf : IsEmbedding f)
     (hfo : IsOpen (f '' RimRectangleInterior a b l u)) (hJ : ∀ q, f q ∈ J.source) :
