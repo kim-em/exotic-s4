@@ -388,4 +388,36 @@ theorem bandStraighten_strandSlice (h : Height) (w : ℂ) :
   rw [strandSlice_eq zeroHeight,strandSlice_eq h]
   simp only [mem_insert_iff, mem_singleton_iff,← ha,← hb,← hc,← hd, (planeFiber h).injective.eq_iff]
 
+/-- Band straightening preserves the exterior of the crossing disk (X, lines 947–955). -/
+theorem bandStraighten_outside (h : Height) {w : ℂ} (hw : 1 < ‖w + 1‖) :
+    1 < ‖(bandStraighten (h, w)).2 + 1‖ := by
+  have hr : 0 < ‖w + 1‖ := zero_lt_one.trans hw
+  have ho : 1 < radiusOrder h ‖w + 1‖ := by
+    simpa only [radiusOrder_fixed_one] using (radiusOrder h).strictMono hw
+  change 1 < ‖planeFiber h w + 1‖
+  rw [planeFiber_apply, sub_add_cancel, norm_smul,
+    Real.norm_of_nonneg (div_nonneg (zero_lt_one.trans ho).le hr.le), div_mul_cancel₀ _ hr.ne']
+  exact ho
+
+/-- The band straightening preserves the closed upper half of the exterior (X, lines 947–955). -/
+theorem bandStraighten_outside_im_nonneg (h : Height) (w : ℂ) (hw : 1 < ‖w + 1‖)
+    (hi : 0 ≤ w.im) : 0 ≤ (bandStraighten (h,w)).2.im := by
+  have hr : 1 < radiusOrder h ‖w + 1‖ := by
+    simpa only [radiusOrder_fixed_one] using (radiusOrder h).strictMono hw
+  change 0 ≤ (planeFiber h w).im
+  simpa [planeFiber_apply, Complex.real_smul, Complex.mul_im] using
+    mul_nonneg (div_nonneg (by linarith : 0 ≤ radiusOrder h ‖w + 1‖) (norm_nonneg _)) hi
+
+/-- The inverse band straightening transports an exterior marking on the upward radius to
+the same open radius (X, lines 947–955 and 1034–1039). -/
+theorem bandStraighten_symm_outside_vertical (h : Height) (r : ℝ) (hr : 1 < r) :
+    ∃ s : ℝ, 1 < s ∧ (bandStraighten.symm (h, r • Complex.I - 1)).2 = s • Complex.I - 1 := by
+  have hs : 1 < (radiusOrder h).symm r := by
+    apply (radiusOrder h).lt_symm_apply.mpr
+    rwa [radiusOrder_fixed_one]
+  refine ⟨_, hs, ?_⟩
+  change (planeFiber h).symm (r • Complex.I - 1) = _
+  rw [planeFiber_symm_apply, sub_add_cancel, norm_smul, Complex.norm_I, mul_one,
+    Real.norm_of_nonneg (by linarith : 0 ≤ r), smul_smul, div_mul_cancel₀ _ (by linarith)]
+
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap

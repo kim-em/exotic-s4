@@ -299,4 +299,25 @@ theorem insideProduct_height (q : Height × InsideModel) : (insideProduct q).val
 
 theorem outsideProduct_height (q : Height × OutsideModel) : (outsideProduct q).val.val.2 = q.1.val := rfl
 
+/-- In the exterior product, a point at radial distance `1 + r` and direction `u` has the
+normalized logarithmic radius and the same direction (X, lines 947–955). -/
+theorem outsideProduct_symm_radial
+    (x : Side ((closedBall (-1 : ℂ) 1)ᶜ)) {r : ℝ} (hr : 0 < r)
+    (u : sphere (0 : ℂ) 1) (hx : x.val.val.1 = (1 + r) • (u : ℂ) - 1) :
+    let h := (outsideProduct.symm x).1
+    (outsideProduct.symm x).2.val =
+      ((Real.log r - Real.log (inner h)) / (Real.log (outer h) - Real.log (inner h)), u) := by
+  have he : outsideCylinderChart.symm ⟨x.val.val.1, x.property.2⟩ = (Real.log r, u) := by
+    apply outsideCylinderChart.injective
+    rw [Homeomorph.apply_symm_apply]
+    apply Subtype.ext
+    change x.val.val.1 = (1 + Real.exp (Real.log r)) • (u : ℂ) - 1
+    rw [Real.exp_log hr, hx]
+  let h : Height := ⟨x.val.val.2, side_height x⟩
+  change (((outsideCylinderChart.symm ⟨x.val.val.1, x.property.2⟩).1 - Real.log (inner h)) /
+      (Real.log (outer h) - Real.log (inner h)),
+      (outsideCylinderChart.symm ⟨x.val.val.1, x.property.2⟩).2) = _
+  rw [he]
+  rfl
+
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
