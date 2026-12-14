@@ -4,12 +4,12 @@ import ExoticS4.Paper.Manifold.SatelliteNontriangularLiftSmoothing
 /-!
 # Smooth angular transitions for relative rim rectangles
 
-With a smooth angular cutoff taking values in `[0, 1]`, the map fixing the
-angular coordinate and interpolating the heights is locally a smooth diffeomorphism
-where both heights are smooth and have positive partial derivatives with respect to
-signed depth. Where the cutoff is locally zero or one, the same condition on the
-selected height suffices. These local results support the boundary marking of
-Paper X, §2.2, lines 652–656 and §2.4, lines 864–883.
+The map fixing the angular coordinate and interpolating the heights is a smooth local
+diffeomorphism at a point if both heights are smooth near the point, their signed-depth partial
+derivatives are positive there, and the smooth angular cutoff takes a value in `[0, 1]` there.
+Where the cutoff is locally zero or one, the smoothness and derivative conditions on the
+selected height suffice. These local results support the boundary marking of Paper X, §2.2,
+lines 652–656 and §2.4, lines 864–883.
 -/
 
 open TauCeti Set Filter Topology Manifold
@@ -30,7 +30,7 @@ sum of the original and replacement depth derivatives
 theorem hasDerivAt_rimHeightBlend_depth {χ : ℝ → ℝ} {old new : HeightPlane → ℝ}
     {x t ko kn : ℝ} (ho : HasDerivAt (fun s ↦ old (x, s)) ko t)
     (hn : HasDerivAt (fun s ↦ new (x, s)) kn t) :
-    HasDerivAt (fun s ↦ rimHeightBlend χ old new (x, s))
+    HasDerivAt (fun s ↦ rimHeightInterpolation χ old new (x, s))
       ((1 - χ x) * ko + χ x * kn) t := by
   exact (ho.const_mul (1 - χ x)).add (hn.const_mul (χ x))
 
@@ -38,7 +38,7 @@ theorem hasDerivAt_rimHeightBlend_depth {χ : ℝ → ℝ} {old new : HeightPlan
 and the angular cutoff is smooth (Paper X, §2.2, lines 652–656 and §2.4, lines 864–883). -/
 theorem contDiffOn_rimHeightBlend {χ : ℝ → ℝ} {old new : HeightPlane → ℝ} {S : Set HeightPlane}
     (hχ : ContDiff ℝ ∞ χ) (ho : ContDiffOn ℝ ∞ old S) (hn : ContDiffOn ℝ ∞ new S) :
-    ContDiffOn ℝ ∞ (rimHeightBlend χ old new) S :=
+    ContDiffOn ℝ ∞ (rimHeightInterpolation χ old new) S :=
   let hc := (hχ.comp contDiff_fst).contDiffOn
   ((contDiffOn_const.sub hc).mul ho).add (hc.mul hn)
 
@@ -75,7 +75,7 @@ theorem rimHeightBlend_local {S : Set HeightPlane} (hS : IsOpen S) {q : HeightPl
     {ko kn : ℝ} (hdo : HasDerivAt (fun s ↦ old (q.1, s)) ko q.2)
     (hdn : HasDerivAt (fun s ↦ new (q.1, s)) kn q.2) (hpo : 0 < ko) (hpn : 0 < kn) :
     IsLocalDiffeomorphAt HeightModel HeightModel ∞
-      (fun z ↦ (z.1, rimHeightBlend χ old new z)) q := by
+      (fun z ↦ (z.1, rimHeightInterpolation χ old new z)) q := by
   apply rimHeightGraph_local hS hq (contDiffOn_rimHeightBlend hχ ho hn)
     (hasDerivAt_rimHeightBlend_depth hdo hdn)
   rcases hrange.1.eq_or_lt with he | hp
@@ -90,10 +90,10 @@ theorem rimHeightBlend_local_of_zero_germ {S : Set HeightPlane} (hS : IsOpen S)
     (hχ : ∀ᶠ x in 𝓝 q.1, χ x = 0) (ho : ContDiffOn ℝ ∞ old S) {k : ℝ}
     (hk : HasDerivAt (fun s ↦ old (q.1, s)) k q.2) (hpos : 0 < k) :
     IsLocalDiffeomorphAt HeightModel HeightModel ∞
-      (fun z ↦ (z.1, rimHeightBlend χ old new z)) q := by
+      (fun z ↦ (z.1, rimHeightInterpolation χ old new z)) q := by
   apply (rimHeightGraph_local hS hq ho hk hpos).congr_of_eventuallyEq
   filter_upwards [continuous_fst.continuousAt.eventually hχ] with z hz
-  exact Prod.ext rfl (rimHeightBlend_eq_old hz)
+  exact Prod.ext rfl (rimHeightInterpolation_eq_old hz)
 
 /-- Where the cutoff is identically one near the angle, smoothness and a positive depth
 partial derivative of the replacement height give a smooth local inverse for the map
@@ -103,9 +103,9 @@ theorem rimHeightBlend_local_of_one_germ {S : Set HeightPlane} (hS : IsOpen S)
     (hχ : ∀ᶠ x in 𝓝 q.1, χ x = 1) (hn : ContDiffOn ℝ ∞ new S) {k : ℝ}
     (hk : HasDerivAt (fun s ↦ new (q.1, s)) k q.2) (hpos : 0 < k) :
     IsLocalDiffeomorphAt HeightModel HeightModel ∞
-      (fun z ↦ (z.1, rimHeightBlend χ old new z)) q := by
+      (fun z ↦ (z.1, rimHeightInterpolation χ old new z)) q := by
   apply (rimHeightGraph_local hS hq hn hk hpos).congr_of_eventuallyEq
   filter_upwards [continuous_fst.continuousAt.eventually hχ] with z hz
-  exact Prod.ext rfl (rimHeightBlend_eq_new hz)
+  exact Prod.ext rfl (rimHeightInterpolation_eq_new hz)
 
 end ExoticS4.KnotBar.SignedDepth
