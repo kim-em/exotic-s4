@@ -615,20 +615,57 @@ section PositiveCurlBand
 variable {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
   (hK : ∀ v, IsVertexSquare L p v (K v))
 
+local notation "I" => Icc (PositiveCurl.endpointHeight false) (PositiveCurl.endpointHeight true)
+
 local notation "b₀" => Classical.choose (SplitBirth.exists_exterior_bound L p hK)
 
-/-- The first positive Reidemeister I band in the original pole
-coordinates, cut at the reference strand and curl (F l.1272–1283). -/
-def positiveCurlBandTrace : SurfaceData (SlabSpace (EuclideanSpace ℝ (Fin 3))) :=
-  traceOn (PositiveCurl.continuation L p b₀) (Icc (-1 / 16) (1 / 128))
+variable (hdisj : Pairwise (fun v w => Disjoint (K v) (K w)))
+  {R k : Type} [CommRing R] (P : Gl2.Pigments R)
 
-/-- The critical band has the same ordered normal equation throughout all
-the original vertex squares (F l.1272–1279). -/
-theorem positiveCurlBandTrace_exterior (z : SlabSpace (EuclideanSpace ℝ (Fin 3)))
-    (v : projectionVertices L p) (hz : plane z.2 ∈ K v) :
-    (positiveCurlBandTrace hK).f z = normalEquation L p z.2 :=
-  PositiveCurl.continuation_exterior L p b₀ z
-    (((SplitBirth.exists_exterior_bound L p hK).choose_spec.2 v _ hz).trans (lt_add_one b₀))
+local notation "D" => globalFramedDiagram hK hdisj P k
+
+/-- The traced band and its evaluated word use the same fixed pole,
+return arc, and exterior projection (F l.1272–1279). -/
+def positiveCurlBandExterior : PositiveCurl.Exterior (PositiveCurl.framedContext D) :=
+  .split hK hdisj b₀ (SplitBirth.exists_exterior_bound L p hK).choose_spec.1
+
+/-- Before cutting the critical band, the template and the geometric
+assembly have the same continuation and ordered defining map
+(F l.1272–1279). -/
+theorem positiveCurlBandTrace_eq :
+    positiveCurlBandTrace hK =
+      traceOn (positiveCurlBandExterior (k := k) hK hdisj P).continued I :=
+  rfl
+
+variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
+
+/-- The first positive curl band acts by the degree-zero normalized
+inclusion after closing its physical return arc (F l.1272–1283). -/
+def evalPositiveCurlBand :=
+  FoamCat.Reduced.mapFrom Diagram.vacuum
+    (PositiveCurl.normalizedMap D (positiveCurlBandExterior hK hdisj P))
+
+/-- The reverse critical band acts by the normalized projection
+in the same stationary exterior (F l.1272–1283). -/
+def evalPositiveCurlReverseBand :=
+  FoamCat.Reduced.mapFrom Diagram.vacuum
+    (PositiveCurl.normalizedReverseMap D (positiveCurlBandExterior hK hdisj P))
+
+set_option maxHeartbeats 1000000 in
+-- Elaboration unfolds the closed spectator tensor and both shifted complexes.
+/-- The isolated Reidemeister band preserves both gradings after the
+compensating normal correction (F l.1276–1283). -/
+theorem evalPositiveCurlBand_mem {h q : ℤ}
+    {x : (FoamCat.Reduced.homComplex Diagram.vacuum
+      ((FoamCat.shiftCx (-1)).obj ((PositiveCurl.context (D).diagram).plug
+        ReidemeisterDiagram.positiveStrand).complex)).H}
+    (hx : x ∈ (FoamCat.Reduced.homComplex Diagram.vacuum
+      ((FoamCat.shiftCx (-1)).obj ((PositiveCurl.context (D).diagram).plug
+        ReidemeisterDiagram.positiveStrand).complex)).Hdeg h q) :
+    evalPositiveCurlBand hK hdisj P x ∈ (FoamCat.Reduced.homComplex Diagram.vacuum
+      ((FoamCat.shiftCx (-1)).obj ((PositiveCurl.context (D).diagram).plug
+        ReidemeisterDiagram.positiveCurl).complex)).Hdeg h q :=
+  FoamCat.Reduced.mapFrom_mem_Hdeg _ _ hx
 
 end PositiveCurlBand
 

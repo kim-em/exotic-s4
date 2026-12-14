@@ -5,6 +5,7 @@ public import ExoticS4.Lib.Movie.SmoothFramedMovies
 public import ExoticS4.Lib.Movie.SphericalEvaluation
 public import ExoticS4.Lib.Movie.SplitDeath
 public import ExoticS4.Lib.Movie.SplitSaddle
+public import ExoticS4.Lib.Movie.PlacedPositiveCurl
 
 /-!
 # Translation from smooth framed movies to spherical presentations
@@ -229,6 +230,25 @@ theorem splitSaddle_moveRegularSubdivision (split : Bool)
         (SplitSaddle.context split E).map (MorseModel.saddle 0).map ≫
           (SplitSaddle.targetNormalization split E).hom :=
   SplitSaddle.recut_naturality split _
+
+/-- Moving a subdivision through the physical outgoing regular port
+commutes with both time directions of the normalized positive curl,
+as chain maps (F l.1272–1283). -/
+theorem positiveCurl_moveRegularSubdivision
+    (i : Fin (Nat.card (projectionVertices L p)))
+    {δ : ℝ} {hδ : 0 < δ}
+    {hx : IsRegularArcPoint L p (vertexRepresentative L p (v₀ i)).val}
+    {ht : Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ ⊆
+      (arcCoordinates L p (vertexRepresentative L p (v₀ i)).val).target}
+    {hKv : K (v₀ i) = arcParametrization L p (vertexRepresentative L p (v₀ i)).val ''
+      Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ}
+    {htrace : ∀ u ∈ Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ,
+      arcParametrization L p (vertexRepresentative L p (v₀ i)).val u ∈
+        range (projectedPoint L p) ↔ u.2 = 0}
+    (hw : vertexPiece hK (v₀ i) = VertexPiece.regular δ hδ hx ht hKv htrace) :
+    PositiveCurl.RecutCommutes
+      (moveRegularSubdivisionToExterior hK hdisj P k i hw (normalFramingShift L p)) :=
+  PositiveCurl.recut_normalized _
 
 end SmoothSphericalCrossings
 
