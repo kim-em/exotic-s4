@@ -43,11 +43,11 @@ open private positiveCuff_ne_cuffInclusion_of_nonzero_depth
   from ExoticS4.Paper.Manifold.SatelliteActualPreferredAnnuliAssembly
 
 set_option maxRecDepth 4096 in
-/-- Ordered, degree-one level graphs of the same comparison determine a relative
-correction. Its expanded endpoints remain in the coordinate cylinder, its closed
-image is preserved, and it agrees with the original comparison on both selected
-levels and off the expanded open annulus (X, §2.2, lines 652–656, and §2.4,
-lines 864–883). -/
+/-- Given ordered, degree-one level graphs of the same comparison, there is a
+relative correction with expanded endpoints in the common cylinder. The
+correction preserves the expanded closed image and agrees with the original
+comparison on both selected levels and off the expanded open annulus
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredPhysicalAnnulusCorrection_of_order
     {L a b σ : ℝ} (ha : -L < a) (hab : a < b) (hb : b < L) (side : Bool)
     (hs : if side then 0 < a else b < 0)
@@ -70,7 +70,7 @@ theorem exists_preferredPhysicalAnnulusCorrection_of_order
     (hσ : σ = 1 ∨ σ = -1)
     (horder : ∃ w, σ * (preferredTransitionCuffCoordinates E (e₀.symm w, a)).2 <
       σ * (preferredTransitionCuffCoordinates E (e₁.symm w, b)).2) :
-    ∃ J : PreferredPhysicalAnnulusCorrection Q L a b side,
+    ∃ J : PreferredPhysicalAnnulusCorrection Q a b side,
       -L < J.lower ∧ J.upper < L ∧
       EqOn J.comparison.homeomorph Q.homeomorph
         (cuffInclusion 2 '' DepthBand J.lower J.upper)ᶜ ∧
@@ -220,11 +220,11 @@ theorem exists_preferredPhysicalAnnulusCorrection_of_order
       (hKG hbS).trans ((congrArg j (hGlevel w).2).trans (hcomparison (hS hbS)).symm)⟩
 
 set_option maxRecDepth 4096 in
-/-- Suppose `Q` has the literal preferred collar formula through half-width
-`η` and agrees with `T'` as a germ at the images under `T'` of the levels
-`±R`. Given local smooth inverses for `T'` and the angular projections at
-these levels, the two signed annuli admit relative corrections with inner
-levels at depths `±r`, where `r < η` and `r < rMax`
+/-- Given the preferred collar formula for `Q` through half-width `η`, the
+agreement of the germs of `Q` and `T'` over the images of the outer levels
+`±R`, and local smooth inverses for `T'` and the angular maps there, the two
+signed annuli admit relative corrections with inner levels at depths `±r`,
+where `0 < r < R`, `r < η`, and `r < rMax`
 (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_actualAnnulusCorrectionAtCorrectedAnchors_of_centerWidth
     (T T' : SideComparison (p := p) (hp := hp))
@@ -250,7 +250,7 @@ theorem exists_preferredTransition_actualAnnulusCorrectionAtCorrectedAnchors_of_
       (fun w : Circle ↦ (E ⟨(w, t), ht.trans_lt hRL⟩).1))
     {rMax : ℝ} (hrMax : 0 < rMax) :
     ∃ r ∈ Ioo (0 : ℝ) R, r < rMax ∧ r < η ∧ ∀ b : Bool, Nonempty
-      (PreferredPhysicalAnnulusCorrection Q L (if b then r else -R) (if b then R else -r) b) := by
+      (PreferredPhysicalAnnulusCorrection Q (if b then r else -R) (if b then R else -r) b) := by
   let O := preferredTransitionCuffCoordinates E
   have hL := hR.trans hRL
   obtain ⟨σ, r, A, hσ, hrAll, hrL, _, hrη, _, _, _, hsign, hinner⟩ :=
