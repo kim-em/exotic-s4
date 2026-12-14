@@ -130,7 +130,7 @@ theorem piece_overlap (z : InputPoint) :
     exact hw.2.not_ge (he.symm ▸ hz.ge)
 
 /-- The boundary point with the given marked direction (F 313–324). -/
-def spherePoint (u : Direction) : InputPoint :=
+@[expose] def spherePoint (u : Direction) : InputPoint :=
   ⟨(1 / 2 : ℝ) • u.val, by simp [u.property.1], by
     rw [norm_smul, u.property.2, mul_one, Real.norm_eq_abs, abs_of_nonneg (by norm_num)]⟩
 
