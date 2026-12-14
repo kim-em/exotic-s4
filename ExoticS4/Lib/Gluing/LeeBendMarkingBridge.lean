@@ -154,7 +154,7 @@ def MarkedMeridionalCut.RoundedMovies.ofArcBend (I : ArcDiskGluingInputs P hT)
   span_disk := spanDisk
 
 /-- On `I.toDerivedGluingTheory`, the evaluator's matching bend is definitionally `I.bend a b`
-(`FunctorialGl2Theory.ofArcBend`). -/
+(using `Gl2DiskTheory.arcBendToComplex`). -/
 theorem ArcDiskGluingInputs.toDerivedGluingTheory_bend_eq (I : ArcDiskGluingInputs P hT)
     {m : ℕ} (a b : Matching m) :
     I.toDerivedGluingTheory.marking.evaluator.bend a b = I.bend a b :=
@@ -167,7 +167,7 @@ theorem ArcDiskGluingInputs.toDerivedGluingTheory_roundShift_eq (I : ArcDiskGlui
     I.toDerivedGluingTheory.marking.evaluator.roundShift a b = -(m : ℤ) :=
   rfl
 
-/-- On `I.toDerivedGluingTheory`, `ofArcBend` shifts quantum degree by `arcRoundShift = -m`
+/-- On `I.toDerivedGluingTheory`, the matching bend shifts quantum degree by `arcRoundShift = -m`
 (F l.1229–1231). -/
 theorem ArcDiskGluingInputs.toDerivedGluingTheory_bend_grade (I : ArcDiskGluingInputs P hT)
     {m : ℕ} (a b : Matching m) (h q : ℤ) :
@@ -175,11 +175,10 @@ theorem ArcDiskGluingInputs.toDerivedGluingTheory_bend_grade (I : ArcDiskGluingI
         ((Gl2DiskTheory.arc P hT).web b)).Hdeg h q).map
       (I.toDerivedGluingTheory.marking.evaluator.bend a b).toLinearMap =
       (I.toFunctorialGl2Theory.linkComplex (I.round a b)).Hdeg h (q + -(m : ℤ)) :=
-  FunctorialGl2Theory.ofArcBend_grade P hT I.templates I.closedBoundary I.realizesLink I.spherical
-    I.signedMovies a b (I.round a b) (I.round_diagram a b) h q
+  I.bend_grade a b h q
 
 /-- Snake-adjunction calibration for `RoundedMovies.ofArcBend`: if a movie adjunction `adj : L ⊣ R`
-intertwines `I.bend a b` (`ofArcBend`) on the cup side and `I.toDerivedGluingTheory.lasagna` ball
+intertwines `I.bend a b` on the cup side and `I.toDerivedGluingTheory.lasagna` ball
 evaluation on the cap side, then `ofArcBend` satisfies `RoundedMovies.Reads` (F l.1296–1302). -/
 theorem MarkedMeridionalCut.RoundedMovies.ofArcBend_reads_of_snake (I : ArcDiskGluingInputs P hT)
     {m : ℕ} (a b : Matching m) (Movie : Type)

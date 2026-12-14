@@ -104,4 +104,50 @@ theorem roundPassage_eq {i j : Fin 3} (q : roundOverlapRegion b i)
   erw [toPathClass_mul,toPathClass_inv,toPathClass_toLoop,toPathClass_toLoop]
   simp [Path.Homotopic.Quotient.trans_assoc]
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The preferred overlap marking is the common basepoint of the two transverse pieces
+(paper X, lines 947–955 and 1034–1039). -/
+theorem roundStar_connectingPath_preferred :
+    (roundStar b).connectingPath () (roundStar b).preferred = .refl (roundHalfMark b 2) := by
+  let P := roundStar b
+  have he := (connectorAt_eq b (P.overlapBasepoint () P.preferred)
+    (.refl P.center) (.refl (P.sideBasepoint ()))).symm
+  change P.connectingPath () P.preferred =
+    Path.Homotopic.Quotient.refl P.basepoint ▷
+      (Path.Homotopic.Quotient.refl P.basepoint).symm at he
+  change P.connectingPath () P.preferred = .refl P.basepoint
+  simpa only [rev_refl, Path.Homotopic.Quotient.refl_trans] using he
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A passage through the positive transverse piece, based in the negative piece, represents
+the inverse stable letter of its entrance followed by the stable letter of its exit
+(paper X, lines 947–955 and 1034–1039). -/
+theorem roundPositivePassage_eq {i j : Fin 3} (q : roundOverlapRegion b i)
+    (r : roundOverlapRegion b j)
+    (l : Arrow ((roundStar b).sideBasepoint ()) (rightEndpoint b q))
+    (d : Arrow (leftEndpoint b q) (leftEndpoint b r))
+    (k : Arrow ((roundStar b).sideBasepoint ()) (rightEndpoint b r)) :
+    toLoop (l.map (into (roundCover b false)) ▷ d.map (into (roundCover b true)) ▷
+      (k.map (into (roundCover b false))).symm) =
+      ((roundStar b).stableLetter () i)⁻¹ * (roundStar b).stableLetter () j := by
+  let P := roundStar b
+  let t : Arrow P.center (leftEndpoint b q) :=
+    Path.Homotopic.Quotient.mk (PathConnectedSpace.somePath _ _)
+  have hi := (connectorAt_eq b q t l).symm
+  have hj := (connectorAt_eq b r (t ▷ d) k).symm
+  apply toPathClass_injective
+  rw [toPathClass_mul, toPathClass_inv]
+  simp only [StarCover.stableLetter, toPathClass_toLoop]
+  rw [show (roundStar b).connectingPath () i = connectorAt b q t l from hi,
+    show (roundStar b).connectingPath () j = connectorAt b r (t ▷ d) k from hj,
+    roundStar_connectingPath_preferred b]
+  simp only [connectorAt, rev_trans, rev_rev, map_trans,
+    Path.Homotopic.Quotient.trans_assoc, left_cancelled]
+  let u : Arrow P.basepoint q.val := l.map (into (roundCover b false))
+  let v : Arrow q.val r.val := d.map (into (roundCover b true))
+  let w : Arrow P.basepoint r.val := k.map (into (roundCover b false))
+  change u ▷ v ▷ w.symm = (Path.Homotopic.Quotient.refl P.basepoint).symm ▷
+    u ▷ v ▷ w.symm ▷ Path.Homotopic.Quotient.refl P.basepoint
+  simp
+
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap

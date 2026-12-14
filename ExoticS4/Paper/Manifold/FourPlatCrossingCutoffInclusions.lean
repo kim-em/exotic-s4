@@ -27,6 +27,10 @@ def overlapHeight (x : crossingOverlap) : Height :=
 def cutoffHeight (b : Bool) : Height :=
   ⟨directed b cutoff,by cases b <;> norm_num [directed,cutoff]⟩
 
+/-- The cutoff height lies in the chosen height half (X, lines 947–955). -/
+theorem cutoffHeight_le (b : Bool) : cutoff ≤ directed b (cutoffHeight b).val := by
+  cases b <;> norm_num [cutoffHeight, directed, cutoff]
+
 private def interpolateHeight (q : I × crossingOverlap) (h : Height) : Height :=
   ⟨(1 - q.1.val) * (overlapHeight q.2).val + q.1.val * h.val,
     (convex_Ioo (-1/12 : ℝ) (1/12)) (overlapHeight q.2).property h.property

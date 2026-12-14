@@ -1,6 +1,7 @@
 module
 
 public import ExoticS4.Paper.Manifold.KnotBarPantsLinks
+public import ExoticS4.Paper.Manifold.KnotBarPantsSeedCertificate
 
 /-! # Arbitrarily large three-zone knot-bar triangulations
 
@@ -202,6 +203,59 @@ theorem face_inZone {n : ℕ} (P : Face n) : ∃ z, ∀ t, inZone (face P t) z =
 theorem adjacent_old {n : ℕ} (a b : Fin 28) :
     Adjacent (n := n) (.inl a) (.inl b) ↔ Seed.Adjacent a b := by
   simp [Adjacent, Seed.Adjacent, edge, Prod.ext_iff]
+
+/-- The vertex sets of the triangles after `n` subdivisions (X 1489–1504). -/
+def faceVertexSets (n : ℕ) : Finset (Finset (Vertex n)) :=
+  Finset.univ.image fun f : Face n => {face f 0, face f 1, face f 2}
+
+private theorem face_zero (f : Fin 52) (i : Fin 3) :
+    face (n := 0) (.inl f) i = .inl (Seed.face f i) := by
+  by_cases h : f = 51
+  · subst f
+    fin_cases i <;> rfl
+  · simp [face, h]
+
+/-- The zero-subdivision case of face uniqueness in the refinement family
+(X 1489–1504). -/
+theorem eq_faceVertexSets_zero {triangles : Finset (Finset (Vertex 0))}
+    (hclique : ∀ t ∈ triangles, t.card = 3 ∧ (t : Set (Vertex 0)).Pairwise Adjacent)
+    (hcount : HasTwoIncidences (edge (n := 0)) triangles) : triangles = faceVertexSets 0 := by
+  let vertices := Equiv.sumEmpty (Fin 28) (Fin 0)
+  let relabel := vertices.finsetCongr
+  have hmem (a : Fin 28) (t : Finset (Vertex 0)) : a ∈ relabel t ↔ .inl a ∈ t :=
+    Finset.mem_map_equiv
+  have hcliques : triangles.map relabel.toEmbedding ⊆ Seed.cliques := by
+    intro t ht
+    obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp ht
+    obtain ⟨hcard, hadj⟩ := hclique u hu
+    exact Seed.mem_cliques_iff.mpr ⟨by simpa [relabel] using hcard,
+      fun _ ha _ hb hab => (adjacent_old _ _).mp <|
+        hadj ((hmem _ _).mp ha) ((hmem _ _).mp hb) (fun he => hab (Sum.inl.inj he))⟩
+  have hmap (e : Fin 78) :
+      trianglesOn (Seed.edge e) (triangles.map relabel.toEmbedding) =
+        (trianglesOn (edge (n := 0) (.inl e)) triangles).map relabel.toEmbedding := by
+    simp only [trianglesOn, Finset.filter_map, Function.comp_apply,
+      Equiv.toEmbedding_apply, hmem, edge]
+    exact congrArg _ (Finset.filter_congr fun _ _ => Iff.rfl)
+  have hseed := Seed.eq_faces_of_twoIncidences hcliques fun e => by
+    rw [hmap, Finset.card_map]
+    exact hcount (.inl e)
+  have hface (f : Fin 52) :
+      relabel {face (n := 0) (.inl f) 0, face (.inl f) 1, face (.inl f) 2} =
+        {Seed.face f 0, Seed.face f 1, Seed.face f 2} := by
+    simp [relabel, vertices, face_zero, Finset.map_insert, Finset.map_singleton]
+  apply Finset.map_injective relabel.toEmbedding
+  rw [hseed]
+  simp only [faceVertexSets, Seed.faces, Finset.map_eq_image, Finset.image_image]
+  ext t
+  simp only [Finset.mem_image, Finset.mem_univ, true_and, Function.comp_apply]
+  constructor
+  · rintro ⟨f, rfl⟩
+    exact ⟨.inl f, hface f⟩
+  · rintro ⟨f, rfl⟩
+    cases f with
+    | inl f => exact ⟨f, (hface f).symm⟩
+    | inr f => exact Fin.elim0 f.1
 
 /-- The identity and all seven constituent generators remain distinct and
 pairwise nonadjacent (X 1499–1508). -/

@@ -1,5 +1,6 @@
 import ExoticS4.Paper.Manifold.FourPlatExteriorMarking
 import ExoticS4.Paper.Manifold.FourPlatLowerCaps
+import ExoticS4.Paper.Manifold.FourPlatMeridianPhaseLinearization
 
 /-!
 # A common compact-exterior marking for the crossing torus
@@ -370,13 +371,11 @@ private theorem sphericalPhaseValue_chart (p : ℂ × ℝ) :
   rw [← compactification_coe, sphericalPhaseValue_compactification]
   rfl
 
-private theorem sphericalPhaseValue_ne_zero (z : LinkComplement) :
-    sphericalPhaseValue z.val ≠ 0 := by
-  intro hz
-  have he : z.val = compactification (compactification.symm z.val) :=
+private theorem sphericalPhaseValue_ne_zero {z : AmbientSphere}
+    (hz : z ∉ range (link 1)) : sphericalPhaseValue z ≠ 0 := by
+  have he : z = compactification (compactification.symm z) :=
     (compactification.apply_symm_apply _).symm
-  revert hz
-  generalize hq : compactification.symm z.val = q at he
+  generalize hq : compactification.symm z = q at he
   cases q with
   | infty =>
     rw [he, sphericalPhaseValue_compactification]
@@ -386,15 +385,16 @@ private theorem sphericalPhaseValue_ne_zero (z : LinkComplement) :
     rw [he, compactification_coe, sphericalPhaseValue_chart]
     intro hp
     obtain ⟨u, hu⟩ := plottedPhaseValue_zero p hp
-    exact z.property (mem_iUnion_of_mem 1 ⟨u, (congrArg chart hu).trans
-      ((compactification_coe p).symm.trans he.symm)⟩)
+    exact hz ⟨u, (congrArg chart hu).trans ((compactification_coe p).symm.trans he.symm)⟩
 
 /-- The plotted normal phase on the complement of the four-plat link, with
 constant value near the stereographic pole (X, lines 947–955). -/
 def crossingPlottedPhase : C(LinkComplement, Circle) :=
-  ⟨fun z ↦ PantsShear.circlePhase (sphericalPhaseValue z.val) (sphericalPhaseValue_ne_zero z),
+  have hn (z : LinkComplement) : sphericalPhaseValue z.val ≠ 0 :=
+    sphericalPhaseValue_ne_zero (fun hz ↦ z.property (mem_iUnion_of_mem 1 hz))
+  ⟨fun z ↦ PantsShear.circlePhase (sphericalPhaseValue z.val) (hn z),
     (PantsShear.contDiffOn_phase.continuousOn.comp_continuous
-      (sphericalPhaseValue.continuous.comp continuous_subtypeVal) sphericalPhaseValue_ne_zero
+      (sphericalPhaseValue.continuous.comp continuous_subtypeVal) hn
       ).subtype_mk _⟩
 
 private theorem plottedPhaseValue_on_torus (q : Circle × Circle) :
@@ -437,6 +437,209 @@ raw meridian on the actual compact tube (X, lines 947–958). -/
 def crossingCompactMeridianSign : ℤ :=
   Circle.degree (((torusCurve 1 0).map (boundaryMap 1).continuous).map
     (crossingPlottedPhase.comp exteriorInComplement).continuous)
+
+private def projectNormalDisc (z : ℂ) : closedBall (0 : ℂ) 1 :=
+  ⟨(max 1 ‖z‖)⁻¹ • z, by
+    have hpos : (0 : ℝ) < max 1 ‖z‖ := zero_lt_one.trans_le (le_max_left _ _)
+    rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hpos.le),
+      ← div_eq_inv_mul]
+    exact (div_le_one hpos).mpr (le_max_right _ _)⟩
+
+private theorem projectNormalDisc_continuous : Continuous projectNormalDisc := by
+  apply Continuous.subtype_mk
+  change Continuous (fun z : ℂ ↦ (max 1 ‖z‖)⁻¹ • z)
+  exact ((continuous_const.max continuous_norm).inv₀ (fun z ↦
+    (zero_lt_one.trans_le (le_max_left 1 ‖z‖)).ne')).smul continuous_id
+
+private theorem projectNormalDisc_val {z : ℂ} (h : ‖z‖ ≤ 1) :
+    (projectNormalDisc z).val = z := by
+  change (max 1 ‖z‖)⁻¹ • z = z
+  rw [max_eq_left h, inv_one, one_smul]
+
+/-- At longitude one the selected crossing tube parametrizes a normal disc.
+Radial projection to the closed disc extends this parametrization to the
+whole plane, agreeing with the actual half-radius tube on its unit disc
+(X, lines 947–961). -/
+def crossingNormalDisc : C(ℂ, AmbientSphere) :=
+  ⟨fun z ↦ crossingTube (projectNormalDisc z, 1),
+    crossingTube_isNeighborhood.isEmbedding.continuous.comp
+      (projectNormalDisc_continuous.prodMk continuous_const)⟩
+
+/-- Given `‖z‖ ≤ 1`, the normal parametrization agrees with the selected
+half-radius tube at longitude one (X, lines 947–961). -/
+theorem crossingNormalDisc_apply {z : ℂ} (hz : ‖z‖ ≤ 1) :
+    crossingNormalDisc z = crossingTube (⟨z, mem_closedBall_zero_iff.mpr hz⟩, 1) := by
+  exact congrArg (fun q : closedBall (0 : ℂ) 1 ↦ crossingTube (q, 1))
+    (Subtype.ext (projectNormalDisc_val hz))
+
+private theorem crossingNormalDisc_zero : crossingNormalDisc 0 = chart (0, 0) := by
+  rw [crossingNormalDisc_apply (by simp : ‖(0 : ℂ)‖ ≤ 1)]
+  change crossingTube (0, 1) = chart (0, 0)
+  rw [crossingTube_isNeighborhood.apply_zero]
+  change chart (crossing 1) = chart (0, 0)
+  simp [crossing]
+
+/-- The literal plotted normal coordinate where the phase cutoff equals one
+(X, lines 947–955). -/
+def crossingPlottedNormal (p : ℂ × ℝ) : ℂ :=
+  ((1 - ‖p.1 + 1‖ : ℝ) : ℂ) + (p.2 : ℂ) * Complex.I
+
+private theorem sphericalPhaseValue_eq_normal (p : ℂ × ℝ)
+    (hp : ‖p.1 + 1‖ + |p.2| ≤ 2) :
+    sphericalPhaseValue (chart p) = crossingPlottedNormal p := by
+  rw [sphericalPhaseValue_chart]
+  change -1 + (phaseCutoff p : ℂ) * ((2 - (‖p.1 + 1‖ : ℝ) : ℝ) + (p.2 : ℂ) * Complex.I)
+    = crossingPlottedNormal p
+  rw [phaseCutoff_eq_one p hp]
+  apply Complex.ext <;> simp [crossingPlottedNormal]
+  ring
+
+/-- The plotted phase value pulled back along the actual normal disc, before
+normalization to the circle (X, lines 947–961). -/
+def crossingTubePhaseCoordinate : C(ℂ, ℂ) :=
+  sphericalPhaseValue.comp crossingNormalDisc
+
+/-- Given `z` and `p` with `crossingNormalDisc z = chart p` and
+`‖p.1 + 1‖ + |p.2| ≤ 2`, the pulled-back phase value equals the literal normal
+coordinate `crossingPlottedNormal p` (X, lines 947–961). -/
+theorem crossingTubePhaseCoordinate_apply_chart {z : ℂ} {p : ℂ × ℝ}
+    (h : crossingNormalDisc z = chart p) (hp : ‖p.1 + 1‖ + |p.2| ≤ 2) :
+    crossingTubePhaseCoordinate z = crossingPlottedNormal p := by
+  change sphericalPhaseValue (crossingNormalDisc z) = crossingPlottedNormal p
+  rw [h, sphericalPhaseValue_eq_normal p hp]
+
+private theorem crossingTubePhaseCoordinate_zero : crossingTubePhaseCoordinate 0 = 0 := by
+  rw [crossingTubePhaseCoordinate_apply_chart crossingNormalDisc_zero (by simp)]
+  norm_num [crossingPlottedNormal]
+
+/-- Given a local chart expression `g` continuous at `0` with `g 0 = (0, 0)` that
+represents `crossingNormalDisc` near `0`, `crossingTubePhaseCoordinate` agrees near
+`0` with `crossingPlottedNormal ∘ g` (X, lines 947–961). -/
+theorem crossingTubePhaseCoordinate_eventually_eq {g : ℂ → ℂ × ℝ}
+    (hg : ContinuousAt g 0) (hg₀ : g 0 = (0, 0))
+    (hchart : ∀ᶠ z in 𝓝 0, crossingNormalDisc z = chart (g z)) :
+    (crossingTubePhaseCoordinate : ℂ → ℂ) =ᶠ[𝓝 0] crossingPlottedNormal ∘ g := by
+  have hc : Continuous (fun p : ℂ × ℝ ↦ ‖p.1 + 1‖ + |p.2|) := by fun_prop
+  have hbox : ∀ᶠ z in 𝓝 0, ‖(g z).1 + 1‖ + |(g z).2| < 2 := by
+    apply (hc.continuousAt.comp hg).eventually_lt continuousAt_const
+    simp [hg₀]
+  filter_upwards [hchart, hbox] with z hz hsmall
+  exact crossingTubePhaseCoordinate_apply_chart hz hsmall.le
+
+private theorem crossingTubePhaseCoordinate_ne_zero {z : ℂ} (h : ‖z‖ ≤ 1) (hz : z ≠ 0) :
+    crossingTubePhaseCoordinate z ≠ 0 := by
+  let q : SolidTorus := (⟨z, mem_closedBall_zero_iff.mpr h⟩, 1)
+  change sphericalPhaseValue (crossingNormalDisc z) ≠ 0
+  rw [crossingNormalDisc_apply h]
+  exact sphericalPhaseValue_ne_zero (fun hcore ↦
+    hz ((crossingTube_isNeighborhood.apply_mem_range_iff q).mp hcore))
+
+private theorem crossingTubePhaseCoordinate_radius_ne_zero {r : ℝ} (hr : 0 < r)
+    (hr₁ : r ≤ 1) (z : Circle) : crossingTubePhaseCoordinate (r • (z : ℂ)) ≠ 0 := by
+  apply crossingTubePhaseCoordinate_ne_zero
+  · rw [norm_smul, Real.norm_of_nonneg hr.le, Circle.norm_coe, mul_one]
+    exact hr₁
+  · exact smul_ne_zero hr.ne' z.coe_ne_zero
+
+/-- The normalized phase on the positive normal circle of radius r in the
+half-radius crossing tube (X, lines 947–961). -/
+def crossingTubeMeridianPhase (r : ℝ) (hr : 0 < r) (hr₁ : r ≤ 1) : C(Circle, Circle) :=
+  meridianPhase crossingTubePhaseCoordinate r (crossingTubePhaseCoordinate_radius_ne_zero hr hr₁)
+
+private theorem crossingTubeMeridianPhase_one_degree :
+    Circle.degree (Circle.expLoop.map (crossingTubeMeridianPhase 1 zero_lt_one le_rfl).continuous) =
+      crossingCompactMeridianSign := by
+  unfold crossingCompactMeridianSign
+  apply Circle.degree_congr _ _
+  intro t
+  apply Circle.ext
+  have ht : torusCurve 1 0 t = (Circle.expLoop t, 1) := by
+    rw [torusCurve_apply]
+    simp [Circle.expLoop_apply]
+  change (crossingTubeMeridianPhase 1 zero_lt_one le_rfl (Circle.expLoop t) : ℂ) =
+    (crossingPlottedPhase (exteriorInComplement (boundaryMap 1 (torusCurve 1 0 t))) : ℂ)
+  rw [ht, crossingTubeMeridianPhase, coe_meridianPhase_apply, one_smul]
+  have hw : ‖(Circle.expLoop t : ℂ)‖ ≤ 1 := (Circle.norm_coe _).le
+  change crossingTubePhaseCoordinate (Circle.expLoop t : ℂ) /
+      ‖crossingTubePhaseCoordinate (Circle.expLoop t : ℂ)‖ =
+    PantsShear.phase (sphericalPhaseValue
+      (crossingTube (SolidTorus.boundaryInclusion (Circle.expLoop t, 1))))
+  change sphericalPhaseValue (crossingNormalDisc (Circle.expLoop t : ℂ)) /
+      ‖sphericalPhaseValue (crossingNormalDisc (Circle.expLoop t : ℂ))‖ = _
+  rw [crossingNormalDisc_apply hw]
+  rfl
+
+/-- Given `0 < r ≤ 1`, the compact meridian sign equals the plotted phase degree
+on the positive normal circle of radius `r` in the actual crossing tube
+(X, lines 947–961). -/
+theorem crossingCompactMeridianSign_eq_tubePhase_degree (r : ℝ) (hr : 0 < r) (hr₁ : r ≤ 1) :
+    crossingCompactMeridianSign =
+      Circle.degree (Circle.expLoop.map (crossingTubeMeridianPhase r hr hr₁).continuous) := by
+  let ρ (s : I) := (1 - (s : ℝ)) * r + (s : ℝ)
+  have hρ (s : I) : 0 < ρ s ∧ ρ s ≤ 1 := by
+    have h₀ := mul_nonneg (sub_nonneg.mpr s.property.2) hr.le
+    have h₁ := mul_le_mul_of_nonneg_left hr₁ (sub_nonneg.mpr s.property.2)
+    refine ⟨?_, by dsimp [ρ]; linarith⟩
+    rcases s.property.1.eq_or_lt with hs | hs
+    · simpa [ρ, ← hs] using hr
+    · exact add_pos_of_nonneg_of_pos h₀ hs
+  let F : C(I × Circle, ℂ) := crossingTubePhaseCoordinate.comp
+    ⟨fun p ↦ ρ p.1 • (p.2 : ℂ), by dsimp [ρ]; fun_prop⟩
+  let H := F.normalizeToCircle (fun p ↦
+    crossingTubePhaseCoordinate_radius_ne_zero (hρ p.1).1 (hρ p.1).2 p.2)
+  have hh : (crossingTubeMeridianPhase r hr hr₁).Homotopic
+      (crossingTubeMeridianPhase 1 zero_lt_one le_rfl) := by
+    refine ⟨{ toContinuousMap := H, map_zero_left := ?_, map_one_left := ?_ }⟩
+    · intro z
+      apply Circle.ext
+      rw [crossingTubeMeridianPhase, coe_meridianPhase_apply]
+      change (H (0, z) : ℂ) = _
+      rw [ContinuousMap.coe_normalizeToCircle_apply]
+      change crossingTubePhaseCoordinate (ρ 0 • (z : ℂ)) /
+        ‖crossingTubePhaseCoordinate (ρ 0 • (z : ℂ))‖ = _
+      rw [show ρ 0 = r by simp [ρ]]
+    · intro z
+      apply Circle.ext
+      rw [crossingTubeMeridianPhase, coe_meridianPhase_apply]
+      change (H (1, z) : ℂ) = _
+      rw [ContinuousMap.coe_normalizeToCircle_apply]
+      change crossingTubePhaseCoordinate (ρ 1 • (z : ℂ)) /
+        ‖crossingTubePhaseCoordinate (ρ 1 • (z : ℂ))‖ = _
+      rw [show ρ 1 = 1 by simp [ρ]]
+  exact crossingTubeMeridianPhase_one_degree.symm.trans
+    (degree_map_of_homotopic Circle.expLoop hh).symm
+
+/-- Given an invertible real derivative `L` of `crossingTubePhaseCoordinate` at `0`,
+the compact meridian sign equals the normalized linear winding degree of `L`
+(X, lines 947–961). -/
+theorem crossingCompactMeridianSign_eq_linearPhase_degree
+    (L : ℂ ≃L[ℝ] ℂ)
+    (hL : HasFDerivAt crossingTubePhaseCoordinate L.toContinuousLinearMap 0) :
+    crossingCompactMeridianSign =
+      Circle.degree (Circle.expLoop.map (linearMeridianPhase L).continuous) := by
+  obtain ⟨δ, hδ, h⟩ := exists_meridianPhase_degree_eq crossingTubePhaseCoordinate
+    crossingTubePhaseCoordinate_zero L hL
+  let r := min δ 1 / 2
+  have hmin : 0 < min δ (1 : ℝ) := lt_min hδ zero_lt_one
+  have hr : 0 < r := half_pos hmin
+  have hlt : r < min δ 1 := half_lt_self hmin
+  have hr₁ : r ≤ 1 := hlt.le.trans (min_le_right _ _)
+  obtain ⟨hn, hd⟩ := h r hr (hlt.trans_le (min_le_left _ _))
+  exact (crossingCompactMeridianSign_eq_tubePhase_degree r hr hr₁).trans hd
+
+/-- Given a local chart map `g` continuous at `0` with `g 0 = (0, 0)` representing
+`crossingNormalDisc` near `0` and an invertible real derivative `L` of
+`crossingPlottedNormal ∘ g` at `0`, the compact meridian sign equals the normalized
+linear winding degree of `L` (X, lines 947–961). -/
+theorem crossingCompactMeridianSign_eq_linearPhase_degree_of_chart {g : ℂ → ℂ × ℝ}
+    (hg : ContinuousAt g 0) (hg₀ : g 0 = (0, 0))
+    (hchart : ∀ᶠ z in 𝓝 0, crossingNormalDisc z = chart (g z))
+    (L : ℂ ≃L[ℝ] ℂ)
+    (hL : HasFDerivAt (crossingPlottedNormal ∘ g) L.toContinuousLinearMap 0) :
+    crossingCompactMeridianSign =
+      Circle.degree (Circle.expLoop.map (linearMeridianPhase L).continuous) :=
+  crossingCompactMeridianSign_eq_linearPhase_degree L
+    (hL.congr_of_eventuallyEq (crossingTubePhaseCoordinate_eventually_eq hg hg₀ hchart))
 
 private theorem crossingPlottedPhase_slope_degree (n : ℤ) :
     Circle.degree (((torusCurve n 0).map boundaryIncluded.continuous).map

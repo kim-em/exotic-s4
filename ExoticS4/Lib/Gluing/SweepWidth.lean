@@ -51,6 +51,15 @@ structure SweepFaceGeometry (F : FaceTheory k o cut T) where
 
 attribute [instance] SweepFaceGeometry.wordGroup SweepFaceGeometry.weightRing
 
+/-- The actual lifted link determines its adapted presentation in the one-color sewing. -/
+theorem SweepFaceGeometry.link_injective_of_numColors_eq_one {F : FaceTheory k o cut T}
+    (G : SweepFaceGeometry F) (one : G.geometry.numColors = 1) : Function.Injective G.link := by
+  intro p q h
+  have hs := (G.link_surface p).symm.trans ((congrArg CutTangle.surface h).trans (G.link_surface q))
+  have hl : HEq (G.link p).lift (G.link q).lift := h ▸ HEq.rfl
+  exact p.eq_of_surface_eq_of_lift_heq q one hs
+    ((G.link_lift p).symm.trans (hl.trans (G.link_lift q)))
+
 /-- The vacuum has zero geometric width at every designated cut (F l.2464–2466). -/
 theorem SweepFaceGeometry.vacuum_width {F : FaceTheory k o cut T}
     (G : SweepFaceGeometry F) (t : Fin G.geometry.numCuts) (i : Fin G.geometry.numColors) :
