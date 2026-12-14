@@ -10,7 +10,7 @@ public import ExoticS4.Lib.Movie.LeeLasagnaTorus
 public import ExoticS4.Lib.Movie.SphericalLee
 public import ExoticS4.Lib.Movie.SplitDeath
 public import ExoticS4.Lib.Movie.SplitSaddle
-public import ExoticS4.Lib.Movie.PlacedNegativeCurl
+public import ExoticS4.Lib.Movie.SphericalReidemeisterBands
 
 /-!
 # Unified spherical cobordism and Lee lasagna assembly
@@ -668,51 +668,6 @@ theorem evalPositiveCurlBand_mem {h q : ℤ}
   FoamCat.Reduced.mapFrom_mem_Hdeg _ _ hx
 
 end PositiveCurlBand
-
-section NegativeCurlBand
-
-variable {L : FramedLink} {p : LinkPole L} {K : projectionVertices L p → Set (ℝ × ℝ)}
-  (hK : ∀ v, IsVertexSquare L p v (K v))
-  (hdisj : Pairwise (fun v w => Disjoint (K v) (K w)))
-  {R k : Type} [CommRing R] (P : Gl2.Pigments R)
-
-local notation "D" => globalFramedDiagram hK hdisj P k
-local notation "I" => Icc (PositiveCurl.endpointHeight false) (PositiveCurl.endpointHeight true)
-
-/-- The physical negative curl and the signed template use the same
-fixed pole, exterior and return arc (F l.1272–1279). -/
-theorem negativeCurlBandTrace_eq :
-    negativeCurlBandTrace hK = traceOn
-      (NegativeCurl.Exterior.continued (positiveCurlBandExterior (k := k) hK hdisj P)) I :=
-  rfl
-
-variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
-
-/-- Evaluate the reflected insertion in its actual stationary exterior
-(F l.1272–1283). -/
-def evalNegativeCurlBand :=
-  FoamCat.Reduced.mapFrom Diagram.vacuum
-    (NegativeCurl.normalizedMap D (positiveCurlBandExterior hK hdisj P))
-
-/-- Evaluate the reflected removal in the same exterior (F l.1272–1283). -/
-def evalNegativeCurlReverseBand :=
-  FoamCat.Reduced.mapFrom Diagram.vacuum
-    (NegativeCurl.normalizedReverseMap D (positiveCurlBandExterior hK hdisj P))
-
-/-- Both reflected maps preserve the two framed gradings (F l.1276–1283). -/
-theorem evalNegativeCurlBand_mem {h q : ℤ} :
-    (∀ {x}, x ∈ (FoamCat.Reduced.homComplex Diagram.vacuum
-      (NegativeCurl.normalizedComplex (D).diagram false)).Hdeg h q →
-      evalNegativeCurlBand hK hdisj P x ∈ (FoamCat.Reduced.homComplex Diagram.vacuum
-        (NegativeCurl.normalizedComplex (D).diagram true)).Hdeg h q) ∧
-    (∀ {x}, x ∈ (FoamCat.Reduced.homComplex Diagram.vacuum
-      (NegativeCurl.normalizedComplex (D).diagram true)).Hdeg h q →
-      evalNegativeCurlReverseBand hK hdisj P x ∈ (FoamCat.Reduced.homComplex Diagram.vacuum
-        (NegativeCurl.normalizedComplex (D).diagram false)).Hdeg h q) :=
-  ⟨fun hx => FoamCat.Reduced.mapFrom_mem_Hdeg _ _ hx,
-    fun hx => FoamCat.Reduced.mapFrom_mem_Hdeg _ _ hx⟩
-
-end NegativeCurlBand
 
 end SphericalCobordism
 

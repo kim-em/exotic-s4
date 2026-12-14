@@ -6,6 +6,7 @@ public import ExoticS4.Lib.Movie.SphericalEvaluation
 public import ExoticS4.Lib.Movie.SplitDeath
 public import ExoticS4.Lib.Movie.SplitSaddle
 public import ExoticS4.Lib.Movie.PlacedNegativeCurl
+public import ExoticS4.Lib.Movie.PlacedParallelBigon
 
 /-!
 # Translation from smooth framed movies to spherical presentations
@@ -271,6 +272,54 @@ theorem negativeCurl_moveRegularSubdivision
     NegativeCurl.recutSquare (U := NegativeCurl.diagram true) (V := NegativeCurl.diagram false)
       r (NegativeCurl.evaluator NegativeCurl.removal) :=
   NegativeCurl.recut_normalized _
+
+/-- Moving a subdivision through the same physical outgoing regular
+port of the stationary exterior commutes with both time directions of
+the antiparallel Reidemeister II band as chain maps (F l.1272–1283). -/
+theorem antiparallelBigon_moveRegularSubdivision
+    (i : Fin (Nat.card (projectionVertices L p)))
+    {δ : ℝ} {hδ : 0 < δ}
+    {hx : IsRegularArcPoint L p (vertexRepresentative L p (v₀ i)).val}
+    {ht : Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ ⊆
+      (arcCoordinates L p (vertexRepresentative L p (v₀ i)).val).target}
+    {hKv : K (v₀ i) = arcParametrization L p (vertexRepresentative L p (v₀ i)).val ''
+      Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ}
+    {htrace : ∀ u ∈ Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ,
+      arcParametrization L p (vertexRepresentative L p (v₀ i)).val u ∈
+        range (projectedPoint L p) ↔ u.2 = 0}
+    (hw : vertexPiece hK (v₀ i) = VertexPiece.regular δ hδ hx ht hKv htrace) :
+    let r := moveRegularSubdivisionToExterior hK hdisj P k i hw (normalFramingShift L p)
+    AntiparallelBigon.recutSquare (U := AntiparallelBigon.diagram false)
+      (V := AntiparallelBigon.diagram true)
+      r (AntiparallelBigon.evaluator AntiparallelBigon.insertion) ∧
+    AntiparallelBigon.recutSquare (U := AntiparallelBigon.diagram true)
+      (V := AntiparallelBigon.diagram false)
+      r (AntiparallelBigon.evaluator AntiparallelBigon.removal) :=
+  AntiparallelBigon.recut_insertion_removal _
+
+/-- Moving a subdivision through the same physical outgoing regular
+port of the stationary exterior commutes with both time directions of
+the parallel Reidemeister II band as chain maps (F l.1272–1283). -/
+theorem parallelBigon_moveRegularSubdivision
+    (i : Fin (Nat.card (projectionVertices L p)))
+    {δ : ℝ} {hδ : 0 < δ}
+    {hx : IsRegularArcPoint L p (vertexRepresentative L p (v₀ i)).val}
+    {ht : Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ ⊆
+      (arcCoordinates L p (vertexRepresentative L p (v₀ i)).val).target}
+    {hKv : K (v₀ i) = arcParametrization L p (vertexRepresentative L p (v₀ i)).val ''
+      Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ}
+    {htrace : ∀ u ∈ Metric.closedBall (arcParameter L (vertexRepresentative L p (v₀ i)).val) δ,
+      arcParametrization L p (vertexRepresentative L p (v₀ i)).val u ∈
+        range (projectedPoint L p) ↔ u.2 = 0}
+    (hw : vertexPiece hK (v₀ i) = VertexPiece.regular δ hδ hx ht hKv htrace) :
+    let r := moveRegularSubdivisionToExterior hK hdisj P k i hw (normalFramingShift L p)
+    ParallelBigon.recutSquare (U := ParallelBigon.diagram false)
+      (V := ParallelBigon.diagram true)
+      r (ParallelBigon.evaluator ParallelBigon.insertion) ∧
+    ParallelBigon.recutSquare (U := ParallelBigon.diagram true)
+      (V := ParallelBigon.diagram false)
+      r (ParallelBigon.evaluator ParallelBigon.removal) :=
+  ParallelBigon.recut_insertion_removal _
 
 end SmoothSphericalCrossings
 
