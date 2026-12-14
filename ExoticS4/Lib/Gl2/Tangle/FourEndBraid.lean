@@ -57,4 +57,56 @@ def straightWeb :
     TauCeti.WebExpr ℕ [(1, true), (1, true)] [(1, true), (1, true)] :=
   .id _
 
+/-- A positive crossing of slots one and two makes the word alternating
+(F l.1257–1262). -/
+def middleCrossing : List (BraidLetter (Fin 3)) := [(1, true)]
+
+/-- The chosen crossing transports the inward arrows to even slots
+(F l.1257–1262). -/
+theorem middleCrossing_alternates (j : Fin 4) :
+    BraidLetter.orientationAfter incoming middleCrossing j = decide (j.val % 2 = 0) := by
+  decide +revert
+
+/-- The crossing exchanges the ends of the inner pair of the nested
+matching, preserving its pairing (F l.1257–1262). -/
+theorem middleCrossing_nested (i : Fin 4) :
+    nested.σ (BraidLetter.endpointPermutation middleCrossing i) =
+      BraidLetter.endpointPermutation middleCrossing (nested.σ i) := by
+  decide +revert
+
+/-- The two pairs of the red-edge web interleave after this crossing
+(F l.1213–1214, 1257–1262). -/
+theorem middleCrossing_adjacent (i : Fin 4) :
+    BraidLetter.endpointPermutation middleCrossing (adjacent.σ i) =
+      (swap 0 2 * swap 1 3 : Perm (Fin 4)) (BraidLetter.endpointPermutation middleCrossing i) := by
+  decide +revert
+
+private theorem incoming_adjacent (i : Fin 4) : incoming (adjacent.σ i) = incoming i := by
+  decide +revert
+
+/-- The endpoint pairs of the red-edge web still have like signs after
+any braid. A blue oriented interval would have opposite signs
+(F l.1191–1196, 1213–1214, 1257–1262). -/
+theorem orientationAfter_adjacent (w : List (BraidLetter (Fin 3))) (i : Fin 4) :
+    BraidLetter.orientationAfter incoming w
+        (BraidLetter.endpointPermutation w (adjacent.σ i)) =
+      BraidLetter.orientationAfter incoming w (BraidLetter.endpointPermutation w i) := by
+  simpa only [BraidLetter.orientationAfter, Equiv.symm_apply_apply] using incoming_adjacent i
+
+/-- An endpoint braid alternating the word cannot send the red-edge
+matching to a planar cup matching by transporting its endpoint pairs.
+This is an obstruction to identifying the cup generators by relabelling
+in the rounded Hom comparison (F l.1213–1219, 1257–1262). -/
+theorem no_planar_transport_adjacent (w : List (BraidLetter (Fin 3)))
+    (alternates : ∀ j, BraidLetter.orientationAfter incoming w j = decide (j.val % 2 = 0))
+    (b : Matching 2) :
+    ¬ ∀ i, b.σ (BraidLetter.endpointPermutation w i) =
+      BraidLetter.endpointPermutation w (adjacent.σ i) := by
+  intro transport
+  have same := orientationAfter_adjacent w 0
+  rw [← transport 0, alternates, alternates] at same
+  have parity := Iff.of_eq (congrArg (· = true) same)
+  simp only [decide_eq_true_eq, ← Nat.even_iff, b.even_apply_iff] at parity
+  exact iff_not_self parity.symm
+
 end ExoticS4.Gl2.Tangle.FourEndBraid
