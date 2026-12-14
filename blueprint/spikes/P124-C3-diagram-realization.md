@@ -1,0 +1,7 @@
+This PR claims the global finite arc decomposition for literal C3 step 1 of #2122, continuing merged #2177 within #2146's consumer scope. Worker p124-c3-diagram-realization. Planned module: ExoticS4/Lib/Movie/SmoothLinkCuts.lean. Main and open PR filenames were checked; p123's embedded disk fillings are excluded.
+
+The first construction cuts the actual positive component circles at all physical crossing sheets and additional regular points, retaining crossingless closed components. It will prove finite coverage, regularity and disjointness of projected open arcs before constructing planar disk cuts, cyclic checkerboard endpoint orders and the existing Gl2.Tangle.Diagram expression. SphericalLinkRealization and LocalTemplates, the absolute self-writhe/push-off formula of F 1276–1282, movie coverage/completeness, signed comparisons at F 1294–1306, matching rounding, coherent multisplit and final assembly remain subsequent targets. No arbitrary gluing expression will be asserted to realize the link.
+
+Baseline full local nice -n 10 lake build passed (35,905 jobs), and full local nice -n 10 lake lint passed, each immediately preceded by python3 scripts/generate-lint-imports.py. Final validation will be repeated before marking ready. No new sorry, axiom, native_decide, cited statement or substitute geometric hypothesis; Main.lean and PLAN.md unchanged. Shared packages only, one Lake process at a time within resource limits. No GitHub comments.
+
+🤖 Prepared with Claude Code
