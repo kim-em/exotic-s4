@@ -302,6 +302,21 @@ theorem bandStraighten_norm_one_iff (h : Height) (w : ℂ) :
     rw [bandStraighten_crossing_circle h w hn]
     exact hn
 
+/-- Band straightening preserves the open upper half-plane outside the closed crossing disk
+(X, lines 947–955). -/
+theorem bandStraighten_upper_outside (h : Height) {w : ℂ} (hw : 0 < w.im)
+    (hn : 1 < ‖w + 1‖) :
+    0 < (bandStraighten (h, w)).2.im ∧ 1 < ‖(bandStraighten (h, w)).2 + 1‖ := by
+  have hr : 0 < ‖w + 1‖ := zero_lt_one.trans hn
+  have ho : 1 < radiusOrder h ‖w + 1‖ := by
+    simpa only [radiusOrder_fixed_one] using (radiusOrder h).strictMono hn
+  have hscale := div_pos (zero_lt_one.trans ho) hr
+  change 0 < (planeFiber h w).im ∧ 1 < ‖planeFiber h w + 1‖
+  rw [planeFiber_apply, sub_add_cancel]
+  constructor
+  · simpa using mul_pos hscale hw
+  · rwa [norm_smul, Real.norm_of_nonneg hscale.le, div_mul_cancel₀ _ hr.ne']
+
 private theorem planeFiber_real (h : Height) {w : ℝ} (hw : -1 < w) :
     planeFiber h (w : ℂ) = ((radiusOrder h (w + 1) - 1 : ℝ) : ℂ) := by
   have hn : ‖(w : ℂ) + 1‖ = w + 1 := by
