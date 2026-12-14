@@ -25,5 +25,4 @@ two positive based physical meridians and a single isomorphism to
 The common-plane projection takes each class to the class of its physical
 zero-height loop with the same whisker.
 
-The modules come from `c1fdcb8146a169507f78c052ecb1f0b8ceafed03` and use the explicit
-whisker properties proved in `FourPlatCrossingInsideAccess`.
+The disk calculation uses the straight whiskers from `FourPlatCrossingInsideAccess`.

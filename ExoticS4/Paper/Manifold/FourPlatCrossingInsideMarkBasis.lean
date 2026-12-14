@@ -1,3 +1,4 @@
+import ExoticS4.Lib.Algebra.TwoInfiniteCyclicFreeProduct
 import ExoticS4.Paper.Manifold.FourPlatCrossingInsideAccess
 import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
 import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex
@@ -337,35 +338,6 @@ private theorem sideCyclic_circuit {h : Height} (i : Fin 2)
     simp [StrandMeridianBall.meridianCoord, Complex.coe_sphereLoop_apply, Circle.expLoop_apply,
       Circle.coe_exp, circleMap, mul_comm]
 
-private def cyclicFreeProduct : (Multiplicative ℤ ∗ Multiplicative ℤ) ≃* FreeGroup (Fin 2) := by
-  let f : (Multiplicative ℤ ∗ Multiplicative ℤ) →* FreeGroup (Fin 2) :=
-    Monoid.Coprod.lift (zpowersHom _ (FreeGroup.of 0)) (zpowersHom _ (FreeGroup.of 1))
-  let g : FreeGroup (Fin 2) →* (Multiplicative ℤ ∗ Multiplicative ℤ) :=
-    FreeGroup.lift ![Monoid.Coprod.inl (ofAdd 1), Monoid.Coprod.inr (ofAdd 1)]
-  refine MonoidHom.toMulEquiv f g ?_ ?_
-  · apply Monoid.Coprod.hom_ext <;> apply MonoidHom.ext <;> intro n
-    · change g ((FreeGroup.of (0 : Fin 2)) ^ n.toAdd) = Monoid.Coprod.inl n
-      rw [map_zpow, show g (FreeGroup.of 0) = Monoid.Coprod.inl (ofAdd 1) by simp [g], ← map_zpow]
-      congr 1
-      apply toAdd.injective
-      simp [toAdd_zpow]
-    · change g ((FreeGroup.of (1 : Fin 2)) ^ n.toAdd) = Monoid.Coprod.inr n
-      rw [map_zpow, show g (FreeGroup.of 1) = Monoid.Coprod.inr (ofAdd 1) by simp [g], ← map_zpow]
-      congr 1
-      apply toAdd.injective
-      simp [toAdd_zpow]
-  · apply FreeGroup.ext_hom
-    intro i
-    fin_cases i <;> simp [f, g]
-
-private theorem cyclicFreeProduct_inl :
-    cyclicFreeProduct (Monoid.Coprod.inl (ofAdd 1)) = FreeGroup.of 0 := by
-  simp [cyclicFreeProduct]
-
-private theorem cyclicFreeProduct_inr :
-    cyclicFreeProduct (Monoid.Coprod.inr (ofAdd 1)) = FreeGroup.of 1 := by
-  simp [cyclicFreeProduct]
-
 private theorem exists_smallBall_splitHalf (h : Height) (i : Fin 2) (ε : ℝ) (hε : 0 < ε) :
     ∃ B : StrandMeridianBall h (insideIndex i),
       B.radius < ε ∧ B.radius < min (inner h) (outer h - inner h) ∧
@@ -396,18 +368,14 @@ private def sideCyclicProduct {h : Height}
     (hr : ∀ i, (B i).radius < min (inner h) (outer h - inner h))
     (hB : ∀ i, ball (puncture h i) (B i).radius ⊆ splitHalf i) :
     (FundamentalGroup (diskOpen h 0) (sideMark h 0) ∗
-      FundamentalGroup (diskOpen h 1) (sideMark h 1)) ≃* (Multiplicative ℤ ∗ Multiplicative ℤ) := by
-  let f := sideCyclic 0 (B 0) (hr 0) (hB 0)
-  let g := sideCyclic 1 (B 1) (hr 1) (hB 1)
-  exact MonoidHom.toMulEquiv (Monoid.Coprod.map f.toMonoidHom g.toMonoidHom)
-    (Monoid.Coprod.map f.symm.toMonoidHom g.symm.toMonoidHom)
-    (by ext <;> simp) (by ext <;> simp)
+      FundamentalGroup (diskOpen h 1) (sideMark h 1)) ≃* (Multiplicative ℤ ∗ Multiplicative ℤ) :=
+  (sideCyclic 0 (B 0) (hr 0) (hB 0)).coprodCongr (sideCyclic 1 (B 1) (hr 1) (hB 1))
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Arbitrarily small positive meridians with the actual straight whiskers from the inside
-mark freely generate the twice-punctured crossing disk. The equivalence sends them to the
-left and right free generators, respectively. In particular this holds on the original
-zero-height slice (X, lines 947–955 and 1034–1039). -/
+/-- Given a positive radius bound, two positive meridians below that bound, with
+straight whiskers from the inside marking, freely generate the twice-punctured
+crossing disk. The equivalence sends them to the left and right free generators,
+respectively, including on the original zero-height slice (X, lines 947–955 and 1034–1039). -/
 theorem exists_insideDiskMeridianBasis (h : Height) (ε : ℝ) (hε : 0 < ε) :
     ∃ (W : ∀ i : Fin 2, InsideMeridianWhisker h (i.castLE (by decide)))
       (e : FundamentalGroup (InsideDisk h) (insideDiskMark h) ≃* FreeGroup (Fin 2))
@@ -423,7 +391,7 @@ theorem exists_insideDiskMeridianBasis (h : Height) (ε : ℝ) (hε : 0 < ε) :
   let C := sideCyclicProduct B hr hB
   let m (i : Fin 2) := basedCircuit (sideWhisker i (B i) (hr i) (hB i))
     (sideCircle i (B i) (hB i))
-  refine ⟨W, E.symm.trans (C.trans cyclicFreeProduct), hW, fun i ↦ (hεB i).1, ?_⟩
+  refine ⟨W, E.symm.trans (C.trans twoInfiniteCyclicFreeProductEquiv), hW, fun i ↦ (hεB i).1, ?_⟩
   intro i
   have he₀ : E.symm ((W 0).diskMeridianClass (by decide) (hW 0).2.1) =
       Monoid.Coprod.inl (m 0) := by
@@ -434,15 +402,15 @@ theorem exists_insideDiskMeridianBasis (h : Height) (ε : ℝ) (hε : 0 < ε) :
     rw [MulEquiv.symm_apply_eq]
     exact (sideCircuit_map 1 (B 1) (hr 1) (hB 1)).symm
   fin_cases i
-  · change cyclicFreeProduct (C (E.symm ((W 0).diskMeridianClass (by decide) (hW 0).2.1))) =
+  · change twoInfiniteCyclicFreeProductEquiv (C (E.symm ((W 0).diskMeridianClass (by decide) (hW 0).2.1))) =
       FreeGroup.of 0
     rw [he₀]
-    change cyclicFreeProduct (Monoid.Coprod.inl (sideCyclic 0 (B 0) (hr 0) (hB 0) (m 0))) = _
-    rw [sideCyclic_circuit, cyclicFreeProduct_inl]
-  · change cyclicFreeProduct (C (E.symm ((W 1).diskMeridianClass (by decide) (hW 1).2.1))) =
+    change twoInfiniteCyclicFreeProductEquiv (Monoid.Coprod.inl (sideCyclic 0 (B 0) (hr 0) (hB 0) (m 0))) = _
+    rw [sideCyclic_circuit, twoInfiniteCyclicFreeProductEquiv_inl]
+  · change twoInfiniteCyclicFreeProductEquiv (C (E.symm ((W 1).diskMeridianClass (by decide) (hW 1).2.1))) =
       FreeGroup.of 1
     rw [he₁]
-    change cyclicFreeProduct (Monoid.Coprod.inr (sideCyclic 1 (B 1) (hr 1) (hB 1) (m 1))) = _
-    rw [sideCyclic_circuit, cyclicFreeProduct_inr]
+    change twoInfiniteCyclicFreeProductEquiv (Monoid.Coprod.inr (sideCyclic 1 (B 1) (hr 1) (hB 1) (m 1))) = _
+    rw [sideCyclic_circuit, twoInfiniteCyclicFreeProductEquiv_inr]
 
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap

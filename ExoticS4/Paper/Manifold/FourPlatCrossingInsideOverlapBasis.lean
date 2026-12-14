@@ -1,5 +1,6 @@
 import ExoticS4.Paper.Manifold.FourPlatCrossingInsideMarkBasis
 import ExoticS4.Paper.Manifold.FourPlatCrossingInsideMarkCutoff
+import ExoticS4.Paper.Manifold.FourPlatCrossingZeroCircle
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 
 /-!
@@ -18,9 +19,6 @@ open scoped unitInterval
 noncomputable section
 
 namespace ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
-
-/-- The height of the common horizontal plane (X, lines 947–955 and 1034–1039). -/
-def crossingZeroHeight : Height := ⟨0, by norm_num⟩
 
 /-- Include a physical punctured crossing disk in the inside overlap at its original height
 (X, lines 947–955 and 1034–1039). -/
@@ -147,8 +145,8 @@ def InsideMeridianWhisker.overlapMeridianClass {i : Fin 4}
     FundamentalGroup (Side (ball (-1 : ℂ) 1)) insideMark :=
   insideZeroDiskPi1 (W.diskMeridianClass hi hW)
 
-/-- The positive meridians with their straight disk whiskers are a free basis of the original
-inside overlap at its actual marking. The local meridians can be chosen arbitrarily small
+/-- Given a positive radius bound, two positive meridians below that bound, with
+straight whiskers from the inside marking, give a free basis of the original inside overlap
 (X, lines 947–955 and 1034–1039). -/
 theorem exists_insideOverlapMeridianBasis (ε : ℝ) (hε : 0 < ε) :
     ∃ (W : ∀ i : Fin 2, InsideMeridianWhisker crossingZeroHeight (i.castLE (by decide)))
@@ -180,7 +178,7 @@ theorem insideDiskIntoZeroPlane_eq :
   ext w
   change (bandStraighten (overlapHeight
     (insideComponentIntoOverlap (insideDiskIntoOverlap crossingZeroHeight w)), w.val)).2 = w.val
-  exact bandStraighten_zero_apply _ rfl _
+  exact bandStraighten_zero_height _
 
 /-- The common-plane image of the original inside marking is its zero-height disk marking
 (X, lines 947–955 and 1034–1039). -/
@@ -189,8 +187,8 @@ theorem insideDiskIntoZeroPlane_mark :
       overlapProjectionZero insideMarkInOverlap :=
   (ContinuousMap.congr_fun insideDiskIntoZeroPlane_eq (insideDiskMark crossingZeroHeight)).symm
 
-/-- The positive overlap meridian projects to the physical zero-height circuit with its
-original upper-half-disk whisker (X, lines 947–955 and 1034–1039). -/
+/-- Given one of the two inside punctures and a whisker contained in the crossing disk,
+the positive overlap meridian projects to the physical zero-height circuit with the same whisker (X, lines 947–955 and 1034–1039). -/
 theorem InsideMeridianWhisker.overlapMeridianClass_projection {i : Fin 4}
     (W : InsideMeridianWhisker crossingZeroHeight i) (hi : i.val < 2)
     (hW : ∀ t, (W.whisker t).val ∈ ball (-1 : ℂ) 1) :
