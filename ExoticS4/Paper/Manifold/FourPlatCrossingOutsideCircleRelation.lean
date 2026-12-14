@@ -84,8 +84,9 @@ theorem outsideCircle_edge_relation
   (outsideCircle_words_in_chart lUpper lLower).1.trans
     (outsideCircle_words_in_chart lUpper lLower).2.symm
 
-/-- The two positive outside strand identifications imply the crossing-circle
-identification in any target group (X l.947–955 and 1034–1039). -/
+/-- Given group homomorphisms `upper` and `lower` satisfying the two positive outside strand
+identifications `outer` and `inner`, they satisfy the crossing-circle identification in any
+target group `G` (Paper X, §3.1, lines 947–955 and §3.2, lines 1034–1039). -/
 theorem outsideCircle_eq_of_outsideStrandWords {G : Type*} [Group G]
     (upper : Loops (coverSide true) (nativeSideMark true) →* G)
     (lower : Loops (coverSide false) (nativeSideMark false) →* G)

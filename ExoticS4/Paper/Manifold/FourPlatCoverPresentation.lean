@@ -139,8 +139,10 @@ The interior relations are `c = m*a⁻¹*m⁻¹` and `e⁻¹ = m*d⁻¹*a*d*m⁻
 def crossingGeometricRelators : Set (FreeGroup (Fin 3 ⊕ Bool)) :=
   insert nativeDiskRelator nativeStrandRelators
 
-/-- The two exterior strand equations imply the disk equation, in the native
-stable-letter signs (X l.947–955 and l.1034–1039). -/
+/-- Given group elements `a, b, c, e` satisfying the two exterior strand equations `b = c⁻¹`
+and `e = ((a * b⁻¹) ^ 2)⁻¹ * b⁻¹ * (a * b⁻¹) ^ 2`, they satisfy the exterior disk equation
+`(b⁻¹ * a) ^ (-2 : ℤ) * (a * b⁻¹) ^ 2 = c * e⁻¹` in the native stable-letter signs
+(Paper X, §3.1, lines 947–955 and §3.2, lines 1034–1039). -/
 theorem crossingDisk_eq_of_strandRelations {G : Type*} [Group G] {a b c e : G}
     (outer : b = c⁻¹) (inner : e = ((a * b⁻¹) ^ 2)⁻¹ * b⁻¹ * (a * b⁻¹) ^ 2) :
     (b⁻¹ * a) ^ (-2 : ℤ) * (a * b⁻¹) ^ 2 = c * e⁻¹ := by
