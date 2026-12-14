@@ -402,15 +402,19 @@ theorem exists_insideDiskMeridianBasis (h : Height) (ε : ℝ) (hε : 0 < ε) :
     rw [MulEquiv.symm_apply_eq]
     exact (sideCircuit_map 1 (B 1) (hr 1) (hB 1)).symm
   fin_cases i
-  · change twoInfiniteCyclicFreeProductEquiv (C (E.symm ((W 0).diskMeridianClass (by decide) (hW 0).2.1))) =
+  · change twoInfiniteCyclicFreeProductEquiv
+        (C (E.symm ((W 0).diskMeridianClass (by decide) (hW 0).2.1))) =
       FreeGroup.of 0
     rw [he₀]
-    change twoInfiniteCyclicFreeProductEquiv (Monoid.Coprod.inl (sideCyclic 0 (B 0) (hr 0) (hB 0) (m 0))) = _
+    change twoInfiniteCyclicFreeProductEquiv
+        (Monoid.Coprod.inl (sideCyclic 0 (B 0) (hr 0) (hB 0) (m 0))) = _
     rw [sideCyclic_circuit, twoInfiniteCyclicFreeProductEquiv_inl]
-  · change twoInfiniteCyclicFreeProductEquiv (C (E.symm ((W 1).diskMeridianClass (by decide) (hW 1).2.1))) =
+  · change twoInfiniteCyclicFreeProductEquiv
+        (C (E.symm ((W 1).diskMeridianClass (by decide) (hW 1).2.1))) =
       FreeGroup.of 1
     rw [he₁]
-    change twoInfiniteCyclicFreeProductEquiv (Monoid.Coprod.inr (sideCyclic 1 (B 1) (hr 1) (hB 1) (m 1))) = _
+    change twoInfiniteCyclicFreeProductEquiv
+        (Monoid.Coprod.inr (sideCyclic 1 (B 1) (hr 1) (hB 1) (m 1))) = _
     rw [sideCyclic_circuit, twoInfiniteCyclicFreeProductEquiv_inr]
 
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap

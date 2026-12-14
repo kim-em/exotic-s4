@@ -188,7 +188,8 @@ theorem insideDiskIntoZeroPlane_mark :
   (ContinuousMap.congr_fun insideDiskIntoZeroPlane_eq (insideDiskMark crossingZeroHeight)).symm
 
 /-- Given one of the two inside punctures and a whisker contained in the crossing disk,
-the positive overlap meridian projects to the physical zero-height circuit with the same whisker (X, lines 947–955 and 1034–1039). -/
+the positive overlap meridian projects to the physical zero-height circuit with the same
+whisker (X, lines 947–955 and 1034–1039). -/
 theorem InsideMeridianWhisker.overlapMeridianClass_projection {i : Fin 4}
     (W : InsideMeridianWhisker crossingZeroHeight i) (hi : i.val < 2)
     (hW : ∀ t, (W.whisker t).val ∈ ball (-1 : ℂ) 1) :
