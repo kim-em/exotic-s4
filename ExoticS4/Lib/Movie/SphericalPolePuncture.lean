@@ -103,7 +103,9 @@ the moving-pole coordinates (MWW Definition 4.10). -/
 def read (r t : ℝ) (z : E3) : E3 :=
   meridianRead 0 0 (C.translate r t z)
 
-private theorem read_axis (t u : ℝ) :
+/-- Before projection, every point of the straight strand has the translated
+inversion coordinates at its own cutoff radius (MWW Lemma 4.11). -/
+theorem read_axis (t u : ℝ) :
     C.read r t (WithLp.toLp 2 ![u, 0, 0]) =
       meridianRead (C.χ (WithLp.toLp 2 ![u, 0, 0]) * r) t (WithLp.toLp 2 ![u, 0, 0]) := by
   have h (z : E3) :
@@ -310,7 +312,9 @@ theorem contDiffAt_unread (hr : 0 < r) (hsmall : C.bound * r.toNNReal < 1)
   (C.contDiff_translation_symm hr hsmall).contDiffAt.comp q
     (contDiffAt_fst.prodMk ((contDiffAt_meridianUnread 0 0 hq).comp q contDiffAt_snd))
 
-private theorem norm_read (t : ℝ) (z : E3) :
+/-- Inversion sends the cutoff translation radius to its reciprocal
+(MWW Lemma 4.11). -/
+theorem norm_read (t : ℝ) (z : E3) :
     ‖C.read r t z‖ = 1 / ‖C.translate r t z‖ := by
   rw [read, norm_meridianRead, zero_pole, sub_zero]
 
@@ -531,7 +535,9 @@ theorem toSpherical_covers :
     · rwa [A.cutoff.unread_read]
     · simp [toSpherical, he]
 
-private theorem source_axis {z : E3} (hz : z ∈ C.sourceData.carrier) (hsmall : ‖z‖ < A.outer) :
+/-- Inside the stationary exterior radius, every material point lies on the
+straightened axis (MWW l.916–918). -/
+theorem source_axis {z : E3} (hz : z ∈ C.sourceData.carrier) (hsmall : ‖z‖ < A.outer) :
     z = WithLp.toLp 2 ![z 0, 0, 0] := by
   have h := (C.lift_mem_link_iff (mem_ball_zero_iff.mpr (hsmall.trans A.outer_lt))).mp hz
   ext i
@@ -595,7 +601,9 @@ theorem pastes_front_undoBack :
       (traceOn A.trace (Icc 0 (1 / 2))) (traceOn A.trace (Icc (1 / 2) 1)) :=
   pastes_traceOn A.trace (by norm_num) (by norm_num)
 
-private theorem sectionAt_traceOn_of_mem (S : SurfaceData (SlabSpace E3)) {t : ℝ}
+/-- Restricting the trace to a time interval keeps each included spatial
+section and its defining equation (MWW (3.1)). -/
+theorem sectionAt_traceOn_of_mem (S : SurfaceData (SlabSpace E3)) {t : ℝ}
     {I : Set ℝ} (ht : t ∈ I) : sectionAt (traceOn S I) t = sectionAt S t := by
   have hcarrier : (sectionAt (traceOn S I) t).carrier = (sectionAt S t).carrier := by
     ext y
