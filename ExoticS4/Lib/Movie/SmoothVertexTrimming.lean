@@ -282,6 +282,26 @@ theorem eq_of_mem_Ioo {t : ℝ} (he : t ∈ Ioo e.lower e.upper)
     (le_of_not_gt fun h => f.notMem_portCutAngles ⟨hf.1.trans he.2, h⟩ e.property.2.1)
   Subtype.ext (Prod.ext hlo hhi)
 
+/-- A source cut has only one following refined interval
+(F l.1189–1195, 1272–1275). -/
+theorem eq_of_lower_eq (h : e.lower = f.lower) : e = f :=
+  have hhi : e.upper = f.upper := le_antisymm
+    (le_of_not_gt fun hlt => e.notMem_portCutAngles
+      ⟨h.symm ▸ f.lower_lt_upper, hlt⟩ f.property.2.1)
+    (le_of_not_gt fun hlt => f.notMem_portCutAngles
+      ⟨h ▸ e.lower_lt_upper, hlt⟩ e.property.2.1)
+  Subtype.ext (Prod.ext h hhi)
+
+/-- A source cut has only one preceding refined interval
+(F l.1189–1195, 1272–1275). -/
+theorem eq_of_upper_eq (h : e.upper = f.upper) : e = f :=
+  have hlo : e.lower = f.lower := le_antisymm
+    (le_of_not_gt fun hlt => f.notMem_portCutAngles
+      ⟨hlt, h ▸ e.lower_lt_upper⟩ e.property.1)
+    (le_of_not_gt fun hlt => e.notMem_portCutAngles
+      ⟨hlt, h.symm ▸ f.lower_lt_upper⟩ f.property.1)
+  Subtype.ext (Prod.ext hlo h)
+
 end PortCutInterval
 
 end ExoticS4.Movie.SmoothSphericalCrossings
