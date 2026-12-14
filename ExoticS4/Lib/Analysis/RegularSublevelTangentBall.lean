@@ -53,9 +53,9 @@ private theorem exists_puncturedClosedBall_subset_ball {E : Type*}
     rw [mem_ball, dist_eq_norm, ← hsum]
     exact norm_combo_lt_of_ne hzle hnorm.le hne (by norm_num) (by norm_num) (by norm_num)
 
-/-- A regular `C²` sublevel has an arbitrarily small interior tangent ball whose
-punctured closed ball lies in the strict sublevel. The vector `e` is the outward
-unit radial vector at the contact point. -/
+/-- Given a `C²` function `ρ` at `p` with `fderiv ℝ ρ p ≠ 0` and a neighborhood `U ∈ 𝓝 p`, there
+exists an interior tangent ball whose punctured closed ball lies in `{z | ρ z < ρ p} ∩ U`, with
+`e` the outward unit radial vector at `p`. -/
 theorem exists_puncturedClosedBall_subset_regularSublevel {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {ρ : E → ℝ} {p : E} (hρ : ContDiffAt ℝ 2 ρ p)

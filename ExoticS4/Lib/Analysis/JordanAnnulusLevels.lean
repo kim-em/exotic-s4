@@ -51,7 +51,8 @@ private theorem isPreconnected_subset_inside_or_outside {C A : Set ℂ}
     · exact Or.inr h
   · exact eq_empty_iff_forall_notMem.mpr fun _ h => h.2.2 h.2.1.1
 
-/-- A level lies in the open annulus precisely when its transverse parameter is interior. -/
+/-- Given a homeomorphism `F : (Circle × I) ≃ₜ closure U` whose boundary circles bound `U` as a
+nested Jordan annulus, `(F (w, t)).val ∈ U` if and only if `t ∈ Ioo 0 1`. -/
 theorem planarAnnulusLevel_mem_iff {U : Set ℂ} (F : (Circle × I) ≃ₜ closure U)
     (hU : U = (filledHull (planarAnnulusLevel F 0) \ planarAnnulusLevel F 0) \
       filledHull (planarAnnulusLevel F 1))
@@ -156,8 +157,10 @@ private theorem planarAnnulusLevel_order {U : Set ℂ} (F : (Circle × I) ≃ₜ
     rintro _ ⟨w, rfl⟩
     exact hBin ⟨(w, 1), ⟨mem_univ _, ht.2⟩, rfl⟩)
 
-/-- Two ordered interior levels are nested and bound the corresponding open subannulus.
-The closure of that subannulus is contained in the original open annulus. -/
+/-- Given a homeomorphism `F : (Circle × I) ≃ₜ closure U` whose boundary circles bound `U` as a
+nested Jordan annulus and `0 < s < t < 1`, the interior levels `C s` and `C t` are nested, the
+closure of their intervening subannulus lies in `U`, and the subannulus is the image of
+`univ ×ˢ Ioo s t`. -/
 theorem planarAnnulusLevel_truncation {U : Set ℂ} (F : (Circle × I) ≃ₜ closure U)
     (hU : U = (filledHull (planarAnnulusLevel F 0) \ planarAnnulusLevel F 0) \
       filledHull (planarAnnulusLevel F 1))
@@ -207,8 +210,9 @@ theorem planarAnnulusLevel_truncation {U : Set ℂ} (F : (Circle × I) ≃ₜ cl
     rintro _ ⟨⟨w, r⟩, hr, rfl⟩
     exact (planarAnnulusLevel_mem_iff F hU hsub w r).mpr ⟨hs.trans_le hr.2.1, hr.2.2.trans_lt ht⟩)
 
-/-- The transverse coordinates of the points of a compact subset of the open annulus stay a
-uniformly positive distance from the two ends of the interval. -/
+/-- Given a homeomorphism `F : (Circle × I) ≃ₜ closure U` whose boundary circles bound `U` as a
+nested Jordan annulus and a compact subset `K ⊆ U`, there exists `ε > 0` such that `K` lies between
+every pair of levels with `s < ε` and `1 - t < ε`. -/
 theorem exists_planarAnnulusLevel_strip_of_isCompact {U K : Set ℂ}
     (F : (Circle × I) ≃ₜ closure U)
     (hU : U = (filledHull (planarAnnulusLevel F 0) \ planarAnnulusLevel F 0) \

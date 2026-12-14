@@ -64,8 +64,10 @@ private theorem fderiv_pos_of_strictSublevel {ρ u : ℂ → ℝ} {p v : ℂ}
   rw [map_add, map_smul, smul_eq_mul] at h
   exact (not_lt_of_ge h) (add_neg_of_nonpos_of_neg hv' (mul_neg_of_pos_of_neg ht he))
 
-/-- At the zero boundary of a harmonic separator, the derivative is positive in
-every direction on which a local sublevel defining function has negative derivative. -/
+/-- Given a harmonic function `u` on `U` continuous on `closure U` with `u p = 0`, `0 < u` on `U`,
+differentiable at `p`, and a local `C²` defining function `ρ` whose strict sublevel near `p` lies
+in `U`, the derivative of `u` at `p` is positive in every direction `v` with `fderiv ℝ ρ p v < 0`.
+-/
 theorem harmonicSeparator_inwardDerivative_pos {U : Set ℂ} {ρ u : ℂ → ℝ} {p v : ℂ}
     (hp : p ∈ closure U) (hρ : ContDiffAt ℝ 2 ρ p)
     (hside : ∀ᶠ z in 𝓝 p, ρ z < ρ p → z ∈ U) (hv : fderiv ℝ ρ p v < 0)
@@ -83,8 +85,10 @@ theorem harmonicSeparator_inwardDerivative_pos {U : Set ℂ} {ρ u : ℂ → ℝ
   rw [h0]
   exact (hpos z (hz hzp)).le
 
-/-- At the one boundary of a harmonic separator, the derivative is negative in
-every direction on which a local sublevel defining function has negative derivative. -/
+/-- Given a harmonic function `u` on `U` continuous on `closure U` with `u p = 1`, `u < 1` on `U`,
+differentiable at `p`, and a local `C²` defining function `ρ` whose strict sublevel near `p` lies
+in `U`, the derivative of `u` at `p` is negative in every direction `v` with `fderiv ℝ ρ p v < 0`.
+-/
 theorem harmonicSeparator_inwardDerivative_neg {U : Set ℂ} {ρ u : ℂ → ℝ} {p v : ℂ}
     (hp : p ∈ closure U) (hρ : ContDiffAt ℝ 2 ρ p)
     (hside : ∀ᶠ z in 𝓝 p, ρ z < ρ p → z ∈ U) (hv : fderiv ℝ ρ p v < 0)

@@ -43,13 +43,10 @@ private noncomputable def homotopyWith_of_inner_pos {f g : C(I, ℂ)}
     rw [ht, inner_zero_right] at hinner
     exact (lt_irrefl 0) hinner
 
-/-- An annular family of oriented chords gives equal endpoint winding numbers. The annular
-parameter is the first coordinate of `F`. For each fixed first coordinate, varying the second
-coordinate gives a closed loop. For each fixed second coordinate, the map in the first coordinate
-is injective. For a common positive increment `δ`, both endpoint fields have positive inner
-product with the corresponding
-oriented chord. This suffices to compare winding numbers even when the intermediate loops of `F`
-are only continuous. -/
+/-- Given a continuous annular family `F : C(I × I, ℂ)` that is periodic in the second coordinate
+and injective in the first, and piecewise `C¹` closed loops `p`, `q` having positive real inner
+product with the oriented boundary chords of increment `δ > 0`, the two loops have equal winding
+number about `0`. -/
 theorem windingNumber_eq_of_annular_chords {x₀ x₁ : ℂ} {p : Path x₀ x₀} {q : Path x₁ x₁}
     (F : C(I × I, ℂ)) (hF : ∀ s, F (s, 0) = F (s, 1))
     (hinj : ∀ t, Function.Injective fun s : I => F (s, t)) {δ : I} (hδ : 0 < (δ : ℝ))

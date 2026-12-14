@@ -24,9 +24,9 @@ open scoped unitInterval
 
 namespace ExoticS4
 
-/-- Every simple piecewise `C¹` slice of a continuous annular parametrization
-in the punctured plane is positively oriented if the round final boundary
-is parametrized once counterclockwise. -/
+/-- Given a continuous annular map `F : C(I × I, ℂ)` avoiding `0` whose slice `F (1, ·)`
+parametrizes the circle of radius `R > 0` once counterclockwise, every simple piecewise `C¹` slice
+`γ` of `F` satisfies `jordanSign γ 0 1 = 1`. -/
 theorem jordanSign_eq_one_of_roundAnnulusBoundary
     (F : C(I × I, ℂ)) (hclosed : ∀ s, F (s, 0) = F (s, 1))
     (havoid : ∀ p, F p ≠ 0) {R : ℝ} (hR : 0 < R)

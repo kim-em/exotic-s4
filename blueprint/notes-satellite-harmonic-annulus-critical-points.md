@@ -1,7 +1,5 @@
 # Harmonic separators for the preferred exterior cuff comparison
 
-Claim `I.10.satellite-planar-harmonic-annulus-generic-full-publication`.
-
 Paper X, §2.2, lines 652–656, specifies the three marking annuli and the
 two attaching pairs of pants. Section 2.4, lines 864–883, describes the
 satellite bar, its boundary pairs of pants, and the separating exterior

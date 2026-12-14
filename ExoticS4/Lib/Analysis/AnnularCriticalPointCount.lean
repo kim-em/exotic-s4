@@ -21,9 +21,9 @@ open Complex Set TauCeti TauCeti.Contour
 
 namespace ExoticS4
 
-/-- The residue theorem for a cycle counts the analytic zeros with positive multiplicity when the
-cycle has index one at each zero. A zero integral of the logarithmic derivative then precludes any
-zero. -/
+/-- Given an analytic function `f` on an open set `U` with finitely many zeros and a
+null-homologous cycle `C` in `U` avoiding the zeros of `f` with winding number `1` about every zero
+and `Cycle.integral (logDeriv f) C = 0`, `f` has no zeros in `U`. -/
 theorem analytic_ne_zero_of_cycle_integral_logDeriv_eq_zero {U : Set ℂ} {f : ℂ → ℂ}
     {C : Cycle} (hU : IsOpen U) (hf : AnalyticOnNhd ℂ f U)
     (hfin : {z ∈ U | f z = 0}.Finite) (hCU : Cycle.IsIn C U)
@@ -59,9 +59,10 @@ theorem analytic_ne_zero_of_cycle_integral_logDeriv_eq_zero {U : Set ℂ} {f : �
   rw [hz0, Nat.cast_zero] at hcast
   exact ((hf z hz).analyticOrderAt_ne_zero.mpr hzero) hcast.symm
 
-/-- Two nested positively oriented Jordan contours with equal image winding enclose no zeros of
-an analytic function, provided all its zeros lie in a compact subset of their intervening region.
-The closed intervening region lies inside the open domain of analyticity. -/
+/-- Given an analytic function `f` on a preconnected open set `U` whose zeros lie in a compact
+subset `K` between two positively oriented nested Jordan contours `outer` and `inner` whose closed
+intervening region lies in `U`, equal image winding numbers of `f ∘ outer` and `f ∘ inner` about
+`0` imply `f` has no zeros in `U`. -/
 theorem analytic_ne_zero_of_jordan_annulus_image_winding_eq
     {U K : Set ℂ} {f : ℂ → ℂ} (hU : IsOpen U) (hUc : IsPreconnected U)
     (hf : AnalyticOnNhd ℂ f U) (hK : IsCompact K)

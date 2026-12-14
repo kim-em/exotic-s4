@@ -79,10 +79,11 @@ private def annularLoop (F : C(I × I, ℂ)) (hF : ∀ s, F (s, 0) = F (s, 1)) (
   source' := rfl
   target' := (hF s).symm
 
-/-- If the derivative of a planar harmonic function is positive in the direction of the annular
-coordinate at both boundaries, then its complex partial has equal winding on sufficiently close
-interior levels parametrized in the same angular direction. The boundary function itself need
-only have a continuous derivative on the closed annulus. -/
+/-- Given a harmonic function `u` on `U` with derivative continuous on `closure U`, a continuous
+annular map `F` agreeing near its ends with collars whose transverse velocities give strictly
+positive (resp. negative) directional derivatives of `u` at `s = 0` (resp. `s = 1`),
+`harmonicComplexPartial u` has equal winding on sufficiently close piecewise `C¹` interior levels.
+-/
 theorem harmonicComplexPartial_winding_eq_of_boundary_collars {U : Set ℂ} {u : ℂ → ℝ}
     (hu : HarmonicOnNhd u U) (hc : ContinuousOn (fderiv ℝ u) (closure U))
     (F : C(I × I, ℂ)) (hF : ∀ s, F (s, 0) = F (s, 1))
@@ -178,11 +179,11 @@ theorem harmonicComplexPartial_winding_eq_of_boundary_collars {U : Set ℂ} {u :
     ← windingNumber_congr_curve ((hext (unitInterval.symm s₁) γ₁ heq₁).mono uIoo_subset_uIcc_self)]
   exact hw
 
-/-- A harmonic separator has no critical points in a planar Jordan annulus if its real derivative
-is continuous on the closed annulus and has the strict inward signs at the two boundaries. The
-product parametrization agrees near its boundaries with collars, and the level contours in the
-collars are piecewise `C¹` and positively oriented. The signs in this statement are the conclusions
-of Hopf's lemma for the zero and unit boundaries, respectively. -/
+/-- Given a harmonic function `u` on a preconnected Jordan annulus `U` with derivative continuous
+on `closure U`, a product parametrization `F : (Circle × I) ≃ₜ closure U` agreeing near its
+boundaries with collars whose transverse velocities give the strict inward derivative signs at both
+ends, and positively oriented piecewise `C¹` collar contours, `fderiv ℝ u` does not vanish on `U`.
+-/
 theorem harmonicSeparator_fderiv_ne_zero_of_boundary_collars {U : Set ℂ} {u : ℂ → ℝ}
     (F : (Circle × I) ≃ₜ closure U)
     (hU : U = (filledHull (planarAnnulusLevel F 0) \ planarAnnulusLevel F 0) \

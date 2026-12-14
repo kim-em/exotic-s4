@@ -52,8 +52,9 @@ theorem real_inner_harmonicComplexPartial_conj (u : ℂ → ℝ) (z v : ℂ) :
   rw [hsum, Complex.inner]
   simp [harmonicComplexPartial, Complex.mul_re, Complex.mul_im]
 
-/-- Boundary nonvanishing of the continuous derivative confines the interior critical set to a
-compact subset of the open domain. -/
+/-- Given an open set `U` with compact closure and a function `u` whose derivative is continuous on
+`closure U` and nonzero on `frontier U`, the interior critical set `{z ∈ U | fderiv ℝ u z = 0}` is
+compact. -/
 theorem isCompact_criticalSet_of_fderiv_ne_zero_on_frontier
     {U : Set ℂ} {u : ℂ → ℝ} (hU : IsOpen U) (hUc : IsCompact (closure U))
     (hu : ContinuousOn (fderiv ℝ u) (closure U))
@@ -85,8 +86,10 @@ theorem continuousOn_harmonicComplexPartial {U : Set ℂ} {u : ℂ → ℝ}
     Complex.continuous_ofReal.comp_continuousOn (hu.clm_apply (continuousOn_const (c := I)))
   exact h₁.sub (continuousOn_const.mul hᵢ)
 
-/-- A null-homologous contour with index one at every zero of an analytic function counts all
-zeros. Hence zero winding of the image contour implies the function has no zeros. -/
+/-- Given an analytic function `f` on a preconnected open set `U` whose zeros lie in a compact
+subset `K ⊆ U`, and a null-homologous closed contour `γ` in `U` avoiding the zeros of `f` with
+winding number `1` about every zero and `windingNumber (f ∘ γ) a b 0 = 0`, `f` has no zeros in `U`.
+-/
 theorem analytic_ne_zero_of_windingNumber_comp_eq_zero {U K : Set ℂ} {f : ℂ → ℂ}
     {γ : ℝ → ℂ} {a b : ℝ} (hU : IsOpen U) (hUc : IsPreconnected U)
     (hf : AnalyticOnNhd ℂ f U) (hK : IsCompact K) (hKU : K ⊆ U)
@@ -124,8 +127,10 @@ theorem analytic_ne_zero_of_windingNumber_comp_eq_zero {U K : Set ℂ} {f : ℂ 
     exact ((hf z hz).analyticOrderAt_ne_zero.mpr hz0) hcast.symm
   exact hpos ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Nat.zero_le _).mp hsum z hzS)
 
-/-- A zero image winding of a null-homologous contour enclosing all critical points with index one
-excludes interior critical points of a harmonic function. -/
+/-- Given a harmonic function `u` on a preconnected open set `U` whose critical points lie in a
+compact subset `K ⊆ U`, and a null-homologous closed contour `γ` in `U` avoiding critical points
+with winding number `1` about each critical point and zero image winding for
+`harmonicComplexPartial u ∘ γ`, `fderiv ℝ u` does not vanish on `U`. -/
 theorem fderiv_ne_zero_of_harmonicOnNhd_of_windingNumber_comp_eq_zero
     {U K : Set ℂ} {u : ℂ → ℝ} {γ : ℝ → ℂ} {a b : ℝ}
     (hU : IsOpen U) (hUc : IsPreconnected U) (hu : HarmonicOnNhd u U)
@@ -141,8 +146,9 @@ theorem fderiv_ne_zero_of_harmonicOnNhd_of_windingNumber_comp_eq_zero
     (analyticOnNhd_harmonicComplexPartial hu) hK hKU hcrit hγ hγU hγclosed hγoff hγnull hγwind
     huwind
 
-/-- At the zero boundary of a harmonic separator, the derivative in the outward radial direction
-of an interior tangent ball is strictly negative. -/
+/-- Given a harmonic function `u` on `U` continuous on `closure U` with `u p = 0`, `0 < u` on `U`,
+differentiable at `p`, and an interior tangent ball `closedBall y R \ {p} ⊆ U` with outward unit
+radial vector `e` at `p`, `fderiv ℝ u p e < 0`. -/
 theorem harmonicSeparator_outwardDerivative_neg {U : Set ℂ} {u : ℂ → ℝ}
     {p y e : ℂ} {R : ℝ} (hR : 0 < R) (he : ‖e‖ = 1) (hp : p = y + R • e)
     (hpcl : p ∈ closure U) (hball : closedBall y R \ {p} ⊆ U)
@@ -166,8 +172,9 @@ theorem harmonicSeparator_outwardDerivative_neg {U : Set ℂ} {u : ℂ → ℝ}
   rw [← hp, h0]
   exact hpos z (hball ⟨hz, fun h => hzp (h.trans hp)⟩)
 
-/-- At the one boundary of a harmonic separator, the derivative in the outward radial direction
-of an interior tangent ball is strictly positive. -/
+/-- Given a harmonic function `u` on `U` continuous on `closure U` with `u p = 1`, `u < 1` on `U`,
+differentiable at `p`, and an interior tangent ball `closedBall y R \ {p} ⊆ U` with outward unit
+radial vector `e` at `p`, `0 < fderiv ℝ u p e`. -/
 theorem harmonicSeparator_outwardDerivative_pos {U : Set ℂ} {u : ℂ → ℝ}
     {p y e : ℂ} {R : ℝ} (hR : 0 < R) (he : ‖e‖ = 1) (hp : p = y + R • e)
     (hpcl : p ∈ closure U) (hball : closedBall y R \ {p} ⊆ U)
