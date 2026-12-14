@@ -100,3 +100,12 @@ Lee homology's even homological degrees remove those signs on homology, but
 not inside the crossing complexes. The signed Ren–Willis/ETW comparison, or
 the direct equivariant MWW construction with its `X²=1` sweep-around check,
 is still required at F 1302–1306.
+
+Validation: regenerated `ExoticS4/CILint.lean` immediately before the final
+full local `nice -n 10 lake build` (35,951 jobs), which passed, and again
+immediately before the final full local `nice -n 10 lake lint`, which passed.
+The added module produced no warnings. All nine added public theorems were
+checked with `#print axioms`: only `propext`, `Classical.choice` and
+`Quot.sound`, with no `sorryAx`. The issue table has no duplicate identifiers;
+PI-013 is still IMPLICIT/open and PI-015 GAP/open. Main.lean and PLAN.md
+are byte-for-byte unchanged from main. No dependency or toolchain changed.
