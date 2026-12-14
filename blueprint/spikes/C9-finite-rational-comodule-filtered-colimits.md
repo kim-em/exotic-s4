@@ -30,6 +30,17 @@ the ordinary Ind-completion of a small model of the finite-dimensional
 rational comodules with all rational comodules. The equivalence is
 additive for the transported abelian structure, and its composite with
 the Ind Yoneda embedding is naturally isomorphic to the finite
-comodule inclusion (X 4345–4353). The comparison with the bounded-below
-part of the Ind-derived category and the derived point-atlas pushforward
+comodule inclusion (X 4345–4353).
+
+[FiniteComoduleIndDerived.lean](../../ExoticS4/Lib/Annular/FiniteComoduleIndDerived.lean)
+localizes the degreewise exact equivalence to obtain a triangulated
+equivalence from the bounded-below derived category of the ordinary
+Ind-completed heart to the bounded-below derived category of rational
+comodules. It preserves and reflects every standard cohomological bound.
+The localization comparison commutes with shifts, and the comparison
+on complexes concentrated in degree zero recovers the ordinary heart
+equivalence (X 4345–4353).
+
+The comparison with the bounded-below part of the stable Ind-completion
+of the bounded derived category and the derived point-atlas pushforward
 remain open (X 4345–4353, 4673–4717, 4923–4929).
