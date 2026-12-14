@@ -81,11 +81,11 @@ private theorem exists_heightDepth_coordinates {e : M → V}
     ((hD heightDepth).symm ▸ hInjective) rfl
 
 omit [IsManifold I ∞ M] in
-private theorem slope_in_coordinates {e : M → V} (he : ContMDiff I J ∞ e) {x : M}
-    (hC : IsLocalDiffeomorphAt I I ∞ (heightDepth ∘ e) x) :
-    projectionDepthDerivative e =ᶠ[𝓝 x] fun y =>
+private theorem slope_in_coordinates_at {e : M → V} (he : ContMDiff I J ∞ e) {x : M}
+    (hC : IsLocalDiffeomorphAt I I ∞ (heightDepth ∘ e) x)
+    {y : M} (hy : y ∈ hC.localInverse.target) :
+    projectionDepthDerivative e y =
       fderiv ℝ (planar ∘ e ∘ hC.localInverse) (heightDepth (e y)) (0, 1) := by
-  filter_upwards [hC.localInverse.open_target.mem_nhds hC.localInverse_mem_target] with y hy
   let c : M → E := heightDepth ∘ e
   let g : E → M := hC.localInverse
   have hcy : c y ∈ hC.localInverse.source := by
@@ -126,8 +126,11 @@ private theorem smooth_projectionDepthDerivative {e : M → V} (he : ContMDiff I
     (show ∞ + 1 ≤ (∞ : ℕ∞ω) by simp)).clm_apply contDiffOn_const
       (g := fun _ => ((0, 1) : E))
   have hdAt := hd.contDiffAt (hC.localInverse.open_source.mem_nhds hC.localInverse_mem_source)
-  refine ((hdAt.contMDiffAt).comp x (heightDepth.contDiff.contMDiff.comp he).contMDiffAt)
-    |>.congr_of_eventuallyEq (slope_in_coordinates he hC)
+  apply ((hdAt.contMDiffAt).comp x (heightDepth.contDiff.contMDiff.comp he).contMDiffAt)
+    |>.congr_of_eventuallyEq
+  exact Filter.Eventually.mono (p := fun y => y ∈ hC.localInverse.target)
+    (hC.localInverse.open_target.mem_nhds hC.localInverse_mem_target)
+    (fun _ hy => slope_in_coordinates_at he hC hy)
 
 omit [IsManifold I ∞ M] in
 private theorem mfderiv_linear_comp {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -138,9 +141,12 @@ private theorem mfderiv_linear_comp {F : Type*} [NormedAddCommGroup F] [NormedSp
   rfl
 
 omit [IsManifold I ∞ M] in
-private theorem branch_iff_depthDerivative_zero {e : M → V} (he : ContMDiff I J ∞ e)
-    {x : M} (hC : IsLocalDiffeomorphAt I I ∞ (heightDepth ∘ e) x) :
+/-- In local height and depth coordinates, a branch is a zero of the planar
+depth derivative (F l.587–601). -/
+theorem branch_iff_depthDerivative_zero {e : M → V} (he : ContMDiff I J ∞ e)
+    {x : M} (hC : IsLocalDiffeomorphAt I I ∞ (fun y => ((e y).1.2.2, (e y).2)) x) :
     (¬ Injective (mfderiv I Q (fun y => (e y).1) x)) ↔ projectionDepthDerivative e x = 0 := by
+  change IsLocalDiffeomorphAt I I ∞ (heightDepth ∘ e) x at hC
   let D : E →L[ℝ] V := mfderiv I J e x
   let P := ContinuousLinearMap.fst ℝ W ℝ
   let L := heightDepth.comp D
@@ -366,6 +372,19 @@ theorem exists_relativeTransverseProjectionBranches {e : M → V}
     rw [hΦ]
     constructor <;> change _ + Real.smoothTransition (t : ℝ) * (b y * 0) = _ <;> ring
 
+omit [IsManifold I ∞ M] in
+/-- The planar depth derivative in local height and depth coordinates is the
+ordinary partial derivative of a local extension of the planar graph (F l.587–601). -/
+theorem projectionDepthDerivative_in_planarGraph {e : M → V} (he : ContMDiff I J ∞ e)
+    {x : M} (hC : IsLocalDiffeomorphAt I I ∞ (fun y => ((e y).1.2.2, (e y).2)) x)
+    {z : E} (hz : z ∈ hC.localInverse.source) {f : E → E}
+    (hEq : f =ᶠ[𝓝 z] fun w => ((e (hC.localInverse w)).1.1, (e (hC.localInverse w)).1.2.1)) :
+    fderiv ℝ f z (0, 1) = projectionDepthDerivative e (hC.localInverse z) := by
+  change IsLocalDiffeomorphAt I I ∞ (heightDepth ∘ e) x at hC
+  have h := slope_in_coordinates_at he hC (hC.localInverse.map_source hz)
+  rw [show heightDepth (e (hC.localInverse z)) = z from hC.localInverse_right_inv hz] at h
+  exact (congrArg (fun L : E →L[ℝ] E => L (0, 1)) hEq.fderiv_eq).trans h.symm
+
 open ProjectionDividedDifference in
 private theorem exists_dividedDifference_graph {f : E → E} (hf : ContDiff ℝ ∞ f) {q : E}
     (hZero : fderiv ℝ f q (0, 1) = 0)
@@ -415,21 +434,10 @@ theorem exists_projectionBranch_double_curve {e : M → V} (he : ContMDiff I J �
   obtain ⟨f, hf, -, hfp⟩ := exists_contDiff_extension_near_compact hp
     hC.localInverse.open_source (isCompact_singleton (x := q)) (singleton_subset_iff.mpr hq)
   have hEq : f =ᶠ[𝓝 q] p := hfp q (mem_singleton _)
-  have hEq' : ∀ᶠ z in 𝓝 q, fderiv ℝ f z = fderiv ℝ p z :=
-    hEq.eventuallyEq_nhds.mono fun _ h => h.fderiv_eq
   have hDerivative : (fun z => fderiv ℝ f z (0, 1)) =ᶠ[𝓝 q]
       projectionDepthDerivative e ∘ hC.localInverse := by
-    have hs := slope_in_coordinates he hC
-    have hinv : Tendsto hC.localInverse (𝓝 q) (𝓝 x) := by
-      rw [show 𝓝 x = 𝓝 (hC.localInverse q) from congrArg nhds hx.symm]
-      exact hC.contMDiffAt_localInverse.continuousAt
-    filter_upwards [hEq', hinv.eventually hs,
-      hC.localInverse.open_source.mem_nhds hq] with z hz hs' hsrc
-    have hcz : c (hC.localInverse z) = z := hC.localInverse_right_inv hsrc
-    change projectionDepthDerivative e (hC.localInverse z) =
-      fderiv ℝ p (c (hC.localInverse z)) (0, 1) at hs'
-    rw [hcz] at hs'
-    exact (congrArg (fun L : E →L[ℝ] E => L (0, 1)) hz).trans hs'.symm
+    filter_upwards [hEq.eventuallyEq_nhds, hC.localInverse.open_source.mem_nhds hq] with z hz hs
+    exact projectionDepthDerivative_in_planarGraph he hC hs hz
   have hBack : IsLocalDiffeomorphAt I I ∞ hC.localInverse q :=
     isLocalDiffeomorphAt_of_eqOn hq (fun _ _ => rfl)
   have hReg' : IsLocalDiffeomorphAt I I ∞ (projectionDepthDerivative e) (hC.localInverse q) :=
