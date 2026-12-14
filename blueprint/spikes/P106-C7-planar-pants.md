@@ -82,22 +82,28 @@ records both distinctions.
 
 ## Minimal files for the current proved route
 
-Updated by [P119](P119-C7-helical-cuffs.md), draft
-[#2174](https://github.com/kim-em/exotic-s4/pull/2174), based on #2160 at
-`ceed829643`. #2167's opposite-face arcs are unused and excluded.
+Updated by [P122](P122-C7-cap-arcs.md), draft
+[#2182](https://github.com/kim-em/exotic-s4/pull/2182), based on #2174 at
+`67c0267e3e`. #2167's opposite-face arcs are unused and excluded.
 
 This is the **file-selective dependency set for the current conditional
-assembly and partial wall results**, relative to main at
-`1529c09909aec1f0dc899d3ae3fa460d3d140be5`. It is not a proposed completed C7 landing. A recursive
-import audit from `DetectionPlanarPants`, `PlanarHandlebodyWallComplement`,
-`PlanarHandlebodyWallHelices` and `PlanarHandlebodyCapHeights` visits
-1,200 project modules and finds 41 required source versions beyond main.
-The table contains exactly those 41 files: P111's 39 versions and the two
-new P119 modules. An inherited older `WebBoundary.lean` is the sole additional
-raw byte difference; retain main's version, which includes the unrelated
-`BicoloredWeb.reverse` abbreviation. The helical segments and cap-height
-calculation do not supply full source pants or unconditional items 6–7.
-Each PR below gives the latest mathematical code provenance of its listed
+assembly and partial wall and cap results**, relative to main at
+`c0540f1be9462e1d13a90e0892f43ad98a49f294`. It is not a completed C7 landing.
+A recursive import audit from `DetectionPlanarPants`,
+`PlanarHandlebodyWallComplement`, `PlanarHandlebodyWallHelices`,
+`PlanarHandlebodyCapHeights`, `PlanarHandlebodyCapArcs` and
+`PlanarHandlebodyCapJunctions` visits 1,202
+project modules. The table contains exactly 45 required source versions
+beyond that main revision: P119's 41 versions and the four new cap modules.
+An inherited older `WebBoundary.lean` is the sole additional raw byte
+difference; retain main's version, which includes the unrelated
+`BicoloredWeb.reverse` abbreviation. The new cap results supply both graph
+maps, their smooth open interiors, full endpoint-path comparisons, an
+explicit disjoint consecutive-hole arc family and smooth embedded vertical
+wall extensions through both cap junctions. They do not supply the full
+labelled planar triangulation, compatible smooth joins to helices, source
+pants or unconditional
+items 6–7. Each PR below gives the latest mathematical code provenance of its listed
 files; use the versions in this stacked tip. This is an import audit,
 not a separately built selective cherry-pick branch.
 
@@ -120,6 +126,7 @@ not a separately built selective cherry-pick branch.
 | [#2152](https://github.com/kim-em/exotic-s4/pull/2152) | [PlanarHandlebodyWallLevelWords.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallLevelWords.lean) |
 | [#2160](https://github.com/kim-em/exotic-s4/pull/2160) | [PlanarHandlebodyWallComplement.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallComplement.lean) |
 | [#2174](https://github.com/kim-em/exotic-s4/pull/2174) | [PlanarHandlebodyWallHelices.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyWallHelices.lean), [PlanarHandlebodyCapHeights.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapHeights.lean) |
+| [#2182](https://github.com/kim-em/exotic-s4/pull/2182) | [PlanarHandlebodyCapGraphs.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapGraphs.lean), [PlanarHandlebodyCapSmooth.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapSmooth.lean), [PlanarHandlebodyCapArcs.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapArcs.lean), [PlanarHandlebodyCapJunctions.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapJunctions.lean) |
 
 The original relative-Heegaard admission from
 [#2043](https://github.com/kim-em/exotic-s4/pull/2043) is retained in #2134's
@@ -141,7 +148,7 @@ For the specifically requested later drafts:
 | [#2144](https://github.com/kim-em/exotic-s4/pull/2144) | Its two local hexagon-rounding modules are unused. |
 
 All 24 exterior modules listed by P103 are absent from the recursive imports
-of all four audited root modules. They remain in the repository. All filenames below
+of all six audited root modules. They remain in the repository. All filenames below
 are under `ExoticS4/Paper/Manifold/`:
 
 ```text
