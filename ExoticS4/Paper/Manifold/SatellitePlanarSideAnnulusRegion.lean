@@ -143,8 +143,10 @@ private theorem filledHull_eq_union_roundDisk {A C : Set ℂ} {r : ℝ}
   rw [hf] at he
   rw [← hC.closure_filledHull_sdiff, ← he, hregB]
 
-/-- The latitude boundary of a prescribed annulus maps to the circle of radius `exp d`
-in signed polar coordinates (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a homeomorphism `F` from `Circle × I` onto a cylindrical annulus `K`, a nonzero
+polar scale `a`, and a signed latitude `d` with `F(w, 1) = (w, a⁻¹ * d)` for every `w`,
+the signed polar image of that boundary is the circle of radius `exp d`
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem sideAnnulusPolar_latitude {K : Set (Circle × ℝ)} (F : (Circle × I) ≃ₜ K)
     {a d : ℝ} (ha : a ≠ 0) (hF₁ : ∀ w, (F (w, 1)).val = (w, a⁻¹ * d)) :
     range (fun w : Circle ↦ sideAnnulusPolar a (F (w, 1)).val) =
@@ -258,9 +260,12 @@ theorem planarSideAnnulus_region {K : Set (Circle × ℝ)} (F : (Circle × I) �
     roundBoundary_disk_subset_interior (Real.exp_pos d) hAd hc hside
       ((congrArg range (funext hc₁)).trans (sideAnnulusPolar_latitude F ha hF₁))
 
-/-- The signed polar image of a prescribed topological side annulus is the closed Jordan annulus
-between the image of its outer boundary and the circle of radius `exp d`. Its interior is the
-open Jordan annulus and has the two prescribed curves as its frontier
+/-- Given a homeomorphism `F` from `Circle × I` onto a cylindrical annulus `K`, a nonzero
+polar scale `a`, and a signed latitude `d` with `d ≤ a * q.2` for every `q ∈ K` and
+`F(w, 1) = (w, a⁻¹ * d)` for every `w`, the signed polar image of `K` is the closed Jordan
+annulus between the image of the outer boundary and the circle of radius `exp d`. Its interior
+is the open Jordan annulus, has closure equal to the closed annulus, and has the two prescribed
+curves as its frontier
 (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem planarSideAnnulus_region_of_parametrization {K : Set (Circle × ℝ)}
     (F : (Circle × I) ≃ₜ K) {a d : ℝ} (ha : a ≠ 0)

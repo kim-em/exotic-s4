@@ -14,11 +14,12 @@ open scoped unitInterval
 
 namespace ExoticS4.KnotBar.Satellite
 
-/-- On the signed polar image of the given annulus, there is a function harmonic
-on the interior and continuous on the closed annulus. It equals zero on the
-image of the outer boundary and one on the selected latitude circle, and its
-interior values lie in `(0, 1)` (Paper X, §2.2, lines 652–656, and §2.4,
-lines 864–883). -/
+/-- Given a homeomorphism `F` from `Circle × I` onto a cylindrical annulus `K`, a nonzero
+polar scale `a`, and a signed latitude `d` with `d ≤ a * q.2` for every `q ∈ K` and
+`F(w, 1) = (w, a⁻¹ * d)` for every `w`, there is a function harmonic on the interior of
+the signed polar image of `K` and continuous on that image. It equals zero on the image
+of the outer boundary and one on the circle of radius `exp d`, and its interior values lie
+in `(0, 1)` (Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_preferredTransition_sideAnnulus_harmonicSeparator {K : Set (Circle × ℝ)}
     (F : (Circle × I) ≃ₜ K) {a d : ℝ} (ha : a ≠ 0)
     (hdepth : ∀ q ∈ K, d ≤ a * q.2) (hF₁ : ∀ w, (F (w, 1)).val = (w, a⁻¹ * d)) :
