@@ -4,10 +4,12 @@ import ExoticS4.Paper.Manifold.SatellitePreferredTransitionGerms
 /-!
 # The two physical annular bands of the preferred collar transition
 
-One uniformly thin closed band in the original marked cylinder lies
-entirely in the preferred smooth collar. The exact transition support
-outside this collar is contained in the two compact bands beyond that
-inner band, with unchanged reference germs at the outer circles.
+Given a preferred exterior bicollar comparison relative to a reference boundary
+homeomorphism, a radius `R > 0`, and that the reference central cuff circle lands in
+the rounded exterior cuff, a uniformly thin closed reference band lies in the strict
+preferred smooth collar. The transition support outside that collar is contained in
+the two disjoint compact reference bands beyond it, with unchanged reference germs on
+both outer circles (X, §2.2, lines 652–656, and §2.4, lines 864–883).
 -/
 
 open TauCeti Set Topology Manifold
@@ -34,10 +36,13 @@ private abbrev BandBoundary (p : ℕ) (hp : Odd p) := ↥((𝓡∂ 3).boundary (
 
 variable {p : ℕ} {hp : Odd p}
 
-/-- The part of the exact transition support outside the strict smooth
-collar is confined to two disjoint compact old cylinder bands. Their
-inner circles lie in the preferred smooth collar, and their outer
-circles keep the reference germ (X, lines 652–656 and 864–883). -/
+/-- Given a preferred exterior bicollar comparison `K` relative to `T`, a radius `R > 0`,
+and that `T` maps the central cuff circle into the rounded exterior cuff, there is
+`0 < r < R` whose closed reference band lies in `K.smoothCollarImage`, while the
+transition support outside `K.smoothCollarImage` is contained in the two disjoint compact
+reference cylinder bands at depths `[-R, -r]` and `[r, R]`, and both comparisons agree as
+germs on the outer circles `|t| = R`
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem ActualPreferredBicollarComparison.exists_two_transition_annularBands
     {T : MarkedSurface ≃ₜ BandBoundary p hp} {R : ℝ} (hR : 0 < R)
     (K : ActualPreferredBicollarComparison p hp T R)

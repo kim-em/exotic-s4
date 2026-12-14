@@ -66,8 +66,8 @@ def ActualPreferredBicollarComparison.smoothCollarImage
     (K : ActualPreferredBicollarComparison p hp T R) : Set (TransitionBoundary p hp) :=
   {y | ∃ q : Circle × ℝ, |q.2| < K.radius ∧ (K.collar q).val = y}
 
-/-- The strict smooth part of the preferred bicollar is open
-(X, lines 652–656 and 864–883). -/
+/-- Given a preferred exterior bicollar comparison `K` relative to `T`, its strict smooth
+collar image is open (X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem ActualPreferredBicollarComparison.isOpen_smoothCollarImage
     (K : ActualPreferredBicollarComparison p hp T R) : IsOpen K.smoothCollarImage := by
   let V : Set (Circle × ℝ) := {q | |q.2| < K.radius}
@@ -76,8 +76,9 @@ theorem ActualPreferredBicollarComparison.isOpen_smoothCollarImage
   exact (K.image.isOpen.isOpenEmbedding_subtypeVal.isOpenMap.comp
     K.collar.toHomeomorph.isOpenMap) _ hV
 
-/-- The actual rounded cuff is contained in the strict preferred bicollar
-(X, lines 652–656 and 864–883). -/
+/-- Given a preferred exterior bicollar comparison `K` relative to `T`, the rounded exterior
+cuff is contained in its strict smooth collar image
+(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem ActualPreferredBicollarComparison.smoothCuffSet_subset_smoothCollarImage
     (K : ActualPreferredBicollarComparison p hp T R) :
     smoothCuffSet p hp longitudeWinding ⊆ K.smoothCollarImage := by
