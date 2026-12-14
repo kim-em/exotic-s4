@@ -24,7 +24,7 @@ namespace ExoticS4.KnotBar.PolygonThree
 
 open BarPantsCollar PolygonCap
 
-private theorem eight_lt_exp {s : ℝ} (hs : 3 < s) : 8 < Real.exp s := by
+theorem eight_lt_exp {s : ℝ} (hs : 3 < s) : 8 < Real.exp s := by
   calc
     8 = (2 : ℝ) ^ 3 := by norm_num
     _ < Real.exp 1 ^ 3 := pow_lt_pow_left₀ Real.exp_one_gt_two (by norm_num) (by decide)
@@ -91,16 +91,18 @@ private theorem seamTwo_taper_mul_exp_lt (p : Domain) (hp : ‖(p.2.1 : ℂ)‖ 
         (mul_le_mul_of_nonneg_left (pantsTaper_le_norm_sq _) (by norm_num))) (by norm_num)
     _ ≤ _ := by nlinarith [mul_nonneg (sub_nonneg.mpr hp.le) hnorm.le]
 
-private def logarithmicShift (v : ℝ) : ℝ :=
+/-- Smooth interpolation between zero and the transverse logarithmic coordinate
+of the outer interfaces (X l.658–669 and Figure 3). -/
+def logarithmicShift (v : ℝ) : ℝ :=
   v * Real.smoothTransition v
 
 private theorem contDiff_logarithmicShift : ContDiff ℝ ∞ logarithmicShift :=
   contDiff_id.mul Real.smoothTransition.contDiff
 
-private theorem logarithmicShift_of_nonpos {v : ℝ} (hv : v ≤ 0) :
+theorem logarithmicShift_of_nonpos {v : ℝ} (hv : v ≤ 0) :
     logarithmicShift v = 0 := by simp [logarithmicShift, Real.smoothTransition.zero_of_nonpos hv]
 
-private theorem logarithmicShift_of_one_le {v : ℝ} (hv : 1 ≤ v) :
+theorem logarithmicShift_of_one_le {v : ℝ} (hv : 1 ≤ v) :
     logarithmicShift v = v := by simp [logarithmicShift, Real.smoothTransition.one_of_one_le hv]
 
 private theorem logarithmicShift_nonneg (v : ℝ) : 0 ≤ logarithmicShift v := by
@@ -108,7 +110,7 @@ private theorem logarithmicShift_nonneg (v : ℝ) : 0 ≤ logarithmicShift v := 
   · exact (logarithmicShift_of_nonpos hv).ge
   · exact mul_nonneg hv (Real.smoothTransition.nonneg v)
 
-private theorem sub_logarithmicShift_le_one (v : ℝ) : v - logarithmicShift v ≤ 1 := by
+theorem sub_logarithmicShift_le_one (v : ℝ) : v - logarithmicShift v ≤ 1 := by
   rcases le_total 1 v with hv | hv
   · rw [logarithmicShift_of_one_le hv, sub_self]
     norm_num
@@ -322,7 +324,7 @@ theorem truncatedSlotTwoFourPoint_one (u : Torus) (s : ℝ) (hs : 4 < s) :
     seamTwoChart.symm (seamTwoParam p)
   simp only [seamTwoParam_apply, outerSlotMap, inv_inv, sub_zero, Prod.mk.eta]
 
-private theorem truncatedPolar_smooth_transverse (u : Torus) (s : ℝ) :
+theorem truncatedPolar_smooth_transverse (u : Torus) (s : ℝ) :
     ContDiff ℝ ∞ (truncatedPolar u s) := by
   have hf : ContDiff ℝ ∞ (fun v ↦ -s - logarithmicShift v) :=
     contDiff_const.sub contDiff_logarithmicShift
@@ -375,10 +377,10 @@ private theorem rawSlotCoords (q : ℂ × ℂ) (hq : q ∈ slotTwoFourChart.targ
   (outerSlotRaw_target 0 (fun _ hw ↦ baseEndAnnulus_zero_avoids hw)).symm ▸
     outerSlotCoordinates_symm_mem 0 (slotTwoFourChart_target ▸ hq)
 
-private theorem slotCoords_of_raw_eq {q p : ℂ × ℂ}
-    (h : (outerSlotCoordinates 0).symm q = p) : q = outerSlotMap 0 p := by
+theorem slotCoords_of_raw_eq {d : ℂ} {q p : ℂ × ℂ}
+    (h : (outerSlotCoordinates d).symm q = p) : q = outerSlotMap d p := by
   rw [← h, outerSlotCoordinates_symm_apply]
-  simp only [neg_zero, outerSlotMap, inv_inv, sub_zero, Prod.mk.eta]
+  simp only [outerSlotMap, inv_inv, sub_neg_eq_add, add_sub_cancel_right, Prod.mk.eta]
 
 /-- A point of the truncated arc in the seam-4 overlap has native bar
 height at least the outward height s (X Figure 3). -/
@@ -494,20 +496,12 @@ theorem truncatedSlotTwoFourPoint_seamTwo_height (u : Torus) (s : ℝ) (hs : 4 <
   exact le_of_mul_le_mul_left (le_of_mul_le_mul_right hle' (pantsTaper_pos p.2.1.property))
     (by norm_num)
 
-/-- The truncated interface parametrization retains both torus phases and
-both real coordinates (X l.658–669 and Figure 3). -/
-theorem truncatedSlotTwoFourPoint_inj {u u' : Torus} {s s' : ℝ} {t t' : ℝ}
-    (hs : 4 < s) (hs' : 4 < s')
-    (h : truncatedSlotTwoFourPoint u s hs t = truncatedSlotTwoFourPoint u' s' hs' t') :
-    u = u' ∧ s = s' ∧ t = t' := by
-  let v := truncationLogRatio u s hs t
-  let v' := truncationLogRatio u' s' hs' t'
-  have hq : truncatedPolar u s v = truncatedPolar u' s' v' := by
-    have hp := congrArg slotTwoFourChart h
-    change slotTwoFourChart (slotTwoFourChart.symm (truncatedPolar u s v)) =
-      slotTwoFourChart (slotTwoFourChart.symm (truncatedPolar u' s' v')) at hp
-    rwa [slotTwoFourChart.right_inv (truncatedPolar_mem_target u hs v),
-      slotTwoFourChart.right_inv (truncatedPolar_mem_target u' hs' v')] at hp
+/-- Both outer interfaces use the same polar parametrization, which
+determines the two phases, the outward depth and the transverse coordinate
+(X l.658–669 and Figure 3). -/
+theorem truncatedPolar_inj {u u' : Torus} {s s' v v' : ℝ}
+    (hq : truncatedPolar u s v = truncatedPolar u' s' v') :
+    u = u' ∧ s = s' ∧ v = v' := by
   have hx := congrArg (fun p : ℂ × ℂ ↦ ‖p.1‖) hq
   have hy := congrArg (fun p : ℂ × ℂ ↦ ‖p.2‖) hq
   simp only [truncatedPolar_norm_fst, Real.exp_eq_exp] at hx
@@ -522,7 +516,23 @@ theorem truncatedSlotTwoFourPoint_inj {u u' : Torus} {s s' : ℝ} {t t' : ℝ}
         (congrArg Prod.fst hq)))
       (Circle.ext (mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne')
         (congrArg Prod.snd hq)))
-  subst u'
+  exact ⟨hu, rfl, he⟩
+
+/-- The truncated interface parametrization retains both torus phases and
+both real coordinates (X l.658–669 and Figure 3). -/
+theorem truncatedSlotTwoFourPoint_inj {u u' : Torus} {s s' : ℝ} {t t' : ℝ}
+    (hs : 4 < s) (hs' : 4 < s')
+    (h : truncatedSlotTwoFourPoint u s hs t = truncatedSlotTwoFourPoint u' s' hs' t') :
+    u = u' ∧ s = s' ∧ t = t' := by
+  let v := truncationLogRatio u s hs t
+  let v' := truncationLogRatio u' s' hs' t'
+  have hq : truncatedPolar u s v = truncatedPolar u' s' v' := by
+    have hp := congrArg slotTwoFourChart h
+    change slotTwoFourChart (slotTwoFourChart.symm (truncatedPolar u s v)) =
+      slotTwoFourChart (slotTwoFourChart.symm (truncatedPolar u' s' v')) at hp
+    rwa [slotTwoFourChart.right_inv (truncatedPolar_mem_target u hs v),
+      slotTwoFourChart.right_inv (truncatedPolar_mem_target u' hs' v')] at hp
+  obtain ⟨rfl, rfl, he⟩ := truncatedPolar_inj hq
   refine ⟨rfl, rfl, ?_⟩
   have hpos : 0 < truncationTwoLogRatio u s hs - truncationFourLogRatio u s hs :=
     by linarith [truncationFourLogRatio_neg u s hs, one_lt_truncationTwoLogRatio u s hs]
@@ -549,7 +559,7 @@ theorem truncatedSlotTwoFourPoint_no_core_limit {ι : Type*} {l : Filter ι} [Ne
   exact filledBase_ne_zero x
     (tendsto_nhds_unique (filledBase.continuous.continuousAt.tendsto.comp hx) hb)
 
-private theorem slotTwoFourChart_filledBase {x : OSpace} (hx : x ∈ slotTwoFourChart.source) :
+theorem slotTwoFourChart_filledBase {x : OSpace} (hx : x ∈ slotTwoFourChart.source) :
     filledBase x = (slotTwoFourChart x).2 := by
   let q := slotTwoFourChart x
   have h := filledBase_stationary_symm _ _ (rawSlotCoords q (slotTwoFourChart.map_source hx))
