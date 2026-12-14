@@ -289,6 +289,30 @@ theorem bandStraighten_crossing_circle (h : Height) (w : ℂ) (hw : ‖w + 1‖ 
   change planeFiber h w = w
   rw [planeFiber_apply,hw,radiusOrder_fixed_one,div_self one_ne_zero,one_smul,add_sub_cancel_right]
 
+/-- Given a point on the open upward radius of the crossing disk, transport between
+any two heights preserves that radius (X, lines 947–955 and 1034–1039). -/
+theorem bandStraighten_transport_vertical (h k : Height) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+    ∃ s ∈ Ioo (0 : ℝ) 1,
+      (bandStraighten.symm (k, (bandStraighten (h, r • Complex.I - 1)).2)).2 =
+        s • Complex.I - 1 := by
+  let f := (radiusOrder h).trans (radiusOrder k).symm
+  have hf₀ : f 0 = 0 := by
+    change (radiusOrder k).symm (radiusOrder h 0) = 0
+    rw [radiusOrder_zero, OrderIso.symm_apply_eq, radiusOrder_zero]
+  have hf₁ : f 1 = 1 := by
+    change (radiusOrder k).symm (radiusOrder h 1) = 1
+    rw [radiusOrder_fixed_one, OrderIso.symm_apply_eq, radiusOrder_fixed_one]
+  refine ⟨f r, ⟨by simpa only [hf₀] using f.strictMono hr.1,
+    by simpa only [hf₁] using f.strictMono hr.2⟩, ?_⟩
+  have hpos : 0 < radiusOrder h r := by
+    simpa only [radiusOrder_zero] using (radiusOrder h).strictMono hr.1
+  change (planeFiber k).symm (planeFiber h (r • Complex.I - 1)) = f r • Complex.I - 1
+  rw [planeFiber_apply, sub_add_cancel, norm_smul, Complex.norm_I, mul_one,
+    Real.norm_of_nonneg hr.1.le, smul_smul, div_mul_cancel₀ _ hr.1.ne',
+    planeFiber_symm_apply, sub_add_cancel, norm_smul, Complex.norm_I, mul_one,
+    Real.norm_of_nonneg hpos.le, smul_smul, div_mul_cancel₀ _ hpos.ne']
+  rfl
+
 /-- The straightening preserves the circle predicate in both directions. -/
 theorem bandStraighten_norm_one_iff (h : Height) (w : ℂ) :
     ‖(bandStraighten (h,w)).2 + 1‖ = 1 ↔ ‖w + 1‖ = 1 := by
@@ -363,5 +387,48 @@ theorem bandStraighten_strandSlice (h : Height) (w : ℂ) :
   change planeFiber h w ∈ strandSlice zeroHeight.val ↔ _
   rw [strandSlice_eq zeroHeight,strandSlice_eq h]
   simp only [mem_insert_iff, mem_singleton_iff,← ha,← hb,← hc,← hd, (planeFiber h).injective.eq_iff]
+
+/-- Band straightening preserves the exterior of the crossing disk (X, lines 947–955). -/
+theorem bandStraighten_outside (h : Height) {w : ℂ} (hw : 1 < ‖w + 1‖) :
+    1 < ‖(bandStraighten (h, w)).2 + 1‖ := by
+  have hr : 0 < ‖w + 1‖ := zero_lt_one.trans hw
+  have ho : 1 < radiusOrder h ‖w + 1‖ := by
+    simpa only [radiusOrder_fixed_one] using (radiusOrder h).strictMono hw
+  change 1 < ‖planeFiber h w + 1‖
+  rw [planeFiber_apply, sub_add_cancel, norm_smul,
+    Real.norm_of_nonneg (div_nonneg (zero_lt_one.trans ho).le hr.le), div_mul_cancel₀ _ hr.ne']
+  exact ho
+
+/-- The band straightening preserves the closed upper half of the exterior (X, lines 947–955). -/
+theorem bandStraighten_outside_im_nonneg (h : Height) (w : ℂ) (hw : 1 < ‖w + 1‖)
+    (hi : 0 ≤ w.im) : 0 ≤ (bandStraighten (h,w)).2.im := by
+  have hr : 1 < radiusOrder h ‖w + 1‖ := by
+    simpa only [radiusOrder_fixed_one] using (radiusOrder h).strictMono hw
+  change 0 ≤ (planeFiber h w).im
+  simpa [planeFiber_apply, Complex.real_smul, Complex.mul_im] using
+    mul_nonneg (div_nonneg (by linarith : 0 ≤ radiusOrder h ‖w + 1‖) (norm_nonneg _)) hi
+
+/-- A point on the upward radius outside the crossing disk remains on that radius
+when the crossing band is straightened (X, lines 947–955). -/
+theorem bandStraighten_outside_vertical (h : Height) (r : ℝ) (hr : 1 < r) :
+    ∃ s : ℝ, 1 < s ∧ (bandStraighten (h, r • Complex.I - 1)).2 = s • Complex.I - 1 := by
+  refine ⟨radiusOrder h r, ?_, ?_⟩
+  · simpa only [radiusOrder_fixed_one] using (radiusOrder h).strictMono hr
+  · change planeFiber h (r • Complex.I - 1) = _
+    rw [planeFiber_apply, sub_add_cancel, norm_smul, Complex.norm_I, mul_one,
+      Real.norm_of_nonneg (zero_lt_one.trans hr).le, smul_smul,
+      div_mul_cancel₀ _ (zero_lt_one.trans hr).ne']
+
+/-- The inverse band straightening transports an exterior marking on the upward radius to
+the same open radius (X, lines 947–955 and 1034–1039). -/
+theorem bandStraighten_symm_outside_vertical (h : Height) (r : ℝ) (hr : 1 < r) :
+    ∃ s : ℝ, 1 < s ∧ (bandStraighten.symm (h, r • Complex.I - 1)).2 = s • Complex.I - 1 := by
+  have hs : 1 < (radiusOrder h).symm r := by
+    apply (radiusOrder h).lt_symm_apply.mpr
+    rwa [radiusOrder_fixed_one]
+  refine ⟨_, hs, ?_⟩
+  change (planeFiber h).symm (r • Complex.I - 1) = _
+  rw [planeFiber_symm_apply, sub_add_cancel, norm_smul, Complex.norm_I, mul_one,
+    Real.norm_of_nonneg (by linarith : 0 ≤ r), smul_smul, div_mul_cancel₀ _ (by linarith)]
 
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap

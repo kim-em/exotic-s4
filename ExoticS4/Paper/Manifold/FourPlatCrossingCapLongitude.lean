@@ -93,17 +93,29 @@ abbrev outsideCircuitClass : crossingChartStar.OverlapGroup () false :=
   toLoop (Path.Homotopic.Quotient.mk outsideMarkCircuit)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem crossingChartStar_outsideCircuit :
-    crossingChartStar.fromU (crossingChartStar.left () false outsideCircuitClass) =
-      pathClass outsideCircuitChart := by
+/-- The upper inclusion of an outside overlap loop is its class at the original outside
+basepoint of the link complement (X, lines 947–955 and 1034–1039). -/
+theorem crossingChartStar_fromU_outside (p : Path outsideMark outsideMark) :
+    crossingChartStar.fromU (crossingChartStar.left () false
+      (toLoop (Path.Homotopic.Quotient.mk p))) = pathClass (p.map continuous_subtypeVal) := by
   apply toPathClass_injective
   rw [StarCover.fromU, StarCover.left, toPathClass_mapBasedLoops, toPathClass_mapBasedLoops]
-  simp only [outsideCircuitClass, toPathClass_toLoop,
+  simp only [toPathClass_toLoop,
     show crossingChartStar.leftPath () false = .refl _ from rfl,
     rev_refl, Path.Homotopic.Quotient.refl_trans]
   erw [Path.Homotopic.Quotient.trans_refl, Path.Homotopic.Quotient.trans_refl,
     ← Path.Homotopic.Quotient.map_comp, ← Path.Homotopic.Quotient.mk_map]
   rfl
+
+/-- At the preferred outside marking, both vertex inclusions give the same class
+(X, lines 947–955 and 1034–1039). -/
+theorem crossingChartStar_fromV_outside (p : crossingChartStar.OverlapGroup () false) :
+    crossingChartStar.fromV () (crossingChartStar.right () false p) =
+      crossingChartStar.fromU (crossingChartStar.left () false p) := by
+  have h : crossingChartStar.stableLetter () false = 1 :=
+    crossingChartStar.stableLetter_preferred ()
+  simpa only [h, MulAut.conj_apply, one_mul, inv_one, mul_one] using
+    (crossingChartStar.compat () false p).symm
 
 /-- The preferred overlap circuit and the nonpreferred stable letter come to the same
 upper cap base along the same normal semicircle. Their classes are the positive disk
@@ -114,17 +126,9 @@ theorem crossingChartCapEquiv_peripheral :
         pathClass upperMeridian₁ * upperTwistWord⁻¹ *
           (pathClass upperMeridian₁)⁻¹ * upperTwistWord ∧
       crossingChartCapEquiv (crossingChartStar.stableLetter () true) = capCrossingMeridian⁻¹ :=
-  ⟨(congrArg crossingChartCapEquiv crossingChartStar_outsideCircuit).trans
+  ⟨(congrArg crossingChartCapEquiv (crossingChartStar_fromU_outside outsideMarkCircuit)).trans
       crossingChartCapEquiv_outsideCircuit,
     crossingChartStar_stableLetter_capMeridian⟩
-
-private theorem outsideCircuitClass_fromV :
-    crossingChartStar.fromV () (crossingChartStar.right () false outsideCircuitClass) =
-      crossingChartStar.fromU (crossingChartStar.left () false outsideCircuitClass) := by
-  have h : crossingChartStar.stableLetter () false = 1 :=
-    crossingChartStar.stableLetter_preferred ()
-  simpa only [h, MulAut.conj_apply, one_mul, inv_one, mul_one] using
-    (crossingChartStar.compat () false outsideCircuitClass).symm
 
 /-- Transport a loop in either native side to the outside mark by reversing the same
 cutoff access used to compute the side's word (X, lines 947–955 and 1034–1039). -/
@@ -135,10 +139,14 @@ def nativeSideAtOutside (b : Bool)
   mapBasedLoops (into (coverSide b)) ((outsideMarkWhisker b l).symm.map (into (coverSide b)))
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem nativeSideAtOutside_circuit (b : Bool)
-    (l : Arrow (roundStar b).center (cutoffCrossingCircleBase b)) :
+/-- Basing an outside overlap loop in the native side and returning along the same
+access gives its original class at the outside mark (X, lines 947–955 and 1034–1039). -/
+theorem nativeSideAtOutside_fromOverlap (b : Bool)
+    (l : Arrow (roundStar b).center (cutoffCrossingCircleBase b))
+    (p : Path outsideMark outsideMark) :
     nativeSideAtOutside b l (mapBasedLoops ((overlapIntoSide b).comp outsideIntoOverlap)
-      (outsideMarkWhisker b l) outsideCircuitClass) = pathClass outsideCircuitChart := by
+      (outsideMarkWhisker b l) (toLoop (Path.Homotopic.Quotient.mk p))) =
+      pathClass (p.map continuous_subtypeVal) := by
   rw [← MonoidHom.comp_apply, nativeSideAtOutside, mapBasedLoops_comp]
   rw [map_rev, Path.Homotopic.Quotient.symm_trans]
   apply toPathClass_injective
@@ -160,11 +168,11 @@ theorem outsideCircuitClass_nativeWords
       nativeSideAtOutside false v (nativeSideLetter false 0 * (nativeSideLetter false 1)⁻¹) =
         crossingChartStar.fromV () (crossingChartStar.right () false outsideCircuitClass) := by
   constructor
-  · rw [crossingChartStar_outsideCircuit, ← outsideMarkCircuit_upper_word u]
-    exact nativeSideAtOutside_circuit true u
-  · rw [outsideCircuitClass_fromV, crossingChartStar_outsideCircuit,
+  · rw [crossingChartStar_fromU_outside outsideMarkCircuit, ← outsideMarkCircuit_upper_word u]
+    exact nativeSideAtOutside_fromOverlap true u outsideMarkCircuit
+  · rw [crossingChartStar_fromV_outside, crossingChartStar_fromU_outside outsideMarkCircuit,
       ← outsideMarkCircuit_lower_word v]
-    exact nativeSideAtOutside_circuit false v
+    exact nativeSideAtOutside_fromOverlap false v outsideMarkCircuit
 
 /-- The marked crossing presentation identified with the group of the spherical link
 complement at the upper annular base (X, lines 947–958 and 1034–1039). -/
@@ -187,7 +195,7 @@ theorem CrossingChartBases.capEquiv_peripheral (B : CrossingChartBases) :
   rw [CrossingChartBases.capEquiv, MulEquiv.trans_apply, MulEquiv.trans_apply,
     MulEquiv.trans_apply, ← B.presentationEquiv_upper, ← B.presentationEquiv_lower,
     ← B.presentationEquiv_stable, MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply,
-    MulEquiv.symm_apply_apply, outsideCircuitClass_fromV]
+    MulEquiv.symm_apply_apply, crossingChartStar_fromV_outside]
   exact ⟨crossingChartCapEquiv_peripheral.1, crossingChartCapEquiv_peripheral⟩
 
 end ExoticS4.KnotBar.Satellite.FourPlat.CrossingOverlap
