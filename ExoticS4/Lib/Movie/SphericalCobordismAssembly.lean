@@ -8,7 +8,7 @@ module
 public import ExoticS4.Lib.Gluing.SmallDiskMovieLaws
 public import ExoticS4.Lib.Movie.LeeLasagnaTorus
 public import ExoticS4.Lib.Movie.SphericalLee
-public import ExoticS4.Lib.Movie.SphericalCobordismEndpoint
+public import ExoticS4.Lib.Movie.SphericalCobordismProjection
 
 /-!
 # Unified spherical cobordism and Lee lasagna assembly
@@ -93,8 +93,8 @@ open SmoothSphericalCrossings in
 /-- Fit both prescribed regular diagrams to the actual shell. The transition
 on each collar uses the entire spatial diffeomorphism, so its product stills
 have the original labelled components, depths and ordered normal equation.
-The radius remains the movie height through the compact middle and both
-collars (F l.582–605, 1272–1283). -/
+One embedded continued surface supplies the compact middle, with radius as
+movie height throughout (F l.582–605, 1272–1283). -/
 theorem exists_projectedShell_with_fixed_diagrams {source target : FramedLink}
     (S : SphericalCobordism source target) (p : LinkPole source) (q : LinkPole target) :
     ∃ (c₀ a b c₁ : ℝ) (m : sphere (0 : E4) 1) (A : PolePlacement AllRadii)
@@ -109,7 +109,12 @@ theorem exists_projectedShell_with_fixed_diagrams {source target : FramedLink}
         (S.projectedShell A p.point).f (r, C₀ y) = normalEquation source p y) ∧
       (∀ (r : AllRadii), (r : ℝ) ∈ Icc c₁ 1 → ∀ y,
         ((r, C₁ y) ∈ (S.projectedShell A p.point).carrier ↔ y ∈ range (point target q)) ∧
-        (S.projectedShell A p.point).f (r, C₁ y) = normalEquation target q y) := by
+        (S.projectedShell A p.point).f (r, C₁ y) = normalEquation target q y) ∧
+      ∃ (M : Type) (_ : TopologicalSpace M) (_ : ChartedSpace FlagSourcePlane M)
+        (_ : IsManifold 𝓘(ℝ, FlagSourcePlane) ∞ M) (F : FlagFamily M),
+        (∀ s, F.embed s = F.embed 0) ∧
+        F.embed 0 '' F.core = sphericalFlagCoordinates ''
+          {z ∈ (S.projectedShell A p.point).carrier | (z.1 : ℝ) ∈ Icc a b} := by
   obtain ⟨a₀, a, b, b₀, m, A, h₀, ha, hab, hb, h₁, hStart, hMiddle, hFinish, hAvoid⟩ :=
     S.exists_pole_placement p q
   obtain ⟨δ, hδ, _, _, hInner, _⟩ := S.exists_inner_collar_data
@@ -124,7 +129,8 @@ theorem exists_projectedShell_with_fixed_diagrams {source target : FramedLink}
     rw [norm_smul, norm_eq_of_mem_sphere u, mul_one, Real.norm_eq_abs, abs_of_nonneg hr]
   refine ⟨c₀, a, b, c₁, m, A, PolePlacement.diagramToMoving p.point p Q₀,
     PolePlacement.diagramToMoving p.point q Q₁, hc₀, (min_le_left _ _).trans_lt ha, hab,
-    hb.trans_le (le_max_left _ _), hc₁, hMiddle, hAvoid, ?_, ?_⟩
+    hb.trans_le (le_max_left _ _), hc₁, hMiddle, hAvoid, ?_, ?_,
+    S.exists_stationary_projection A p.point (h₀.trans ha).le (hb.trans h₁).le hAvoid⟩
   · intro r hr y
     have hr₁ : (r : ℝ) ∈ Icc (1 / 2 : ℝ) 1 :=
       ⟨hr.1, hr.2.trans ((min_le_left _ _).trans (ha.trans (hab.trans (hb.trans h₁))).le)⟩

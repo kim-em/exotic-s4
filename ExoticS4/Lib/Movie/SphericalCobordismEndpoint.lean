@@ -2,6 +2,7 @@ module
 
 public import ExoticS4.Lib.Movie.SphericalCobordismPole
 public import ExoticS4.Lib.Movie.SmoothLinkFraming
+import ExoticS4.Lib.Movie.ProjectionDiagonal
 
 /-! # The prescribed diagram coordinates on a spherical cobordism collar -/
 
@@ -9,8 +10,8 @@ public import ExoticS4.Lib.Movie.SmoothLinkFraming
 
 namespace ExoticS4.Movie
 
-open Set Metric TauCeti
-open scoped ContDiff Manifold
+open Set Metric Filter Function TauCeti
+open scoped ContDiff Manifold Topology
 
 local instance : Fact (Module.finrank ℝ E4 = 3 + 1) := ⟨by simp⟩
 local notation "Sphere" => sphere (0 : E4) 1
@@ -126,4 +127,54 @@ theorem projectedShell_diagram {source target L : FramedLink} (S : SphericalCobo
       Diffeotopy.final_def, Diffeotopy.symm_timeSlice_apply] using congrArg L.f hu
 
 end SphericalCobordism
+
+namespace SmoothSphericalCrossings
+
+/-- A smooth continuation of a component of the prescribed diagram has no
+Reidemeister I branch on a neighbourhood of any compact angular interval at
+the end. In the same neighbourhood there are no equal-height double points
+near the diagonal of that component's angle coordinates (F l.582–605,
+1272–1275). -/
+theorem exists_near_endpoint_no_branch_or_diagonal {L : FramedLink} (p : LinkPole L)
+    (i : Fin (SphericalLinkCircles.count L)) {r : ℝ} {g : ℝ × ℝ → ℝ × ℝ} (hg : ContDiff ℝ ∞ g)
+    (hEnd : ∀ t, g (r, t) = projectedPoint L p ⟨i, Circle.exp t⟩)
+    {K : Set ℝ} (hK : IsCompact K) :
+    ∃ T : Set ℝ, ∃ N : Set (ℝ × ℝ), IsOpen T ∧ r ∈ T ∧ IsOpen N ∧
+      (∀ t ∈ K, (t, t) ∈ N) ∧
+      ∀ s ∈ T, ∀ t u, (t, u) ∈ N →
+        deriv (fun v => g (s, v)) t ≠ 0 ∧ (g (s, t) = g (s, u) → t = u) := by
+  have hNonzero (t : ℝ) : deriv (fun v => g (r, v)) t ≠ 0 := by
+    rw [funext hEnd]
+    exact (deriv_comp_circleExp_ne_zero_and_range_mfderiv
+      (((regular L p).1 i).mfderiv_injective (by simp) (Circle.exp t))).1
+  let velocity := fun z : ℝ × ℝ => deriv (fun t => g (z.1, t)) z.2
+  have hVelocity : Continuous velocity := by
+    simpa only [velocity, ← fderiv_apply_one_eq_deriv, fun z : ℝ × ℝ =>
+      fderiv_slice_right (hg.differentiable (by simp) z), ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.inr_apply, Prod.mk.eta] using
+      (hg.continuous_fderiv (by simp)).clm_apply (continuous_const (y := ((0, 1) : ℝ × ℝ)))
+  let double := {z : ℝ × (ℝ × ℝ) | z.2.1 ≠ z.2.2 ∧ g (z.1, z.2.1) = g (z.1, z.2.2)}
+  let W := {z : ℝ × (ℝ × ℝ) | velocity (z.1, z.2.1) ≠ 0} ∩ (closure double)ᶜ
+  have hW : IsOpen W := (isOpen_ne_fun (hVelocity.comp
+    (continuous_fst.prodMk continuous_snd.fst)) continuous_const).inter
+      isClosed_closure.isOpen_compl
+  let diag := (fun t : ℝ => (t, t)) '' K
+  have hDiag : IsCompact diag := hK.image (continuous_id.prodMk continuous_id)
+  have hProd : {r} ×ˢ diag ⊆ W := by
+    rintro ⟨s, t, u⟩ ⟨hs, ⟨v, -, hv⟩⟩
+    have hs_eq : s = r := mem_singleton_iff.mp hs
+    subst s
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj hv
+    have hInj : Injective (fderiv ℝ (fun t => g (r, t)) v) := by
+      intro t u htu
+      simpa only [fderiv_eq_smul_deriv, smul_left_inj (hNonzero v)] using htu
+    exact ⟨hNonzero v, notMem_closure_doublePoints_of_immersion hg (r, v) hInj⟩
+  obtain ⟨T, N, hT, hN, hr, hKN, hTN⟩ := generalized_tube_lemma
+    (isCompact_singleton (x := r)) hDiag hW hProd
+  exact ⟨T, N, hT, hr rfl, hN, fun t ht => hKN ⟨t, ht, rfl⟩, fun s hs t u htu =>
+    let h := hTN (show (s, t, u) ∈ T ×ˢ N from ⟨hs, htu⟩)
+    ⟨h.1, fun he => by_contra fun hne => h.2 (subset_closure ⟨hne, he⟩)⟩⟩
+
+end SmoothSphericalCrossings
+
 end ExoticS4.Movie
