@@ -9,17 +9,14 @@ The port of `8619f8e9` starts with a reference comparison `T` and the
 cylinder chosen over its closed band of half-width `L`. The theorem takes
 the cylinder parametrization `c`, its preferred zero-section equation,
 and an actual preferred comparison `K` of support half-width `R ≤ L`
-as explicit inputs. The staged reference-cylinder existence theorem
-supplies those inputs with strict nesting.
+as explicit inputs. The reference cylinder existence theorem from #2343
+supplies those inputs with `0 < R < L`.
 [Reference cylinder](../ExoticS4/Paper/Manifold/SatellitePreferredTransitionReferenceCylinder.lean)
+[#2343](https://github.com/kim-em/exotic-s4/pull/2343)
 
 For a rim-corrected comparison `T'`, assume the exact exterior cuff phase
 of `T`, agreement of `T'` and `T` on all three marked cuffs, and containment
-of the transported closed reference band in `W`. The staged same-rim theorem
-at fixed outer levels supplies the cuff and containment facts by taking the
-compact source set to be $S^1 \times [-L,L]$. The two physical cuff formulas
-give pointwise agreement by injectivity of the physical bar identification.
-[Same-rim compact cuff image](../ExoticS4/Paper/Manifold/SatelliteActualSameRimWitnessSmoothOuterLevels.lean)
+of the transported closed reference band in `W`.
 
 The resulting positive comparison `Q` is the preferred comparison
 `K.comparison.homeomorph` followed by `T.symm.trans T'`. Each source band
