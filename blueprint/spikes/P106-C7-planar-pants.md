@@ -82,9 +82,9 @@ records both distinctions.
 
 ## Minimal files for the current proved route
 
-Updated by [P136](P136-C7-cuff-classes-pants.md), draft
-[#2220](https://github.com/kim-em/exotic-s4/pull/2220), based on #2204 at
-`6f11d95a9`. #2167's opposite-face arcs remain unused and excluded.
+Updated by [P141](P141-C7-access-words.md), draft
+[#2235](https://github.com/kim-em/exotic-s4/pull/2235), based on #2220 at
+`d0f937e3daff89c4697a3e87f1a426596f832319`. #2167's opposite-face arcs remain unused and excluded.
 
 This is the **file-selective dependency set for the current conditional
 assembly and partial wall and cap results**, relative to main at
@@ -93,9 +93,10 @@ A recursive import audit from `DetectionPlanarPants`,
 `PlanarHandlebodyWallComplement`, `PlanarHandlebodyWallHelices`,
 `PlanarHandlebodyCapHeights`, `PlanarHandlebodyCapArcs`,
 `PlanarHandlebodyCapJunctions`, `PlanarHandlebodySemicircleEmbedding`,
-`KnotBarHamiltonianBasis` and `SurfacePantsCuffRegularity` visits 1,221
-project modules. The table contains exactly 62 required C7 source versions
-beyond that main revision: P130's 58 and P136's four modules. The inherited
+`KnotBarHamiltonianBasis`, `SurfacePantsCuffRegularity` and
+`PlanarHandlebodyLowerCuffWords` visits 1,224 project modules. The table
+contains exactly 65 required C7 source versions beyond that main revision:
+P136's 62 and P141's three modules. The inherited
 older `WebBoundary.lean` is the additional non-C7 byte difference; retain
 main's version, which includes `BicoloredWeb.reverse`.
 
@@ -115,8 +116,31 @@ The consumer's smooth annuli force its exact cuff parametrizations to be
 smooth embeddings; this implication is now proved. The continuous cuffs
 therefore still need simultaneous smooth joins and smooth annular
 coordinates, followed by all complementary smooth pants with exact
-peripheral parameters. Nonreference difference words remain open. No
+peripheral parameters. The upper-page difference words remain open. No
 source input of #2149 is discharged and items 6–7 remain conditional.
+
+P141 checks that both caps already use exactly the same parametrized planar
+arc for every edge. The vertical rectangle is nullhomotopic, while the two
+helical turns retain their access-path comparison. For every lower-page
+edge, new compatible basing paths lie in the actual contractible central
+region; the corresponding access loop is proved nullhomotopic. The entire
+continuous circle, with its standard angular traversal, has the prescribed
+original `cuffWord` in `hamiltonianFreeBasis`, up to conjugation and inversion.
+Face zero is included by P136's reference-edge theorem. No arc or helix is
+changed. Nullity of P136's original, arbitrarily angularly based access loop
+is not asserted.
+
+Upper-page access words remain uncomputed. For every refinement, seed edge
+16 has diameter endpoints 9 and 15, and its actual arc contains `12+3i`,
+which is outside `PlanarCore`. Thus the same central contraction does not
+cover all edges. This is not a proof that an upper cuff has the wrong class
+or that its actual access loop is nontrivial. Matching cap projections alone
+has not supplied the missing comparison with the fixed disk-dual tails.
+Simultaneous smooth joins, full smooth annuli and complementary pants with
+coverage, original triangle incidence and exact peripheral relations remain
+unconstructed. No source input of #2149 is discharged and items 6–7 remain
+conditional. The independent bar splitting is p140's #2231.
+
 These are the versions in the stacked tip. This is an import audit, not a
 separately built selective cherry-pick.
 
@@ -144,6 +168,7 @@ separately built selective cherry-pick.
 | [#2188](https://github.com/kim-em/exotic-s4/pull/2188) | [KnotBarPantsHamiltonian.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsHamiltonian.lean), [KnotBarPantsTwoPage.lean](../../ExoticS4/Paper/Manifold/KnotBarPantsTwoPage.lean), [PlanarHandlebodyCapDrawing.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCapDrawing.lean), [KnotBarHamiltonianBasis.lean](../../ExoticS4/Paper/Manifold/KnotBarHamiltonianBasis.lean), [KnotBarTriangulationEdges.lean](../../ExoticS4/Paper/Manifold/KnotBarTriangulationEdges.lean) |
 | [#2204](https://github.com/kim-em/exotic-s4/pull/2204) | [PlanarHandlebodySemicircleIntervals.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodySemicircleIntervals.lean), [PlanarHandlebodySemicircleArcs.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodySemicircleArcs.lean), [PlanarHandlebodySemicircleEndpoints.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodySemicircleEndpoints.lean), [PlanarHandlebodySemicircleHelices.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodySemicircleHelices.lean) |
 | [#2220](https://github.com/kim-em/exotic-s4/pull/2220) | [PlanarHandlebodyJunctionWords.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyJunctionWords.lean), [PlanarHandlebodyHelicalLoopClasses.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyHelicalLoopClasses.lean), [PlanarHandlebodySemicircleEmbedding.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodySemicircleEmbedding.lean), [SurfacePantsCuffRegularity.lean](../../ExoticS4/Paper/Manifold/SurfacePantsCuffRegularity.lean) |
+| [#2235](https://github.com/kim-em/exotic-s4/pull/2235) | [PlanarHandlebodyCuffAccess.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyCuffAccess.lean), [PlanarHandlebodyLowerJunctionWords.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyLowerJunctionWords.lean), [PlanarHandlebodyLowerCuffWords.lean](../../ExoticS4/Paper/Manifold/PlanarHandlebodyLowerCuffWords.lean) |
 
 The original relative-Heegaard admission from
 [#2043](https://github.com/kim-em/exotic-s4/pull/2043) is retained in #2134's
@@ -165,7 +190,7 @@ For the specifically requested later drafts:
 | [#2144](https://github.com/kim-em/exotic-s4/pull/2144) | Its two local hexagon-rounding modules are unused. |
 
 All 24 exterior modules listed by P103 are absent from the recursive imports
-of all nine audited root modules. They remain in the repository. All filenames below
+of all ten audited root modules. They remain in the repository. All filenames below
 are under `ExoticS4/Paper/Manifold/`:
 
 ```text
@@ -201,7 +226,7 @@ imports, so using edge-label injectivity no longer pulls that optional
 comparison into this route. `KnotBarEdgeLinks` now explicitly imports
 `KnotBarCuffNontrivial`, whose endpoint inequality it previously obtained
 transitively. This one-line repair is needed when building the entire
-stack, but is not imported by these nine roots and does not add a
+stack, but is not imported by these ten roots and does not add a
 selective source version to the table. The
 boundary-handle route is a separate unfinished input. A future successful
 source construction may change the minimum, so this note makes no claim that
