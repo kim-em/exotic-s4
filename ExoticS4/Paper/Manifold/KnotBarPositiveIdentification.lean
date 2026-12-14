@@ -19,13 +19,16 @@ basepoint, and the boundary map is the restriction of this same map. -/
 theorem exists_smooth_marked_positive_identification {H : CollaredGenusTwoEnd} {n : ℕ}
     (T : BarHeegaardSplitting H (Pants.genus n)) (w : T.positive)
     (β_T : FreeGroup (Pants.BasisLabel n) ≃* PathGroup T.positive w)
-    (A : FreeGroup (Pants.BasisLabel n) ≃* FreeGroup (Pants.BasisLabel n)) :
+    (A : FreeGroup (Pants.BasisLabel n) ≃* FreeGroup (Pants.BasisLabel n))
+    (β_M : FreeGroup (Pants.BasisLabel n) ≃*
+      PathGroup (Pants.ModelHandlebody n) (Pants.modelCutBasepoint n) :=
+        Pants.modelCutFreeBasis n) :
     ∃ F : PlanarPositiveDiffeomorph T,
       ∃ η : Path w (F.toHomeomorph (Pants.modelCutBasepoint n)),
-        (F.basedMap η).comp (Pants.modelCutFreeBasis n).toMonoidHom =
+        (F.basedMap η).comp β_M.toMonoidHom =
           β_T.toMonoidHom.comp A.toMonoidHom := by
   obtain ⟨F, η, h⟩ := External.DiffTop.exists_planarPositiveDiffeomorph T
-    (Pants.modelCutBasepoint n) w ((Pants.modelCutFreeBasis n).symm.trans (A.trans β_T))
+    (Pants.modelCutBasepoint n) w (β_M.symm.trans (A.trans β_T))
   exact ⟨F, η, MonoidHom.ext (fun x => by simp [h])⟩
 
 /-- The marked equation remains exact after the actual positive inclusion
@@ -36,9 +39,11 @@ theorem PlanarPositiveDiffeomorph.basedAmbientMap_basis
     (β_T : FreeGroup (Pants.BasisLabel n) ≃* PathGroup T.positive w)
     (A : FreeGroup (Pants.BasisLabel n) ≃* FreeGroup (Pants.BasisLabel n))
     (δ : Path H.basepoint w.val) (η : Path w (F.toHomeomorph (Pants.modelCutBasepoint n)))
-    (h : (F.basedMap η).comp (Pants.modelCutFreeBasis n).toMonoidHom =
+    {β_M : FreeGroup (Pants.BasisLabel n) ≃*
+      PathGroup (Pants.ModelHandlebody n) (Pants.modelCutBasepoint n)}
+    (h : (F.basedMap η).comp β_M.toMonoidHom =
       β_T.toMonoidHom.comp A.toMonoidHom) (x : FreeGroup (Pants.BasisLabel n)) :
-    F.basedAmbientMap δ η (Pants.modelCutFreeBasis n x) =
+    F.basedAmbientMap δ η (β_M x) =
       PathGroup.conjPath δ (T.positiveInclusion w.property (β_T (A x))) :=
   congrArg (fun z => PathGroup.conjPath δ (T.positiveInclusion w.property z))
     (DFunLike.congr_fun h x)
