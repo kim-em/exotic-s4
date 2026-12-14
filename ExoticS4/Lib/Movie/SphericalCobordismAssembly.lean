@@ -10,7 +10,7 @@ public import ExoticS4.Lib.Movie.LeeLasagnaTorus
 public import ExoticS4.Lib.Movie.SphericalLee
 public import ExoticS4.Lib.Movie.SplitDeath
 public import ExoticS4.Lib.Movie.SplitSaddle
-public import ExoticS4.Lib.Movie.PlacedPositiveCurl
+public import ExoticS4.Lib.Movie.SphericalReidemeisterBands
 
 /-!
 # Unified spherical cobordism and Lee lasagna assembly
