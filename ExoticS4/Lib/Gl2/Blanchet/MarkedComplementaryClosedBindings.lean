@@ -2,7 +2,7 @@ module
 
 public import ExoticS4.Lib.Gl2.Blanchet.ComplementaryInputPrefoam
 public import ExoticS4.Lib.Gl2.Blanchet.ClosedBindingRepresentatives
-public import ExoticS4.Lib.Gl2.Blanchet.MarkedBindingQuotient
+public import ExoticS4.Lib.Gl2.Blanchet.MarkedBindingRepresentatives
 public import ExoticS4.Lib.Gl2.Blanchet.FacetGraphRecutting
 public import ExoticS4.Lib.Gl2.Blanchet.FacetGraphRelabeling
 
@@ -73,7 +73,8 @@ private theorem complementaryBindingNormalization_vertex
         (D.complementaryOutputVertexEquiv h H v)) =
       Sum.elim
         (fun v => FacetGraph.component _ _ (.inl (.inr (G.intervals.intervalAt v.val))))
-        (fun v => FacetGraph.component _ _ (.inr (H.selectedBinding (.refl D.outputWeb) v.val))) v := by
+        (fun v =>
+          FacetGraph.component _ _ (.inr (H.selectedBinding (.refl D.outputWeb) v.val))) v := by
   rw [← D.complementaryOutputWebIso_vertex h H]
   change (D.complementaryMarkedWebSewing h H).allBindingQuotient
     (D.complementaryMarkedWebSewing_compatible h H hH) (.inr
@@ -136,5 +137,27 @@ def complementaryClosedBindingEquiv :
   (closedBindingNormalizationSewn D h H hH).trans
     ((FacetGraph.Recutting.equiv _ _ _ _ _ _).trans
       (closedBindingNormalizationComplementary D h H hH))
+
+/-- Each original input, exterior or test binding represents the same
+closed circle in the two sewing orders (BHPW l.478–487, 597–627, 728–774). -/
+theorem complementaryClosedBindingEquiv_class
+    (x : (F.AllBinding ⊕ G.AllBinding) ⊕ H.AllBinding) :
+    D.complementaryClosedBindingEquiv h H hH
+      ((D.webPrefoam h).closedBindingClass H hH
+        (Sum.map (D.allBindingClass h) id x)) =
+      F.closedBindingClass (D.complementaryPrefoam h H hH)
+        (D.complementaryPrefoam_blueCornersCompatible h H hH)
+        (match x with
+          | .inl (.inl a) => .inl a
+          | .inl (.inr b) => .inr ((D.complementaryBindingNormalization h H hH).symm
+              (FacetGraph.component _ _ (.inl b)))
+          | .inr c => .inr ((D.complementaryBindingNormalization h H hH).symm
+              (FacetGraph.component _ _ (.inr c)))) := by
+  simp only [complementaryClosedBindingEquiv, closedBindingNormalizationSewn,
+    closedBindingNormalizationComplementary, WebPrefoam.closedBindingClass,
+    Equiv.trans_apply, Equiv.apply_symm_apply, FacetGraph.relabel_component]
+  rcases x with (a | b) | c <;>
+    simp only [Sum.map_inl, Sum.map_inr, id_eq, Equiv.sumCongr_apply,
+      D.allBindingQuotient_class h, Equiv.refl_apply] <;> rfl
 
 end ExoticS4.Gl2.Blanchet.MarkedWebSewing
