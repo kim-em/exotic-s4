@@ -1,8 +1,9 @@
 # Smooth products of the exact satellite side annuli
 
 The [fixed side annulus theorem](../ExoticS4/Paper/Manifold/SatelliteSideAnnulusSmoothProductOfHarmonicSeparator.lean)
-ports the standalone result of `085a4e33` for X, §2.2, lines 652–656, and
-§2.4, lines 864–883. It takes the selected closed annulus `K`, a smooth
+derives a smooth product parametrization of a fixed side annulus from a
+harmonic separator, supporting the smooth marking constructions of Paper X,
+§2.2, lines 652–656, and §2.4, lines 864–883. It takes the selected closed annulus `K`, a smooth
 parametrization of its outer boundary, and its horizontal inner latitude.
 The separator is harmonic on the corresponding signed polar domain and
 ambiently `C¹` at every point of its closure. It equals zero and one on the

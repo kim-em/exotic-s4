@@ -64,12 +64,14 @@ private theorem harmonicSeparator_positivePlanarInwardDerivatives
       (by rw [hc, hb]; exact hone w) (fun z hz ↦ (hvalues hz).2)
     simpa only [hc, ite_true] using neg_pos.mpr h
 
-/-- Let a fixed side annulus have a smoothly parametrized outer boundary and
-a horizontal inner latitude, with signed depth bounded below by the latitude
-depth. A harmonic separator of the region between their signed polar images
-that is ambiently `C¹` at its closure gives a smooth product of the original
-annulus with both original boundary parametrizations
-(X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
+/-- Given a closed annulus `K ⊆ Circle × ℝ` with a homeomorphism `F : Circle × I ≃ₜ K`,
+a smooth parametrization `f` of its outer boundary `w ↦ F (w, 0)`, a nonzero scaling `a`,
+a horizontal inner latitude `w ↦ (w, a⁻¹ * d)` with signed depth bound `d ≤ a * q.2` on `K`,
+and a harmonic separator `u` on the signed polar interior `Ω` that is ambiently `C¹` on
+`closure Ω`, vanishes on the outer curve `C`, equals `1` on `sphere 0 (exp d)`, and maps `Ω`
+into `(0, 1)`, there exists a smooth embedding `P : Circle × I → Circle × ℝ` with image `K`
+agreeing pointwise with `F` on both boundary components
+(Paper X, §2.2, lines 652–656, and §2.4, lines 864–883). -/
 theorem exists_sideAnnulus_smoothProduct_of_harmonicSeparator
     {K : Set Cylinder} (F : (Circle × I) ≃ₜ K) (f : CylinderEmbedding)
     (hf : ∀ w, (F (w, 0)).val = f w) {a d : ℝ} (ha : a ≠ 0)
