@@ -25,6 +25,8 @@ variable {n : ℕ} {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂} {B : 
   (c : Fin (3 * Pants.genus n - 3) → C(Circle, Pants.ModelBoundary n))
   (σ : ∀ r, Path (Pants.modelCutBasepoint n) (c r 1).val)
   (D : SurfacePantsComplement (𝓡 2) _ (Pants.indexedPants n) c)
+  {β_M : FreeGroup (Pants.BasisLabel n) ≃*
+    PathGroup (Pants.ModelHandlebody n) (Pants.modelCutBasepoint n)}
 
 /-- The target marked positive inclusion, before prescribing the vertex
 words (X 1513–1519). This is defined on the actual supplied positive side. -/
@@ -39,16 +41,16 @@ conjugacy gives the conjugate cuff equations in the marked ambient group
 theorem exists_transferredPants_conjugateCuffs
     (A : FreeGroup (Pants.BasisLabel n) ≃* FreeGroup (Pants.BasisLabel n))
     (hc : ∀ r, IsConj (planarBasedCuffClass c σ r)
-      (Pants.modelCutFreeBasis n (Pants.cuffWord ((Pants.edgeEquiv n).symm r)))) :
+      (β_M (Pants.cuffWord ((Pants.edgeEquiv n).symm r)))) :
     ∃ Q : BarPantsDecomposition T.surface (Pants.indexedPants n),
       ∀ r, IsConj (bar.groupEquiv (Q.cuffClass r))
         (markedPositiveInclusion bar T v β_T δ
           (A (Pants.cuffWord ((Pants.edgeEquiv n).symm r)))) := by
-  obtain ⟨F, η, hF⟩ := exists_smooth_marked_positive_identification T v β_T A
+  obtain ⟨F, η, hF⟩ := exists_smooth_marked_positive_identification T v β_T A β_M
   refine ⟨F.transferPants δ η c σ D, fun r => ?_⟩
   simpa only [markedPositiveInclusion, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     PlanarPositiveDiffeomorph.transferPants_cuffClass,
-    F.basedAmbientMap_basis β_T A δ η hF] using
+    F.basedAmbientMap_basis β_T A δ η (β_M := β_M) hF] using
       (bar.groupEquiv.toMonoidHom.comp (F.basedAmbientMap δ η)).map_isConj (hc r)
 
 /-- Construct the actual knot-bar realization from complete smooth model
@@ -57,11 +59,11 @@ after transferring the fixed geometric pants (X 1493–1496, 1512–1522). -/
 def KnotBarPantsRealization.ofSmoothModelPants
     (A : FreeGroup (Pants.BasisLabel n) ≃* FreeGroup (Pants.BasisLabel n))
     (hc : ∀ r, IsConj (planarBasedCuffClass c σ r)
-      (Pants.modelCutFreeBasis n (Pants.cuffWord ((Pants.edgeEquiv n).symm r))))
+      (β_M (Pants.cuffWord ((Pants.edgeEquiv n).symm r))))
     (hA : ∀ q, markedPositiveInclusion bar T v β_T δ (A (Pants.cuffWord q)) =
       e.knotPantsWord w (Pants.edge q).1 * (e.knotPantsWord w (Pants.edge q).2)⁻¹) :
     KnotBarPantsRealization n e bar :=
-  let hQ := exists_transferredPants_conjugateCuffs bar T v β_T δ c σ D A hc
+  let hQ := exists_transferredPants_conjugateCuffs bar T v β_T δ c σ D (β_M := β_M) A hc
   KnotBarPantsRealization.ofConjugateCuffs e bar w T (Classical.choose hQ)
     (fun r => (hA ((Pants.edgeEquiv n).symm r)) ▸ Classical.choose_spec hQ r)
 
@@ -70,10 +72,10 @@ def KnotBarPantsRealization.ofSmoothModelPants
 @[simp] theorem KnotBarPantsRealization.ofSmoothModelPants_words
     (A : FreeGroup (Pants.BasisLabel n) ≃* FreeGroup (Pants.BasisLabel n))
     (hc : ∀ r, IsConj (planarBasedCuffClass c σ r)
-      (Pants.modelCutFreeBasis n (Pants.cuffWord ((Pants.edgeEquiv n).symm r))))
+      (β_M (Pants.cuffWord ((Pants.edgeEquiv n).symm r))))
     (hA : ∀ q, markedPositiveInclusion bar T v β_T δ (A (Pants.cuffWord q)) =
       e.knotPantsWord w (Pants.edge q).1 * (e.knotPantsWord w (Pants.edge q).2)⁻¹) :
-    (ofSmoothModelPants e bar w T v β_T δ c σ D A hc hA).words = w := rfl
+    (ofSmoothModelPants e bar w T v β_T δ c σ D (β_M := β_M) A hc hA).words = w := rfl
 
 include D in
 /-- Combine the already proved Nielsen prescription with smooth model
@@ -86,10 +88,11 @@ theorem exists_knotPantsRealization_of_modelPants
     (reserved_trivial : ∀ b,
       markedPositiveInclusion bar T v β_T δ (FreeGroup.of (.inr b)) = 1)
     (hc : ∀ r, IsConj (planarBasedCuffClass c σ r)
-      (Pants.modelCutFreeBasis n (Pants.cuffWord ((Pants.edgeEquiv n).symm r)))) :
+      (β_M (Pants.cuffWord ((Pants.edgeEquiv n).symm r)))) :
     ∃ R : KnotBarPantsRealization n e bar, R.words = w := by
   obtain ⟨A, hA⟩ := e.exists_knotPants_cuff_images w
     (markedPositiveInclusion bar T v β_T δ) old_surjective reserved_trivial
-  exact ⟨KnotBarPantsRealization.ofSmoothModelPants e bar w T v β_T δ c σ D A hc hA, rfl⟩
+  exact ⟨KnotBarPantsRealization.ofSmoothModelPants e bar w T v β_T δ c σ D
+    (β_M := β_M) A hc hA, rfl⟩
 
 end ExoticS4.KnotBar

@@ -20,8 +20,10 @@ variable {n : ℕ} {p₁ p₂ : ℕ} {hp₁ : Odd p₁} {hp₂ : Odd p₂} {B : 
   (c : Fin (3 * Pants.genus n - 3) → C(Circle, Pants.ModelBoundary n))
   (σ : ∀ r, Path (Pants.modelCutBasepoint n) (c r 1).val)
   (D : SurfacePantsComplement (𝓡 2) _ (Pants.indexedPants n) c)
+  {β_M : FreeGroup (Pants.BasisLabel n) ≃*
+    PathGroup (Pants.ModelHandlebody n) (Pants.modelCutBasepoint n)}
   (hc : ∀ r, IsConj (planarBasedCuffClass c σ r)
-    (Pants.modelCutFreeBasis n (Pants.cuffWord ((Pants.edgeEquiv n).symm r))))
+    (β_M (Pants.cuffWord ((Pants.edgeEquiv n).symm r))))
 
 include D hc in
 private theorem exists_modelPantsRealization_of_genus_eq {G : ℕ}
@@ -35,7 +37,7 @@ private theorem exists_modelPantsRealization_of_genus_eq {G : ℕ}
       e.knotPantsWord w (Pants.edge q).1 * (e.knotPantsWord w (Pants.edge q).2)⁻¹) :
     ∃ R : KnotBarPantsRealization n e bar, R.words = w := by
   subst G
-  exact ⟨KnotBarPantsRealization.ofSmoothModelPants e bar w S v β δ c σ D A hc hA, rfl⟩
+  exact ⟨KnotBarPantsRealization.ofSmoothModelPants e bar w S v β δ c σ D (β_M := β_M) A hc hA, rfl⟩
 
 include D hc in
 /-- Transfer the source smooth pants using the actual stabilized positive
@@ -51,7 +53,7 @@ theorem exists_knotPantsRealization_of_stabilization
     (hgen : g + k = Pants.genus n) (hseven : 7 ≤ k) :
     ∃ R : KnotBarPantsRealization n e bar, R.words = w := by
   obtain ⟨δ, A, hA⟩ := exists_stabilizedKnotPants_cuff_images e bar w T hgen hseven
-  exact exists_modelPantsRealization_of_genus_eq e bar w c σ D hc
+  exact exists_modelPantsRealization_of_genus_eq e bar w c σ D (β_M := β_M) hc
     (T.splitting (Fin.last k)) ⟨v, T.point_mem⟩ (T.knotPantsBasis hgen hseven) δ A hgen hA
 
 /-- Given smooth source pants in every member of the model family, any
@@ -65,13 +67,15 @@ theorem exists_knotPantsRealization_of_initialSplitting
     (cuffs : ∀ n, Fin (3 * Pants.genus n - 3) → C(Circle, Pants.ModelBoundary n))
     (tails : ∀ n r, Path (Pants.modelCutBasepoint n) (cuffs n r 1).val)
     (pants : ∀ n, SurfacePantsComplement (𝓡 2) _ (Pants.indexedPants n) (cuffs n))
+    {β_M : ∀ n, FreeGroup (Pants.BasisLabel n) ≃*
+      PathGroup (Pants.ModelHandlebody n) (Pants.modelCutBasepoint n)}
     (cuff_classes : ∀ n r, IsConj (planarBasedCuffClass (cuffs n) (tails n) r)
-      (Pants.modelCutFreeBasis n (Pants.cuffWord ((Pants.edgeEquiv n).symm r)))) :
+      (β_M n (Pants.cuffWord ((Pants.edgeEquiv n).symm r)))) :
     ∃ n, Pants.genus n = max 27 (g + 7) ∧
       ∃ R : KnotBarPantsRealization n e bar, R.words = words n := by
   obtain ⟨basis, _, n, k, hn, hk, hseven, ⟨T⟩⟩ :=
     exists_targetKnotBarStabilization_with_dualBasis S (BarSurfaceRibbons.empty S.surface)
   exact ⟨n, hn, exists_knotPantsRealization_of_stabilization e bar (words n)
-    (cuffs n) (tails n) (pants n) (cuff_classes n) T (hk.trans hn.symm) hseven⟩
+    (cuffs n) (tails n) (pants n) (β_M := β_M n) (cuff_classes n) T (hk.trans hn.symm) hseven⟩
 
 end ExoticS4.KnotBar
