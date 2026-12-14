@@ -95,9 +95,11 @@ would additionally require movie-presentation completeness.
 
 ## Validation and paper check
 
-All five new Lean modules elaborate without errors or warnings. Final
-full build, lint and declaration-axiom validation are recorded in the PR
-body. Main.lean, PLAN.md and dependency pins are unchanged. No new
+All five new Lean modules elaborate without errors or warnings. Full local
+`lake build` passed (36,017 jobs), and full local `lake lint` passed after
+regenerating `ExoticS4/CILint.lean` immediately before each command. All
+120 named new declarations were checked using `#print axioms`: only
+`propext`, `Classical.choice` and `Quot.sound` occur; there is no `sorryAx`. Main.lean, PLAN.md and dependency pins are unchanged. No new
 `sorry`, axiom, cited statement, admission, structure field or geometric
 existence hypothesis is introduced. Existing C3/C9/Detection sorries and
 standard topology admissions remain.

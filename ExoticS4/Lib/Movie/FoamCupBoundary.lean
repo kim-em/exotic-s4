@@ -43,9 +43,11 @@ def circleParametrization (z : Circle) : DiskPlane := (1 / 2 : ℝ) • complexP
 parametrization fixing the orientation (BHPW l.597–620). -/
 theorem isSmoothEmbedding_circleParametrization :
     Manifold.IsSmoothEmbedding (𝓡 1) 𝓘(ℝ, DiskPlane) ∞ circleParametrization := by
-  exact (complexPlane.toContinuousLinearEquiv.trans
-    (LinearEquiv.smulOfNeZero ℝ DiskPlane (1 / 2) (by norm_num)).toContinuousLinearEquiv).toDiffeomorph.isSmoothEmbedding_comp (by simp) (by simpa only [circleInclusion,
-        TauCeti.SmoothEmbedding.coe_ofIsSmoothEmbedding] using circleInclusion.isSmoothEmbedding)
+  let e := complexPlane.toContinuousLinearEquiv.trans
+    (LinearEquiv.smulOfNeZero ℝ DiskPlane (1 / 2) (by norm_num)).toContinuousLinearEquiv
+  exact e.toDiffeomorph.isSmoothEmbedding_comp (by simp)
+    (by simpa only [circleInclusion,
+      TauCeti.SmoothEmbedding.coe_ofIsSmoothEmbedding] using circleInclusion.isSmoothEmbedding)
 
 /-- The marking has radius exactly one half (BHPW l.597–620). -/
 @[simp] theorem norm_circleParametrization (z : Circle) :
@@ -57,7 +59,8 @@ product section (BHPW l.597–620). -/
 theorem range_circleParametrization : range circleParametrization = boundaryCircle := by
   apply Set.Subset.antisymm
   · rintro y ⟨z, rfl⟩
-    simpa only [boundaryCircle, Metric.mem_sphere, dist_zero_right] using norm_circleParametrization z
+    simpa only [boundaryCircle, Metric.mem_sphere, dist_zero_right] using
+      norm_circleParametrization z
   · intro y hy
     refine ⟨⟨complexPlane.symm ((2 : ℝ) • y), ?_⟩, ?_⟩
     · apply mem_sphere_zero_iff_norm.mpr
@@ -92,7 +95,8 @@ theorem circleTangle_carrier : circleTangle.carrier = boundaryCircle := by
     circleTangle, mem_range, Sum.exists, Sigma.exists, IsEmpty.exists_iff,
     false_or, TauCeti.SmoothLinkEmbedding.singleton_apply,
     TauCeti.SmoothEmbedding.ofIsSmoothEmbedding_apply]
-  simpa only [Sum.elim_inr, exists_const, mem_range] using Set.ext_iff.mp range_circleParametrization y
+  simpa only [Sum.elim_inr, exists_const, mem_range] using
+    Set.ext_iff.mp range_circleParametrization y
 
 /-- A point of the source boundary is sent to the prescribed marked
 outgoing point at height one (BHPW l.597–620). -/

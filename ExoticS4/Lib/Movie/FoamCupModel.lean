@@ -113,7 +113,8 @@ theorem radialScale_outer {s : ℝ} (hs : 1 / 2 ≤ s) :
 abbrev Source := ↥webDisk
 
 /-- Compactness includes the boundary of the source disk (BHPW l.597–620). -/
-instance : CompactSpace Source := isCompact_iff_compactSpace.mp (ProperSpace.isCompact_closedBall (0 : DiskPlane) 1)
+instance : CompactSpace Source :=
+  isCompact_iff_compactSpace.mp (ProperSpace.isCompact_closedBall (0 : DiskPlane) 1)
 
 /-- The embedded cup parametrization on its closed disk source
 (BHPW l.597–620). -/

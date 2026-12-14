@@ -43,7 +43,8 @@ open scoped Manifold ContDiff
 
 /-- The placed oriented boundary is an actual smooth circle embedding
 in the output disk (BHPW l.597–620). -/
-def placedCircleEmbedding (p : DiskPlacement) : TauCeti.SmoothCircleEmbedding 𝓘(ℝ, DiskPlane) DiskPlane :=
+def placedCircleEmbedding (p : DiskPlacement) :
+    TauCeti.SmoothCircleEmbedding 𝓘(ℝ, DiskPlane) DiskPlane :=
   (TauCeti.SmoothEmbedding.ofIsSmoothEmbedding circleParametrization
     isSmoothEmbedding_circleParametrization).transLocalDiffeomorph p.embedding
       (s := univ) (fun _ _ => p.embedding.isLocalDiffeomorph rfl (by simp) _)
