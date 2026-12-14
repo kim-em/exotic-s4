@@ -3,6 +3,7 @@ module
 public import ExoticS4.Lib.Movie.SphericalCobordismAssembly
 public import ExoticS4.Lib.Movie.CutMorse
 import ExoticS4.Lib.Movie.DistinctHeightRealization
+import ExoticS4.Lib.Movie.MorseProjectionIsolation
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
 /-! # Relative Morse heights on the spherical projection -/
@@ -276,9 +277,10 @@ open SmoothSphericalCrossings
 /-- The actual spherical shell admits a compactly supported ambient motion between
 its two fitted diagram collars. After the motion its single height has finitely
 many nondegenerate critical points with pairwise distinct heights. The planar
-coordinates are smooth local coordinates at each critical point, so two sheets
-cannot coalesce there. The carrier and the ordered normal equation of each
-prescribed diagram are fixed on its collar, including both cuts
+coordinates are smooth local coordinates at each critical point. An open
+neighborhood of its projection misses all sheets outside any prescribed open
+source neighborhood of the critical point. The carrier and the ordered normal
+equation of each prescribed diagram are fixed on its collar, including both cuts
 (F l.582–605, 1272–1283). -/
 theorem exists_projectedShell_with_distinct_morse_heights {source target : FramedLink}
     (S : SphericalCobordism source target) (p : LinkPole source) (q : LinkPole target) :
@@ -302,7 +304,10 @@ theorem exists_projectedShell_with_distinct_morse_heights {source target : Frame
         (z ∈ T.carrier ↔ y ∈ range (point source p)) ∧ T.f z = normalEquation source p y) ∧
       (∀ (r : AllRadii), (r : ℝ) ∈ Icc c₁ 1 → ∀ y,
         let z := sphericalFlagCoordinates (r, C₁ y)
-        (z ∈ T.carrier ↔ y ∈ range (point target q)) ∧ T.f z = normalEquation target q y) := by
+        (z ∈ T.carrier ↔ y ∈ range (point target q)) ∧ T.f z = normalEquation target q y) ∧
+      (∀ x ∈ criticalPoints I H ∩ F.core, ∀ W : Set M, IsOpen W → x ∈ W →
+        ∃ V : Set FlagProjectionSpace, IsOpen V ∧ (Φ.final (F.embed 0 x)).1 ∈ V ∧
+          F.core ∩ (fun y => (Φ.final (F.embed 0 y)).1) ⁻¹' V ⊆ W) := by
   obtain ⟨c₀, a, b, c₁, _, A, C₀, C₁, hlo, ha, hab, hb, hhi, _, hAvoid, h₀, h₁, _⟩ :=
     S.exists_projectedShell_with_fixed_diagrams p q
   have hmiddle : c₀ < c₁ := ha.trans (hab.trans hb)
@@ -351,17 +356,57 @@ theorem exists_projectedShell_with_distinct_morse_heights {source target : Frame
       Φ₀.final (fun y hy => by simpa only [Diffeotopy.final_apply] using hFix₀ 1 y hy)
   obtain ⟨Ψ, K₁, hK₁, hK₁U, hFix₁, hHeight, hInjective⟩ :=
     exists_planar_perturbation_at_height_critical_points he₀ hP hU hPU inter_subset_left
-  let Φ := Φ₀.trans Ψ
-  let K := K₀ ∪ K₁
-  have hK := hK₀.union hK₁
-  have hKU := union_subset hK₀U hK₁U
-  have hFix (t : unitInterval) (y : Ambient) (hy : y ∉ K) : Φ (t, y) = y := by
+  let Ξ := Φ₀.trans Ψ
+  let e₁ := Ξ.final ∘ e
+  have he₁ := Ξ.final.isSmoothEmbedding_comp (by simp) he
+  let K' := K₀ ∪ K₁
+  have hK' := hK₀.union hK₁
+  have hK'U := union_subset hK₀U hK₁U
+  have hFix' (t : unitInterval) (y : Ambient) (hy : y ∉ K') : Ξ (t, y) = y := by
     rw [Diffeotopy.trans_apply, hFix₀ t y (fun h => hy (Or.inl h))]
     exact hFix₁ t y (fun h => hy (Or.inr h))
-  have hHeightEq : (fun x => movieHeight (Φ.final (e x))) = H₀ := by
+  have hHeightEq : (fun x => movieHeight (e₁ x)) = H₀ := by
     funext x
-    simpa only [Φ, Diffeotopy.final_trans, Diffeomorph.coe_trans, comp_apply,
+    simpa only [Ξ, e₁, Diffeotopy.final_trans, Diffeomorph.coe_trans, comp_apply,
       Diffeotopy.final_apply, H₀, e₀] using hHeight 1 (Φ₀.final (e x))
+  have hLocal (x : M) (hx : x ∈ P) :
+      IsLocalDiffeomorphAt I I ∞ (fun z => plane (e₁ z)) x := by
+    have hInj : Injective (mfderiv I I (fun z => plane (e₁ z)) x) := by
+      have hPlanarEq : (fun z => plane (e₁ z)) = fun z => plane (Ψ.final (e₀ z)) := by
+        funext z
+        change plane ((Φ₀.trans Ψ).final (e z)) = _
+        rw [Diffeotopy.final_trans, Diffeomorph.coe_trans]
+        rfl
+      exact hPlanarEq.symm ▸ hInjective x hx
+    exact isLocalDiffeomorphAt_of_injective_mfderiv
+      (plane.contDiff.contMDiff.comp he₁.contMDiff).contMDiffOn
+      isOpen_univ (mem_univ _) BoundarylessManifold.isInteriorPoint (by simp) hInj rfl
+  have hPU' : e₁ '' (criticalPoints I (fun x => movieHeight (e₁ x)) ∩ F.core) ⊆ U :=
+    image_subset_iff.mpr (criticalPoints_in_open_of_fixed_exterior he.isEmbedding.continuous
+      hK' hK'U hregular Ξ.final
+      (fun y hy => by simpa only [Diffeotopy.final_apply] using hFix' 1 y hy))
+  obtain ⟨Ω, K₂, hK₂, hK₂U, hFix₂, hm₂, hCrit₂, hDistinct₂, hLocal₂, hUnique₂⟩ :=
+    exists_relativeMorseProjectionIsolation he₁ F.compact_core hU
+      (hHeightEq.symm ▸ hm) hPU' (hHeightEq.symm ▸ hDistinct)
+      (fun x hx => hLocal x (by
+        change x ∈ criticalPoints I (fun z => movieHeight (e₁ z)) ∩ F.core at hx
+        rwa [hHeightEq] at hx))
+  let Φ := Ξ.trans Ω
+  let K := K' ∪ K₂
+  have hK := hK'.union hK₂
+  have hKU := union_subset hK'U hK₂U
+  have hFix (t : unitInterval) (y : Ambient) (hy : y ∉ K) : Φ (t, y) = y := by
+    rw [Diffeotopy.trans_apply, hFix' t y (fun h => hy (Or.inl h))]
+    exact hFix₂ t y (fun h => hy (Or.inr h))
+  have hMoved (x : M) : Φ.final (F.embed 0 x) = Ω.final (e₁ x) := by
+    rw [show Φ = Ξ.trans Ω from rfl, Diffeotopy.final_trans, Diffeomorph.coe_trans]
+    rfl
+  have hMorse : IsMorseOn I (fun x => (Φ.final (F.embed 0 x)).1.2.2) F.core := by
+    simpa only [hMoved] using hm₂
+  have hCritical : criticalPoints I (fun x => (Φ.final (F.embed 0 x)).1.2.2) ∩ F.core = P := by
+    change _ = criticalPoints I H₀ ∩ F.core
+    simp only [hMoved, ← hHeightEq]
+    exact hCrit₂
   let T := (S.projectedFlagShell A p.point).map Φ.final.toEquiv
   have hFinal (z : Ambient) (hz : z ∉ U) : Φ.final.symm z = z := by
     have hFixed : Φ.final z = z := by
@@ -375,28 +420,31 @@ theorem exists_projectedShell_with_distinct_morse_heights {source target : Frame
     simpa only [T, SurfaceData.mem_map_carrier, SurfaceData.map_f, hfixed] using
       S.projectedFlagShell_at A p.point z
   refine ⟨c₀, c₁, A, C₀, C₁, M, tM, cM, iM, F, Φ, K, hlo, hmiddle, hhi, hK, hKU, hFix,
-    ?_, hHeightEq.symm ▸ hm, hHeightEq.symm ▸ hP, hHeightEq.symm ▸ hDistinct, ?_, ?_, ?_⟩
+    ?_, hMorse, hCritical.symm ▸ hP, ?_, ?_, ?_, ?_, ?_⟩
   · rw [image_comp, hImage, ← S.projectedFlagShell_carrier]
     rfl
-  · intro x hx
-    change x ∈ criticalPoints I (fun z => movieHeight (Φ.final (e z))) ∩ F.core at hx
-    have hCore : x ∈ P := by rwa [hHeightEq] at hx
-    have hInj : Injective (mfderiv I I (fun z => plane (Φ.final (e z))) x) := by
-      have hPlanarEq : (fun z => plane (Φ.final (e z))) = (fun z => plane (Ψ.final (e₀ z))) := by
-        funext z
-        change plane ((Φ₀.trans Ψ).final (e z)) = _
-        rw [Diffeotopy.final_trans, Diffeomorph.coe_trans]
-        rfl
-      exact hPlanarEq.symm ▸ hInjective x hCore
-    exact isLocalDiffeomorphAt_of_injective_mfderiv
-      (plane.contDiff.contMDiff.comp (Φ.final.contMDiff.comp hSmooth)).contMDiffOn
-      isOpen_univ (mem_univ _) BoundarylessManifold.isInteriorPoint (by simp) hInj rfl
+  · simpa only [hMoved] using hDistinct₂
+  · simpa only [hMoved] using hLocal₂
   · intro r hr y
     have h := hCollar (r, C₀ y) (fun hz => (not_lt_of_ge hr.2) hz.1)
     exact ⟨h.1.trans (h₀ r hr y).1, h.2.trans (h₀ r hr y).2⟩
   · intro r hr y
     have h := hCollar (r, C₁ y) (fun hz => (not_lt_of_ge hr.1) hz.2)
     exact ⟨h.1.trans (h₁ r hr y).1, h.2.trans (h₁ r hr y).2⟩
+  · intro x hx W hW hxW
+    let π := fun z => (Φ.final (F.embed 0 z)).1
+    have hπ : Continuous π :=
+      continuous_fst.comp (Φ.final.continuous.comp he.isEmbedding.continuous)
+    refine ⟨(π '' (F.core \ W))ᶜ, ((F.compact_core.diff hW).image hπ).isClosed.isOpen_compl, ?_, ?_⟩
+    · rintro ⟨y, ⟨hy, hyW⟩, heq⟩
+      have hx' : x ∈ criticalPoints I (fun z => (Ω.final (e₁ z)).1.2.2) ∩ F.core := by
+        simpa only [hMoved] using hx
+      have heq' : (Ω.final (e₁ y)).1 = (Ω.final (e₁ x)).1 := by
+        simpa only [π, hMoved] using heq
+      exact hyW ((hUnique₂ x hx' y hy heq').symm ▸ hxW)
+    · intro y hy
+      by_contra hyW
+      exact hy.2 (mem_image_of_mem π ⟨hy.1, hyW⟩)
 
 end SphericalCobordism
 
