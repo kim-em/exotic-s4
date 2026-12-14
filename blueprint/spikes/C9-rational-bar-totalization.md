@@ -26,3 +26,15 @@ Its proof uses `isZero_cohomology_of_injective` in positive bar degrees and
 the identification of degree-zero bar cohomology with fixed vectors. PI-072
 still requires the comparison with the Ind-derived coefficients and
 equivariant base change at the point atlas.
+
+For X 4345–4353 and 4923–4926,
+[`barTotalizationColimitIso`](../../ExoticS4/Lib/ArcGroup/Reduction/BarTotalizationFilteredColimits.lean)
+identifies the colimit of the signed rational bar total cochain complexes with
+the signed bar totalization of the coefficient colimit. A common lower bound
+makes the finite coproduct index uniform in each total degree. Evaluation,
+forgetting the coaction, tensoring on the right, and taking the resulting finite
+coproduct preserve the colimit. The forward map is induced by the coefficient
+colimit inclusions and is natural in the diagram. This proves the rational
+cochain comparison for small filtered colimits with a common termwise lower
+bound. The comparison with the Ind-derived category and the equivariant
+base-change assertion in PI-072 remain open.
