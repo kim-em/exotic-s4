@@ -358,49 +358,6 @@ theorem exists_actual_rounded_marked_rim_correction_with_edge_germs
     have hNewLocal := C.local_of_param ψ v hnew hnative
     rwa [hψv] at hNewLocal
 
-/-- Given a rescaled marked boundary comparison and a cutoff on a regular rim arc,
-reparametrize one rectangle while preserving every cuff parametrization. The original rectangle
-has the prescribed outer seam parametrization. Over the central subrectangle the
-new parametrization rescales the signed depth by a positive constant in smooth
-wall coordinates. On both open half rectangles the original and corrected
-comparisons are local diffeomorphisms at the preimages of the same intrinsic
-outer seam point (Paper X, §2.2, lines 649–656 and §2.4, lines 860–875). -/
-theorem exists_actual_rounded_marked_rim_correction_signed_interior (p : ℕ) (hp : Odd p) (e : Bool)
-    (i : Fin 2) (n : ℤ) (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
-    (M : MarkedSurface ≃ₜ ↥((𝓡∂ 3).boundary (Bar p hp)))
-    (hM : ∀ z : planarPants, physicalBar p hp (M (pantsInclusion i z)).val =
-      (radialRescaledPhysicalBoundary p hp n s
-        ((normalizedChart p hp n s (decide (i = 1)) E).symm z.val)).val)
-    {l L U u : ℝ} (hl : l < L) (hLU : L ≤ U) (hu : U < u)
-    (hinj : InjOn Circle.exp (Icc l u))
-    (hreg : ∀ θ ∈ Icc l u,
-      if decide (i = 1) then 1 / 4 < (Circle.exp θ : ℂ).re else (Circle.exp θ : ℂ).re < 1 / 4)
-    {η : ℝ → ℝ} (hη : ContDiff ℝ ∞ η) (hηv : ∀ x, η x ∈ Icc 0 1)
-    (hzl : ∀ᶠ x in 𝓝 l, η x = 0) (hzu : ∀ᶠ x in 𝓝 u, η x = 0)
-    (hcore : ∀ x ∈ Icc L U, η x = 1) {R : ℝ} (hR : 0 < R) :
-    ∃ (A Z d c : ℝ), l < A ∧ A < L ∧ U < Z ∧ Z < u ∧ 0 < d ∧ d < R ∧ 0 < c ∧
-      ∃ (old new : ClosedRimRectangle A Z (-d) d → planarPants)
-        (native : ClosedRimRectangle A Z (-d) d → fullOuterSeamDomain)
-        (B : ℝ × ℝ → planarPants),
-        ∃ C : MarkedRimPatchComparison p hp i e M old new native,
-        IsOpen (markedRimPatch i old) ∧
-        (∀ q, M (pantsInclusion i (old q)) = fullOuterSeamMap p hp e (native q)) ∧
-        (∀ q, ∃ x ∈ Ioo l u, (native q).val = (Circle.exp x, q.val.2)) ∧
-        (∀ x ∈ Icc L U, ∀ t : ℝ, |t| ≤ d / 4 → ∃ q,
-          (native q).val = (Circle.exp x, t) ∧ new q = B (x, c * t) ∧
-          IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B (x, c * t)) ∧
-        ∀ q, q.val ∈ OpenRimRectangle A Z (-d) d → q.val.2 ≠ 0 →
-          IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ M
-            (M.symm (fullOuterSeamMap p hp e (native q))) ∧
-          IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) (𝓡 2) ∞ C.homeomorph
-            (C.homeomorph.symm (fullOuterSeamMap p hp e (native q))) := by
-  obtain ⟨A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, old, new, native, B, C,
-    hpatch, hmark, hguard, hcore', _, _, hlocal⟩ :=
-    exists_actual_rounded_marked_rim_correction_with_edge_germs p hp e i n s E h₀ h₁ M hM
-      hl hLU hu hinj hreg hη hηv hzl hzu hcore hR
-  exact ⟨A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, old, new, native, B, C,
-    hpatch, hmark, hguard, hcore', fun q _ ht ↦ hlocal q ht⟩
-
 /-- Given the rescaled boundary formula on the chosen pair of pants, a regular
 angular interval on which the exponential is injective, and a smooth angular
 cutoff vanishing near the interval endpoints and equal to one on the core,
@@ -435,11 +392,11 @@ theorem exists_actual_rounded_marked_rim_correction (p : ℕ) (hp : Odd p) (e : 
           (native q).val = (Circle.exp x, t) ∧ new q = B (x, c * t) ∧
           IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B (x, c * t)) := by
   obtain ⟨A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, old, new, native, B, C,
-    hpatch, hmark, hguard, hcore', _⟩ :=
-    exists_actual_rounded_marked_rim_correction_signed_interior p hp e i n s E h₀ h₁ M hM
+    hpatch, hmark, hcoordinates, hcore', _, _, _⟩ :=
+    exists_actual_rounded_marked_rim_correction_with_edge_germs p hp e i n s E h₀ h₁ M hM
       hl hLU hu hinj hreg hη hηv hzl hzu hcore hR
   exact ⟨A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, old, new, native, B, ⟨C⟩,
-    hpatch, hmark, hguard, hcore'⟩
+    hpatch, hmark, hcoordinates, hcore'⟩
 
 end ExoticS4.KnotBar.Satellite.MarkedSatellite.CutPants
 

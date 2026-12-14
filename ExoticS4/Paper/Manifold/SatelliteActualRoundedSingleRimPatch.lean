@@ -513,47 +513,6 @@ theorem exists_actual_rimPatch_straight_branches_with_edge_neighborhoods
   · exact ⟨ε, hε, fun v hv T hT ↦ (hG v.2 hv.2).2.2.1 v.1 hv.1 T hT⟩
   · exact ⟨S ×ˢ Ioo (-r) r, hS.prod isOpen_Ioo, hY, fun v hv ↦ (hdata v hv).2.2.2.2⟩
 
-/-- Given nested intervals in a regular outer rim arc and a smooth angular cutoff,
-straighten both branches of a common rectangle so that the original and compressed
-maps have positive Jacobians on a neighborhood of the closed strip. The compressed
-branches agree with a common linear depth rescaling on the inner rectangle
-(Paper X, §2.2, lines 649–656 and §2.4, lines 860–875). -/
-theorem exists_actual_rimPatch_straight_branches_with_positive_jacobian
-    (p : ℕ) (hp : Odd p) (e b : Bool) (n : ℤ)
-    (s : I) (E : ℂ ≃ₘ[ℝ] ℂ) (h₀ : E 0 = 0) (h₁ : E 1 = 1)
-    {l L U u : ℝ} (hl : l < L) (hLU : L ≤ U) (hu : U < u)
-    (hreg : ∀ θ ∈ Icc l u,
-      if b then 1 / 4 < (Circle.exp θ : ℂ).re else (Circle.exp θ : ℂ).re < 1 / 4)
-    {η : ℝ → ℝ} (hη : ContDiff ℝ ∞ η) (hηv : ∀ x, η x ∈ Icc 0 1)
-    (hzl : ∀ᶠ x in 𝓝 l, η x = 0) (hzu : ∀ᶠ x in 𝓝 u, η x = 0)
-    (hcore : ∀ x ∈ Icc L U, η x = 1) {R : ℝ} (hR : 0 < R) :
-    ∃ (B : ℝ × ℝ → planarPants) (F : ℝ × ℝ → ℝ × ℝ) (A Z d c : ℝ),
-      l < A ∧ A < L ∧ U < Z ∧ Z < u ∧ 0 < d ∧ d < R ∧ 0 < c ∧
-      (InjOn Circle.exp (Icc l u) →
-        ∃ J : OpenPartialHomeomorph (ℝ × ℝ) planarPants,
-          (∀ v ∈ J.source, J v = B v ∧ IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B v) ∧
-          ∀ v ∈ Icc l u ×ˢ Icc (-d) d, v ∈ J.source ∧ F v ∈ J.source) ∧
-      (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)), HasStraightRimBranch l u A Z d (d / 4) c η T) ∧
-      (∃ X : Set (ℝ × ℝ), IsOpen X ∧ Icc l u ×ˢ Icc (-d) d ⊆ X ∧
-        ∀ v ∈ X, ∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)),
-          ContDiffAt ℝ ∞ T v ∧ 0 < jacobian (fderiv ℝ T v) ∧
-          AngularCompressionOn (d / 4) c η T v) ∧
-      ∀ v ∈ Icc l u ×ˢ Icc (-d) d,
-        IsLocalDiffeomorphAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) ∞ B v ∧
-        (∀ T ∈ ({F, id} : Set ((ℝ × ℝ) → ℝ × ℝ)),
-          AngularCompressionOn (d / 4) c η T v ∧ ((T v).2 < 0 ↔ v.2 < 0) ∧
-          (0 < (T v).2 ↔ 0 < v.2) ∧ (v.1 ∈ Icc L U → (T v).1 ∈ Ioo A Z) ∧
-          (v.1 ∈ Icc L U → |v.2| ≤ d / 4 →
-            angularCompressLift c (angularCutoffDepth (d / 4) η) T v = (v.1, c * v.2))) ∧
-        ∃ q : fullOuterSeamDomain, q.val = (Circle.exp v.1, v.2) ∧
-          q ∈ (fullOuterSeamPantsReplacement p hp e b n s E).source ∧
-          (v.2 ≤ 0 → fullOuterSeamPantsReplacement p hp e b n s E q = B (F v)) ∧
-          (0 ≤ v.2 → fullOuterSeamPantsReplacement p hp e b n s E q = B v) := by
-  obtain ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, hJ, hstraight, hX, hdata, _, _⟩ :=
-    exists_actual_rimPatch_straight_branches_with_edge_neighborhoods p hp e b n s E h₀ h₁
-      hl hLU hu hreg hη hηv hzl hzu hcore hR
-  exact ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, hJ, hstraight, hX, hdata⟩
-
 /-- Given nested angular intervals in a regular outer rim arc, a smooth cutoff
 with values in `[0, 1]` that is zero near the outer endpoints and one on the
 inner interval, and a positive depth bound, the end face and wall admit
@@ -588,8 +547,8 @@ theorem exists_actual_rimPatch_straight_branches_chart (p : ℕ) (hp : Odd p) (e
           q ∈ (fullOuterSeamPantsReplacement p hp e b n s E).source ∧
           (v.2 ≤ 0 → fullOuterSeamPantsReplacement p hp e b n s E q = B (F v)) ∧
           (0 ≤ v.2 → fullOuterSeamPantsReplacement p hp e b n s E q = B v) := by
-  obtain ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, hJ, hstraight, _, hdata⟩ :=
-    exists_actual_rimPatch_straight_branches_with_positive_jacobian p hp e b n s E h₀ h₁
+  obtain ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, hJ, hstraight, _, hdata, _, _⟩ :=
+    exists_actual_rimPatch_straight_branches_with_edge_neighborhoods p hp e b n s E h₀ h₁
       hl hLU hu hreg hη hηv hzl hzu hcore hR
   exact ⟨B, F, A, Z, d, c, hlA, hAL, hUZ, hZu, hd, hdR, hc, hJ, hstraight, hdata⟩
 
