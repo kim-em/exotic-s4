@@ -14,7 +14,22 @@ marking, so the same complementary prefoam tests all replacements
 
 @[expose] public noncomputable section
 
-namespace ExoticS4.Gl2.Blanchet.MarkedWebSewing
+namespace ExoticS4.Gl2.Blanchet
+
+namespace WebPrefoam
+
+variable {W : BicoloredWeb} (F : WebPrefoam W)
+
+/-- Replace the facets filling a fixed ordered cut boundary
+(BHPW l.489–502). -/
+abbrev withCutSurfaces
+    (S : (red : Bool) → FacetSurface ((F.corners red).Boundary F.BindingCircle))
+    (d : (S false).Component → ℕ) : WebPrefoam W :=
+  { F with surface := S, dots := d }
+
+end WebPrefoam
+
+namespace MarkedWebSewing
 
 open WebPrefoam.MarkedBoundary
 
@@ -83,4 +98,26 @@ theorem webPrefoamWithLeft_blueCornersCompatible (d : (S false).Component → �
     (H : WebPrefoam D.outputWeb) (hH : (D.webPrefoam h).BlueCornersCompatible H) :
     (D.webPrefoamWithLeft h S d).BlueCornersCompatible H := hH
 
-end ExoticS4.Gl2.Blanchet.MarkedWebSewing
+variable (d : (S false).Component → ℕ)
+  (H : WebPrefoam D.outputWeb) (hH : (D.webPrefoam h).BlueCornersCompatible H)
+
+/-- The same complementary prefoam on the input web is compatible with
+each cut-surface replacement. The exterior and the closing test
+supply its surfaces (BHPW l.478–487, l.616–627, l.728–774). -/
+theorem complementaryPrefoam_compatible_withCutSurfaces :
+    (F.withCutSurfaces S d).BlueCornersCompatible (D.complementaryPrefoam h H hH) :=
+  D.complementaryPrefoam_blueCornersCompatible h H hH
+
+/-- Moving the exterior into the closing test gives the same binding
+circles for every replacement of the input cut surfaces. This includes
+components assembled from interval bindings (BHPW l.478–487, l.489–502, l.616–627, l.728–774). -/
+def complementaryClosedBindingEquivWithLeft :
+    ((D.webPrefoamWithLeft h S d).closedWebComposite H
+      (D.webPrefoamWithLeft_blueCornersCompatible h S d H hH)).Binding ≃
+      ((F.withCutSurfaces S d).closedWebComposite (D.complementaryPrefoam h H hH)
+        (D.complementaryPrefoam_compatible_withCutSurfaces h S d H hH)).Binding :=
+  D.complementaryClosedBindingEquiv h H hH
+
+end MarkedWebSewing
+
+end ExoticS4.Gl2.Blanchet

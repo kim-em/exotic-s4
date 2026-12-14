@@ -127,4 +127,10 @@ def closedBindingEquiv (positive : Bool) (H : WebPrefoam (sewing positive).outpu
           (compatible positive) H hH)).Binding :=
   (sewing positive).complementaryClosedBindingEquiv (compatible positive) H hH
 
+/-- The whole-circle join has no marked sewing intervals in either color
+(BHPW l.504–513, l.616–627). -/
+theorem sewingInterval_isEmpty (positive red : Bool) :
+    IsEmpty ((sewing positive).sewing red).Interval := by
+  cases red <;> exact ⟨fun a => a.elim⟩
+
 end ExoticS4.Movie.TubeCircleJoin
