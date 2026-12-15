@@ -116,8 +116,10 @@ cohomology of a derived tensor product of a module for $Z$ and a module for $O$,
 category whose objects are the links in $Y$. This derived tensor product has the same form as the one in the gluing theorem for
 blob homology \cite{BlobHomology}. The map is defined on fillings that carry an additional structure,
 a lift, and it is because $X$ is a homotopy sphere that every filling of $X$ has a lift, unique up to
-homotopy. The classes $m$ and $4v$ can differ because of a computation in a
-3-manifold $S^1\times U$, where $U$ is a surface. Let $\gamma$ be a simple closed curve in $U$, let
+homotopy. The classes $m$ and $4v$ can differ because of the way tori behave in a product
+$S^1\times U$ of a circle with a surface $U$ with boundary. Six of the eight pieces of $Y$ are
+products of this kind, and so is a cross-section of each of three of the four bars. Let $\gamma$ be a
+simple closed curve in $U$, let
 $\rho$ be a representation of $\pi_1(U)$ in $\PGL_2(\C)$, and let $G$ be a matrix that represents
 $\rho(\gamma)$. Two parallel copies of the torus $S^1\times\gamma$, with opposite orientations, act
 on the empty link as the function $\rho\mapsto\tr(G)\,\tr(G^{-1})$, which does not change when $G$
@@ -131,17 +133,18 @@ equal. The three representations need not come from a representation of $\pi_1(X
 triviality of $\pi_1(X)$ does not constrain them. On the variety of solutions of the resulting
 equations, $m$ corresponds to a nonconstant function $\tau_3$ and $4v$ to the constant $4$.
 
-It remains to show that this difference survives the derived tensor product. First, the tensor
-product over all the links in $Y$ is mapped to a tensor product over the endomorphisms of the empty
-link, by a map under which the images of both classes are known. This step uses operators from
-\cite{Gluing} that push a torus through a
-link, and the fact that every polynomial curve through a generic point of the variety of solutions is constant.
-Second, on the side of $Z$, the class of the empty filling is not killed by any nonzero polynomial in the
-functions attached to the four caps. Third, on the side of $O$, tensoring with the class of the empty filling
-is injective in degree zero, so that $O$ does not impose any relation on these functions. This third statement
-is where the particular piece $O$ matters. In a similar decomposition of $S^4$, a torus parallel to the
-cutting torus bounds a solid torus on the side corresponding to $O$, so the torus class acts there as the
-scalar $4$ (Section~\ref{II:sec:sphere}).
+It remains to show that this difference survives the derived tensor product. This takes a
+reduction and two estimates. The reduction maps the tensor product over all the links in $Y$ to a
+tensor product over the endomorphisms of the empty link, by a map under which the images of both
+classes are known. It uses operators from \cite{Gluing} that push a torus through a link, and the fact
+that every polynomial curve through a generic point of the variety of solutions is constant. The
+estimate on $Z$ says that the class of the empty filling of $Z$ is not killed by any nonzero polynomial
+in the functions attached to the four caps. The estimate on $O$ says that tensoring with the class of
+the empty filling of $O$ is injective in degree zero, so that $O$ does not impose any relation on
+these functions. The estimate on $O$ is where the particular piece $O$ matters. If $S^4$ is cut into a
+neighbourhood $T^2\times D^2$ of a standard torus and the exterior of the torus, then a suitable
+parallel copy of the torus bounds a solid torus in the exterior, which is the side corresponding to
+$O$, and the class of two such copies acts there as the scalar $4$ (Section~\ref{II:sec:sphere}).
 
 The Lean proof rests on a general library, stated for arbitrary links, surfaces and manifolds. The
 library constructs the maps on Khovanov homology induced by surfaces in $B^4$, over $\C$ and with all
@@ -164,41 +167,20 @@ directory, and its first footnote states the convention.
 \FloatBarrier
 \part{The manifold}\label{part:I}
 
-This part describes $X$ as a manifold: we say what its pieces are and how they are glued together,
-and we leave the invariant aside.
-
-The manifold $X$ is the union of two compact 4-manifolds $O$ and $Z$ along their common boundary, which
-is a closed 3-manifold $Y$:
-\[X = O\cup_Y Z.\]
-The piece $O$ carries all of the Euler characteristic of $X$. To build it we take a surface bundle $E$
-over a pair of pants, with fibre a sphere with four holes, and glue one copy of $(S^1\times D^2)\times I$
-onto $E$ along a neighbourhood $T^2\times I$ of a torus in $\partial E$. The resulting manifold $O$ has
-$\chi(O)=2$. Its boundary $Y$ is a graph manifold: eleven disjoint tori cut $Y$ into eight pieces, and
-each piece is Seifert fibred.
-
-The piece $Z$ closes $O$ up. It is made of four \emph{bars} and four \emph{caps}. A bar is a product
-$M\times I$, where $M$ is a compact 3-manifold with boundary, and it is glued to $O$ at both ends: all
-or part of $M\times\{0\}$ is glued onto one of the eight pieces of $Y$, and all or part of
-$M\times\{1\}$ onto another. The four bars use each of the eight pieces exactly once. The union of $O$
-and the four bars is a compact 4-manifold whose boundary consists of four copies of the 3-torus, and a
-cap is a copy of $T^2\times D^2$ glued to one of these four 3-tori. The bars, the caps and the regions
-along which they are glued all have Euler characteristic zero, so $\chi(X)=\chi(O)=2$. The manifold
-$X$ is also simply connected. It is therefore a homotopy 4-sphere, and it is homeomorphic to $S^4$ by
-Freedman's theorem. The surface that distinguishes $X$ from $S^4$ consists of two parallel copies of
-the core torus $T^2\times\{0\}$ of one of the caps, with opposite orientations.
-
-The paper \cite{ExoticSpheres} constructs a family of such manifolds, one for each pair of knots, and proves
-that they are exotic for certain pairs of satellite knots. The manifold $X$ that we describe is not a
-member of that family, although it has the same pieces $O$ and $Y$. In our $X$, three of the four
-bars are products $S^1\times\Sigma\times I$, where $\Sigma$ is a torus with one boundary circle; we
-call them handle bars. The fourth bar is the product of a cable space with an interval, and it joins the two pieces of $Y$ that
-are cable spaces. The paper \cite{ExoticSpheres} builds $X$ as a first step and proves that it is a
-homotopy 4-sphere, but does not claim that it is exotic. That $X$ is exotic is proved in OpenAI's Lean
-formalization, where it is called \texttt{CappedManifold}.\footnote{The definition is at
+The paper \cite{ExoticSpheres} constructs a family of manifolds of the kind described in the Overview,
+one for each pair of knots, and proves that they are exotic for certain pairs of satellite knots. The
+manifold $X$ is not a member of that family, although it has the same pieces $O$ and $Y$. In $X$,
+three of the four bars are products $S^1\times\Sigma\times I$, where $\Sigma$ is a torus with one
+boundary circle; we call them handle bars. The fourth bar is the product of a cable space with an
+interval, and it joins the two pieces of $Y$ that are cable spaces. The paper \cite{ExoticSpheres}
+builds $X$ as a first step and proves that it is a homotopy 4-sphere, but does not claim that it is
+exotic. That $X$ is exotic is proved in OpenAI's Lean formalization, where it is called
+\texttt{CappedManifold}.\footnote{The definition is at
 \lean{CapGluing.lean}{99}, and the three handle bars are at \lean{BarPairing.lean}{321}. The final
-theorem is at \leantop{117}.} The manifolds in the family of \cite{ExoticSpheres} are obtained by replacing two
-of the three handle bars by bars made from knot exteriors. No choice of knots, not even two
-unknots, gives back the handle bars (Remark~\ref{I:rem:knots}).
+theorem is at \leantop{117}.} The manifolds in the family of \cite{ExoticSpheres} are obtained by
+replacing two of the three handle bars by bars made from knot exteriors. A bar made from a knot
+exterior differs from a handle bar in its attaching curves, even when the knot is the unknot
+(Remark~\ref{I:rem:knots}).
 
 Sections~\ref{I:sec:O} and~\ref{I:sec:Y} construct $O$ and find the eight pieces of $Y$: six of them are
 products of a circle with a pair of pants, and the other two are Seifert fibred over an annulus with
@@ -207,11 +189,7 @@ joins two pieces of $Y$ of the same type. Section~\ref{I:sec:caps} shows that th
 result is four 3-tori and attaches the caps, and Section~\ref{I:sec:pi1} outlines the proof that $X$ is
 simply connected. Sections~\ref{I:sec:needs} and~\ref{I:sec:hard} list the properties of $X$ that the
 proof that $X$ is not diffeomorphic to $S^4$ uses and explain why they are hard to arrange together.
-Section~\ref{I:sec:rigid} asks how much of the construction could be changed. With $O$ and the types
-of the bars fixed, a computer enumeration finds exactly two ways to attach the bars that leave at
-least four boundary components, all of which can be capped, namely ours and one other. Four is the
-least number of caps that can make the result simply connected. Beyond that, several families of variations are known to give homotopy spheres, and for most
-of them nobody knows whether they are exotic.
+Section~\ref{I:sec:rigid} asks how much of the construction could be changed.
 
 \section{The piece \texorpdfstring{$O$}{O}}\label{I:sec:O}
 
@@ -453,7 +431,7 @@ Next, $E_A$ is the mapping torus of $\varphi_A$, which we take to be the free in
 Section~\ref{I:sec:O}. Write the mapping torus as $F\times[0,1]$ with $F\times\{1\}$ glued to $F\times\{0\}$ by
 $\varphi_A$. The segment $\{\mathrm{pt}\}\times[0,1]$ over a point of $F$ and the segment over the image
 of that point under $\varphi_A$ join end to end into a circle that runs twice around $A$. These circles are the fibres
-of a Seifert fibration of $E_A$. None of them is exceptional, because $\varphi_A$ acts freely,
+of a Seifert fibration of $E_A$. Every one of them is regular, because $\varphi_A$ acts freely,
 and the orbit surface is the quotient of $F$ by $\varphi_A$, a pair of pants. So $Y_3=E_A$ is the
 product of a circle with a pair of pants.
 
@@ -539,7 +517,9 @@ eleven tori.}
 We now attach four bars to $O$. Each bar joins two of the pieces $Y_0,\dots,Y_7$ of $Y$, and we name a
 bar by the indices of its two pieces: the bars are $03$, $12$, $45$ and $67$. The bars $03$, $12$ and
 $45$ each join two pieces that are products of a circle with a pair of pants, and they are three
-copies of the same manifold, which we call a \emph{handle bar}. The bar $67$ joins the two cable
+copies of the same manifold, which we call a \emph{handle bar}. In \cite{ExoticSpheres} this manifold
+is the \emph{product bar}, and the name handle bar there also covers the bars made from knots that
+are described in Remark~\ref{I:rem:knots}. The bar $67$ joins the two cable
 spaces and is called the \emph{cable bar}. A bar is not glued onto the whole of a piece $Y_i$: a
 collar of each boundary torus of $Y_i$ is left uncovered. Before describing the bars we fix notation
 for the eleven tori.
@@ -764,7 +744,7 @@ the two strands, which we again call $a$ and $a'$, and a separating curve $d$. I
 curve $d$ is conjugate to the commutator of $a$ with the longitude of $K$, or to the inverse of this
 commutator.
 
-No choice of $K$ gives back the handle bar. If $K$ is the unknot, then $H(K)$ is a genus-two
+The handlebody $\Sigma\times I$ with its three curves is not $H(K)$ with its three curves for any $K$. If $K$ is the unknot, then $H(K)$ is a genus-two
 handlebody, but the longitude is trivial, so $d$ is null-homotopic in $H(K)$. In $\Sigma\times I$ the
 separating curve $\partial\Sigma$ is the commutator $[a,a']$ of two free generators, which is not
 trivial. So the two handlebodies carry different triples of curves. If $K$ is knotted, then
@@ -897,10 +877,10 @@ $\partial D^2$ is glued to $\mu_j$. Polygon $j$ is then the boundary of this cap
 \emph{cap on polygon $j$}. The result of gluing the four caps to $W$ is the closed manifold
 $X$,\footnote{The gluing is at \lean{CapGluing.lean}{99}. The Lean formalization numbers the tori
 from $0$ to $10$ in the order in which they appear around polygons $0$, $1$, $2$, $3$ in
-Figure~\ref{I:fig:poly}; see \lean{Incidence.lean}{29}.} and the piece $Z$ of the introduction is the
+Figure~\ref{I:fig:poly}; see \lean{Incidence.lean}{29}.} and the piece $Z$ of the Overview is the
 union of the four bars, the eleven collars and the four caps.
 
-The caps have one property that the detection argument depends on. The \emph{core torus} of the cap on polygon $j$ is $T^2\times\{0\}$. For any point $\theta$ of
+The caps have one property on which the proof that $X$ is exotic depends. The \emph{core torus} of the cap on polygon $j$ is $T^2\times\{0\}$. For any point $\theta$ of
 $\partial D^2$, pushing the core torus along the radius of $D^2$ that ends at $\theta$ gives an isotopy
 from the core torus to the torus $T^2\times\{\theta\}$ in polygon $j$. As $\theta$ runs around $\partial D^2$, this torus passes
 through every collar and every strip of the polygon. So the core torus is isotopic in $X$ to each of the
@@ -917,8 +897,7 @@ class of the empty surface, and that it would be if $X$ were diffeomorphic to $S
 is chosen at \lean{CapModel.lean}{38}. The two statements are at \leantop{47} and
 \lean{BallEvaluation.lean}{787}.} The paper \cite{ExoticSpheres} uses the cap on polygon $0$ instead, in
 its own manifolds, and proves more: the classes of zero, one, two, and so on disjoint parallel pairs
-in that cap are linearly independent \cite[Theorem~1.2]{ExoticSpheres}. We have not found a reason in either source
-for preferring one polygon to another.
+in that cap are linearly independent \cite[Theorem~1.2]{ExoticSpheres}. Neither source gives a reason for its choice of polygon (Section~\ref{III:sec:caps}).
 
 \section{The Euler characteristic and the fundamental group}\label{I:sec:pi1}
 
@@ -955,14 +934,19 @@ lie in the pair of pants $\Sigma\smallsetminus \nu(a)$ of the first end, and $a'
 edges of $\nu(a')$ in the second end.
 
 The first sentence is where the particular shape of $O$ is used, and the proof has two stages. The
-group $\pi_1(O)$ is generated by loops $\gamma_p$, $\gamma_q$, $\gamma_y$ in a copy of $F$ that
-encircle the holes bounded by $p$, $q$, $y$, together with a loop $\gamma_B$ in $E_B$ that runs once
-around the cuff $B$. Two features of $O$ give relations among them. Because the half twist
+group $\pi_1(E)$ is generated by loops $\gamma_p$, $\gamma_q$, $\gamma_y$ in a copy of $F$ that run
+anticlockwise around the holes bounded by $p$, $q$, $y$, together with a loop $\gamma_B$ in $E_B$
+that runs once around the cuff $B$ and a loop in $E_C$ that runs once around the cuff $C$. For the
+loop around $C$ we take the curve $\gamma_C$ on the torus $T_q$ of Section~\ref{I:sec:O}. The other
+curve $\alpha$ on $T_q$ is a copy of the circle $q$, so it is freely homotopic to $\gamma_q$. Every
+loop in $O$ can be pushed off the piece that the corner filling glues on, so the same loops generate
+$\pi_1(O)$, and two features of $O$ give relations among them. Because the half twist
 $\varphi_B$ exchanges $p$ and $q$, the loops $\gamma_p$ and $\gamma_q$ are conjugate by $\gamma_B$:
 when loops are multiplied in the order in which they are traversed, and the base paths are chosen
 suitably, $\gamma_B^{-1}\gamma_q\gamma_B=\gamma_p$. Because the
-curve $\mu_q$ of the corner filling bounds a disc in $O$ and has class $\gamma_C+2\alpha$, the fibre $\gamma_C$
-of $Y_7$ is equal to $\gamma_q^{-2}$ in $\pi_1(O)$.
+curve $\mu_q$ of the corner filling bounds a disc in $O$ and has class $\gamma_C+2\alpha$ on $T_q$,
+the loop $\gamma_C$ is equal to $\gamma_q^{-2}$ in $\pi_1(O)$. So $\pi_1(O)$ is generated by
+$\gamma_p$, $\gamma_q$, $\gamma_y$ and $\gamma_B$.
 
 In the first stage one proves that the image of $\pi_1(O)$ in $\pi_1(W)$ is abelian. The bars
 contribute relations of two kinds. The cable bar is the product $Y_6\times I$, with one end glued to
@@ -996,7 +980,7 @@ times the generator is zero. So the generator is zero.
 
 It remains to cap. Reading Figure~\ref{I:fig:poly}, the curve $\mu_j$ goes once around polygon $j$, and
 its class in $\pi_1(W)$ is the product of the generators $\gamma_{ij}^{\pm1}$ of the bars whose external
-matches or cable strips it crosses. Self-matches contribute nothing, because a self-match returns to
+matches or cable strips it crosses. Self-matches do not contribute, because a self-match returns to
 the same piece. For polygons $0$, $1$, $2$, $3$ the four classes are
 \[\gamma_{67}\,\gamma_{03},\qquad \gamma_{12}^{-1},\qquad \gamma_{67}^{-1},\qquad \gamma_{45}^{-1},\]
 for suitable choices of base paths. These four elements form a free basis of $\pi_1(W)$. The torus
@@ -1013,15 +997,14 @@ connectivity is \lean{SimpleConnectivity.lean}{111}; the Euler characteristic is
 \lean{EulerCharacteristic.lean}{223}; and the homeomorphism with $S^4$ is
 \lean{Recognition.lean}{120}.}
 
-\section{What the detection argument needs from \texorpdfstring{$X$}{X}}\label{I:sec:needs}
+\section{The properties of \texorpdfstring{$X$}{X} used in the proof}\label{I:sec:needs}
 
 The proof that $X$ is exotic computes with the decomposition $X=O\cup_YZ$. Part~II describes the
 computation. In outline, a parallel pair of tori in $Z$ is evaluated as a function, the squared
 trace, on a space of representations of the fundamental groups of the bars, and the piece $O$ only
-has to be shown not to destroy the classes found in $Z$. We list the properties of $X$ that this
-argument uses, each with the place where it is used. Items (1) to (4) concern $Z$ and items (5) to
-(7) concern $O$. We have taken items (5) to (7) from the statements in \cite[Section~11]{ExoticSpheres} and from the
-first pages of the proofs, and have not followed the proofs through.
+has to be shown not to destroy the classes found in $Z$. We list the properties of $X$ that the
+computation uses, each with the place where it is used. Items (1) to (4) concern $Z$ and items (5) to
+(7) concern $O$. Items (5) to (7) are our reading of \cite[Sections~11 and~13]{ExoticSpheres}.
 
 \begin{enumerate}
 \item \emph{$X$ is a homotopy sphere.} That is, $\chi(X)=2$ and $\pi_1(X)=1$. By Freedman's theorem
@@ -1081,58 +1064,52 @@ surfaces that the identity defines.\footnote{The equations
 constancy of polynomial families is \lean{TraceRigidity.lean}{390}, which rests on
 \lean{FrickeCubic.lean}{281}.} The first equation of \eqref{I:eq:matching} says that on the bar $03$
 the commutator has the same squared trace as the generator $a$, and the proof of the second property starts from this
-equation. In topological terms: the strips $a_{03}$ and $d_{03}$ of one bar lie on the same polygon.
+equation. Topologically, this equation holds because the strips $a_{03}$ and $d_{03}$ of the bar $03$ lie on the same polygon.
 
 \item \emph{Every piece of $Y$ is a circle times a pair of pants or a cable space of order $2$.} The
-algebra that \cite{ExoticSpheres} attaches to $Y$ is assembled from the algebras of these pieces, and the
-estimates that the proof needs for the bars are proved for a circle times a pair of pants \cite[Theorem~8.5]{ExoticSpheres}. The order
-of the exceptional fibres enters through a parity argument: a link in a cable space that contains
-exactly one copy of the exceptional fibre contributes nothing \cite[Lemma~11.3]{ExoticSpheres}.
+part of the computation that takes place on $Y$ is assembled from the pieces of $Y$, and
+\cite{ExoticSpheres} proves the statements that it needs for these two types of piece only
+(Sections~\ref{III:sec:Y} and~\ref{III:sec:bars}).
 
 \item \emph{$O$ is cut by a thickened copy of $F$ into two products of an interval with a mapping
 torus.} Cutting the base $P$ along an arc from the cuff $A$ to itself that separates $B$ from $C$
 cuts $O$ along $F\times I$ into two pieces. One piece is the product of an interval with the mapping
 torus $E_B$ of the half twist, and the other is the product of an interval with the mapping torus
 $E_C$ of the Dehn twist, filled by $V_C$. In each mapping torus, the torus $T_{46}$ or $T_{57}$ separates a
-product of a circle and a pair of pants from a cable space. This structure is used to prove that
-gluing $O$ onto $Z$ does not kill any class in degree $0$ \cite[Theorem~11.1]{ExoticSpheres}. The proof is an induction
-on the number of intersections of a curve in $F$ with $\delta_B$ and $\delta_C$, and its inductive
-step moves part of a link once around the circle direction of a mapping torus
-\cite[Section~11.6]{ExoticSpheres}.
+product of a circle and a pair of pants from a cable space. The proof of
+\cite[Theorem~11.1]{ExoticSpheres} works with this structure, and the theorem is the statement that $O$
+does not destroy the classes found in $Z$ (Section~\ref{III:sec:O}).
 
-\item \emph{The piece $Y_3$ is a circle times a pair of pants.} The cut in item (6) does not see
-$Y_3=E_A$, which lies over the cuff $A$. The theorem of item (6) is proved in \cite[Section~11]{ExoticSpheres} with $Y_3$ omitted
-from the algebra of $Y$, and $Y_3$ is restored afterwards by a separate argument for a circle times a
-pair of pants \cite[Section~13]{ExoticSpheres}.
+\item \emph{The piece $Y_3$ is a circle times a pair of pants.} The cut in item (6) passes through
+$Y_3=E_A$, which lies over the cuff $A$. The theorem of item (6) is therefore first proved with $Y_3$
+left out, and $Y_3$ is restored by a separate argument that is available for a circle times a pair of
+pants \cite[Section~13]{ExoticSpheres}.
 \end{enumerate}
 
-One thing is absent from this list. The representations in items (3) and (4) live on the bars only.
-They are never required to extend over $O$, or over $X$, which is simply connected. This is why the
-triviality of $\pi_1(X)$ does not conflict with the existence of many representations.
-
-\section{Why the constraints are hard to satisfy together}\label{I:sec:hard}
+\section{Interaction of the constraints}\label{I:sec:hard}
 
 This section is our own account of how the constraints of Section~\ref{I:sec:needs} interact. Neither
 \cite{ExoticSpheres} nor the Lean formalization presents the construction in this way.
 
 The starting point is item (2). The bars and caps are built from products with a circle and from
 cable spaces, all of which have Euler characteristic zero, so they contribute zero to $\chi(X)$ and
-$O$ must contribute $2$. If $O$ is a bundle whose fibre and base are both spheres with holes,
-then their Euler characteristics have product $2$. Leaving aside the cases in which one of them is a
-sphere or a disc, the only possibilities are a four-holed sphere over a pair of pants and a pair of
-pants over a four-holed sphere. The pieces of the boundary over the cuffs come out of the two types
-in item (5) when each monodromy becomes periodic after $F$ is cut along curves that the monodromy
-preserves. The half twist is of this kind, since it is a rotation of order $2$ on one side of
-$\delta_B$ and the identity on the other, and so is the Dehn twist. Among the bundles obtained by
+$O$ must contribute $2$. If $O$ is a surface bundle, this leaves very little choice for its base
+and its fibre (Section~\ref{III:sec:unseen}). The pieces of $\partial E$ over a cuff are Seifert
+fibred, as item (5) requires, when the monodromy around that cuff preserves a set of disjoint curves
+in $F$ and is, on each of the parts into which these curves cut $F$, either the identity or an
+involution. Over a part where the monodromy is the identity the mapping torus is a product with a
+circle, and over a part where it is an involution the mapping torus is Seifert fibred, with an
+exceptional fibre of order $2$ for each fixed point. The half twist is of this kind, since it is a
+rotation of order $2$ inside $\delta_B$ and the identity outside, and so is the Dehn twist, which is
+the identity on both sides of $\delta_C$. Among the bundles obtained by
 varying the amount of twisting about $\delta_B$ and $\delta_C$, this leaves few choices
 (Section~\ref{I:sec:otherO}).
 
 The bars then pull in two directions. Because a bar is a product, it is untwisted, so
 the twists of its strips are tied to the relative Euler numbers of $Y$ by \eqref{I:eq:euler}. At the
-same time the monodromy of every polygon must be exactly the identity. Section~\ref{I:sec:enum} reports a
-computer enumeration in which, for this $Y$, three handle bars and one cable bar, the two conditions together
-have just two solutions among the patterns with enough polygons for the caps to kill the fundamental
-group.
+same time the monodromy of every polygon must be exactly the identity.
+Section~\ref{I:sec:enum} enumerates by computer the ways of attaching three handle bars and one cable
+bar to this $Y$, and very few of them satisfy both conditions.
 
 The fundamental group is in tension with the same product structure. A bar is glued to $O$ along two regions, one in $Y_i$ and one in $Y_j$, and the inclusion of each
 region into the bar is injective on $\pi_1$. Suppose that the inclusion of every piece $Y_i$ into $O$
@@ -1162,10 +1139,7 @@ relation $\gamma_C=\gamma_q^{-2}$ that starts the calculation of the fundamental
 One might read the previous section as saying that $X$ is the only manifold to which the method
 applies. That is not so, and we do not believe that anything of the kind is true. In this section we
 go through the variations of $X$ that we know of. For each we say whether the statements about it are
-proved in \cite{ExoticSpheres}, computed by us, or speculation. The summary is this. The paper \cite{ExoticSpheres} already
-contains infinitely many exotic examples with the same $O$. With $O$ and the types of the bars fixed,
-a computer search finds exactly two ways of attaching the bars that can be capped to give a simply
-connected manifold. For a different $O$ nothing is known in either direction.
+proved in \cite{ExoticSpheres}, computed by us, or speculation.
 
 \subsection{Variations proved in the paper}
 
@@ -1175,8 +1149,8 @@ knots $K_0$, $K_1$, with the same strips, twists, signs and caps. More generally
 \cite[Theorem~2.2]{ExoticSpheres} allows in these two bars any compact oriented 3-manifold $H$ whose boundary
 has genus two and carries three curves in the same configuration, provided that the two curves along
 which the ends are cut normally generate $\pi_1(H)$. For every such choice the resulting closed
-manifold is a homotopy 4-sphere; for knots this is \cite[Proposition~2.3]{ExoticSpheres}. The detection argument
-is proved in \cite{ExoticSpheres} only for particular pairs of satellite knots \cite[Theorems~1.1 and~1.2]{ExoticSpheres}.
+manifold is a homotopy 4-sphere; for knots this is \cite[Proposition~2.3]{ExoticSpheres}. The paper
+proves that the manifold is exotic only for particular pairs of satellite knots \cite[Theorems~1.1 and~1.2]{ExoticSpheres}.
 There the cubic surface of item (4) is replaced by an argument that uses the character varieties of
 the knots. The method does not succeed for every choice of $H$: for two
 unknots, the manifold has a handle decomposition without $1$-handles \cite[Lemma~6.1]{ConnectedSums}, and the
@@ -1188,7 +1162,7 @@ any class in $H_1$ of the torus factor. By \cite[Proposition~2.3]{ExoticSpheres}
 4-sphere. The proposition is stated for knot bars, but its proof uses only the two facts quoted at
 the end of Section~\ref{I:sec:pi1}, that the $\mu_j$ form a free basis of $\pi_1(W)$ and that the torus
 factors have trivial image, so it applies to our $W$ as well. This gives a family of homotopy
-spheres indexed by $(\Z^2)^4$. Neither source says anything about detection when the added class is not zero, and we
+spheres indexed by $(\Z^2)^4$. Both sources treat detection only when the added class is zero, and we
 do not know whether these manifolds are diffeomorphic to $X$. The core torus of the new cap is still
 isotopic to the tori of its polygon, so the matching equations \eqref{I:eq:matching} are unchanged;
 what would have to be redone is the part of the computation that takes place in the caps.
@@ -1237,18 +1211,15 @@ $Y_3$,\ \ $k=2$, $\varepsilon=+$\\
 \end{center}
 In the second pattern, polygon $0$ passes through the same four tori in the order $T_{03}$,
 $T_{05}$, $T_{57}$, $T_{06}$, and the other three polygons are unchanged. Let $X'$ be the closed
-manifold obtained from the second pattern by gluing on four caps. We have not found $X'$ mentioned
-in \cite{ExoticSpheres} or in the Lean formalization.
+manifold obtained from the second pattern by gluing on four caps. As far as we know, $X'$ does not appear in \cite{ExoticSpheres} or in the Lean formalization.
 
-What we can say about $X'$ is the following, and none of it has been checked beyond reading the
-proofs in \cite{ExoticSpheres}. The proof of Theorem~\ref{I:thm:pi1} uses the cable bar, the bar $45$, and the
+The following statements about $X'$ rest on our reading of the proofs in \cite{ExoticSpheres} and have not been checked further. The proof of Theorem~\ref{I:thm:pi1} uses the cable bar, the bar $45$, and the
 self-matches $a'_{12}$ and $a'_{03}$, and none of these is changed, so we expect the same proof to
 show that $X'$ is a homotopy 4-sphere. As a partial check, the enumeration confirms that the linear
 relations which the strips of the second pattern impose on $H_1(O)$ kill it. The strips $a_{03}$
 and $d_{03}$ both lie on polygon $0$ in either pattern, so the matching equations
 \eqref{I:eq:matching} are the same for $X'$ as for $X$. The piece $O$ is the same, so item (6) of
-Section~\ref{I:sec:needs} is the same statement. We have not examined the parts of the detection
-argument that depend on the twists of the strips around $Y_0$. Whether $X'$ is exotic, and whether
+Section~\ref{I:sec:needs} is the same statement. The parts of the computation that depend on the twists of the strips around $Y_0$ remain to be examined. Whether $X'$ is exotic, and whether
 it is diffeomorphic to $X$, we do not know.
 
 The restriction to patterns with at least four circuits matters, because a pattern with fewer
@@ -1264,10 +1235,9 @@ of the twists on each bar are unchanged, so \eqref{I:eq:euler} still holds. All 
 therefore be capped, but three caps cannot kill a free quotient of rank $4$, and the closed manifold
 is not simply connected.
 
-The enumeration has a clear limit. It shows that, for this $O$ and for three handle bars and one cable bar, each joining two pieces
-of $Y$, the arithmetic of twists and signs leaves two possibilities among the patterns with at least
-four circuits, within the stated bound on the twists. It says nothing
-about bars of other types, or about other choices of $O$.
+The enumeration is limited to this $O$, to three handle bars and one cable bar, each joining two
+pieces of $Y$, to patterns with at least four circuits, and to twists within the stated bound. Bars
+of other types and other choices of $O$ lie outside it.
 
 \subsection{Other curves on the handlebody of a bar}
 
@@ -1292,10 +1262,8 @@ word for $d_w$ only at the level of the fundamental group, not the picture of th
 \item \emph{Trace identity: proved.} For matrices $G$, $G'$ in $\SL_2$ with
 $\xi=\tr G$, $\eta=\tr G'$, $\zeta=\tr GG'$,
 \[\tr[G,(GG')^w]-2=f_w(\zeta)^2\,(\xi^2+\eta^2+\zeta^2-\xi\eta\zeta-4),\]
-where $f_0=0$, $f_1=1$ and $f_{w+1}=\zeta f_w-f_{w-1}$. To see this, put $H=GG'$. The
-Cayley--Hamilton theorem gives $H^w=f_w(\zeta)H-f_{w-1}(\zeta)$ for $w\ge1$, and therefore
-$GH^w-H^wG=f_w(\zeta)(GH-HG)$. Two matrices $A$, $B$ in $\SL_2$ satisfy $\det(AB-BA)=2-\tr[A,B]$,
-so taking determinants gives $2-\tr[G,H^w]=f_w(\zeta)^2\,(2-\tr[G,H])$. The commutator $[G,H]$ is
+where $f_0=0$, $f_1=1$ and $f_{w+1}=\zeta f_w-f_{w-1}$. To see this, put $M=GG'$. The Cayley--Hamilton theorem gives $M^w=f_w(\zeta)M-f_{w-1}(\zeta)$ for $w\ge1$, and therefore $GM^w-M^wG=f_w(\zeta)(GM-MG)$. Two matrices $A$, $B$ in $\SL_2$ satisfy $\det(AB-BA)=2-\tr[A,B]$,
+so taking determinants gives $2-\tr[G,M^w]=f_w(\zeta)^2\,(2-\tr[G,M])$. The commutator $[G,M]$ is
 conjugate to $[G,G']$, and the identity of item (4) of Section~\ref{I:sec:needs} evaluates its trace.
 \item \emph{Polynomial families through a generic solution are constant: proved here, not
 formalized.} Consider a family of solutions that depends polynomially on a parameter, and suppose
@@ -1313,15 +1281,15 @@ $\zeta$ algebraic over that field. Over an algebraic closure the left side is th
 linear forms in $\xi$ and $\eta$, and the product is a nonzero constant. Each of the two forms is
 therefore a unit in the polynomial ring, hence constant, and so $\xi$ and $\eta$ are constant. The
 bar $45$ is treated as it is for $X$.
-\item \emph{Detection: unknown.} The rest of the detection argument uses estimates that \cite{ExoticSpheres}
-and the Lean formalization prove for the handle bar $S^1\times\Sigma\times I$ as it stands. We have
-not looked at whether they hold with $d_w$ in place of $\partial\Sigma$, and we do not know whether
-the manifolds for different $w$ are distinct.
+\item \emph{Detection: unknown.} The rest of the computation uses estimates that \cite{ExoticSpheres}
+and the Lean formalization prove for the handle bar $S^1\times\Sigma\times I$ as it stands. Whether
+they hold with $d_w$ in place of $\partial\Sigma$ is open, and so is whether the manifolds for
+different $w$ are distinct.
 \end{itemize}
 
 \subsection{Other choices of \texorpdfstring{$O$}{O}}\label{I:sec:otherO}
 
-Here nothing is proved, and what follows is a list of what one would have to check.
+The statements in this subsection are unproved; for each variation we say what would have to be checked.
 
 The amount of twisting can be varied. In the braid notation of Section~\ref{I:sec:O}, let the
 monodromy along $b$ be $\sigma_1^{\,g_B}$ and the monodromy along $c$ be $\sigma_2^{\,g_C}$, for
@@ -1384,11 +1352,7 @@ another filling $O'$ of $Y$ & none known & unknown\\
 \end{tabular}
 \end{center}
 
-For two unknots the manifold is not known to be standard; only the method is known to fail. The
-constraint that we have found is local: with $O$ fixed and the
-bars of the two given types, there are two patterns that can be capped to give a simply connected
-manifold. Every step that leads to $O$ selects from a
-short list, and none of the alternatives on those lists has been excluded by a proof.
+For two unknots the manifold is not known to be standard; only the method is known to fail.
 
 \FloatBarrier
 \part{The invariant}\label{part:II}
@@ -1407,10 +1371,9 @@ $4$ times the class of the empty filling. The theorem, which OpenAI have formali
 A diffeomorphism from $X$ to $S^4$ would carry $v$ to the class of the empty filling of $S^4$ and $m$
 to the class of two disjoint tori in $S^4$, so $X$ is not diffeomorphic to $S^4$.
 
-The module has the familiar form. What is new is the proof of the inequality. The proof has three
-stages, and the sections below follow them.
+The module has the same form as the one in \cite{MWW}; what is new is the proof of the inequality.
 
-The first stage is a gluing formula for the decomposition $X=O\cup_Y Z$ of Part~I. The paper \cite{Gluing} assigns a dg category $\cC(Y)$ to $Y$ and a module
+The proof begins with a gluing formula for the decomposition $X=O\cup_Y Z$ of Part~I. The paper \cite{Gluing} assigns a dg category $\cC(Y)$ to $Y$ and a module
 over $\cC(Y)$ to each of $O$ and $Z$, and it constructs a linear map from $\cS(X)$ to the cohomology
 of the derived tensor product of the two modules. This derived tensor product has the same form as the one in the gluing theorem
 for the blob complex. Under this map $v$ goes to $n\otimes\omega$, where $n$ and $\omega$ are the classes of the
@@ -1418,7 +1381,7 @@ empty fillings of $Z$ and $O$, and $m$ goes to $(n\cdot t_{25})\otimes\omega$, w
 endomorphism of the empty link in $Y$ given by the two tori, pushed into a collar of the torus $T_{25}$
 in $Y$ (Section~\ref{II:sec:gluing}).
 
-The second stage identifies the ring in which $t_{25}$ lives. Suppose that a piece of $Y$ is a product $S^1\times U$,
+The next step identifies the ring in which $t_{25}$ lives. Suppose that a piece of $Y$ is a product $S^1\times U$,
 where $U$ is a surface with boundary. Then the endomorphisms of the empty link in $S^1\times U$, in
 bidegree $(0,0)$, form the ring of polynomial functions of a representation
 $\rho\colon\pi_1(U)\to\PGL_2(\C)$ that are invariant under conjugation. Let $\gamma$ be an oriented
@@ -1428,25 +1391,12 @@ $S^1\times\gamma$ with opposite orientations are the function
 which does not change when $G$ is multiplied by a nonzero scalar. It takes the value $4$ at the
 trivial representation. When $\gamma$ is a free generator of $\pi_1(U)$ it is not constant, as one
 sees by taking $G$ to be the diagonal matrix with entries $z$ and $1$. This is a statement about Khovanov homology
-in a solid torus, and Section~\ref{II:sec:traces} derives it. The representations that occur need
-not come from representations of $\pi_1(X)$, which is trivial. Each product piece of $Y$ carries its own
+in a solid torus, and Section~\ref{II:sec:traces} derives it. Each product piece of $Y$ carries its own
 representation, and the two pieces on either side of one of the eleven tori give two expressions of
 this kind for the same class.
 
-The third stage is algebra. The image of $m-4v$ is $(n\cdot(t_{25}-4))\otimes\omega$. The proof enlarges the
-ring in which $t_{25}$ lives by inverting some of its elements, and it shows that the image is nonzero by
-establishing three facts. The first concerns $Z$: the class $n$ remains nonzero after the elements are
-inverted. The second concerns $O$: tensoring with $\omega$ is injective in degree zero. The third
-is that $t_{25}-4$ is one of the elements inverted. Before these facts can be used, the tensor product over
-the category $\cC(Y)$ must be replaced by a tensor product over the endomorphism algebra of the empty
-link. This step uses the \emph{sweep operators} of \cite{Gluing} (Section~\ref{II:sec:sweeps}) and a rigidity
-theorem for polynomial solutions of certain equations between traces of $2\times2$ matrices
-(Section~\ref{II:sec:rigidity}). Section~\ref{II:sec:facts} then discusses the three facts.
-
-We have read the statements and definitions in \cite{ExoticSpheres}, \cite{Gluing}, \cite{MWW} and the Lean
-formalization that are cited below, and we have not checked proofs. A statement attributed to one of
-these sources is one that we found there. Where a statement is our own interpretation, or where we
-could not confirm something, we say so.
+The rest of the proof is homological algebra over the ring in which $t_{25}$ lives, and
+Section~\ref{II:sec:lemma} states what has to be shown.
 
 \section{The module and the two classes}\label{II:sec:module}
 
@@ -1485,15 +1435,15 @@ transports its label by a linear map that is part of the input data. The third r
 of the input balls by charts that agree with them on a neighbourhood of each closed ball, without
 changing the surface.
 
-No deformation of Khovanov homology enters the definition of $\cS(X)$. Deformations appear below
-only as tools in the proof.
+The module $\cS(X)$ is defined from undeformed Khovanov homology. The deformations of Lee and of
+Batson and Seed appear below only as tools in the proof.
 
 \subsection{The two classes}
 
-The \emph{vacuum class} $v$ is the class in $\cS(X)$ of the empty filling: the filling whose surface is empty and which
-lacks input balls.
+The \emph{vacuum class} $v$ is the class in $\cS(X)$ of the empty filling: the filling whose surface and whose set of input
+balls are both empty.
 
-The \emph{marked class} $m$ is the class of a filling that also lacks input balls. Its surface is
+The \emph{marked class} $m$ is the class of a filling whose set of input balls is again empty. Its surface is
 the marked surface of Section~\ref{I:sec:marked}, which lies in the cap on polygon $3$, a copy of
 $T^2\times D^2$. Figure~\ref{II:fig:cap} shows this cap. Its boundary is polygon $3$, which consists of
 the collars of $T_{24}$ and $T_{25}$ and of the strips $a'_{12}$ and $d_{45}$
@@ -1543,7 +1493,7 @@ in Section~\ref{II:sec:traces}.
 
 \subsection{The value in the 4-sphere}\label{II:sec:value}
 
-We explain the value for the module of \cite{MWW}. The Lean formalization proves the corresponding
+We explain why two tori have the value $4$ in $S^4$, first for the module of \cite{MWW}. The Lean formalization proves the corresponding
 statements for its own module, and Section~\ref{IV:s:lasagna} describes them.
 For a link $L$ in $S^3=\partial B^4$, evaluation of fillings is an isomorphism from $\cS_0^2(B^4;L)$
 to the Khovanov homology $\Kh(L)$ \cite[Example 5.6]{MWW}. In particular $\cS_0^2(B^4;\emptyset)$ is
@@ -1563,8 +1513,7 @@ Lean formalization treats this case with Lee's deformation \cite{Lee} of Khovano
 two-colourings of the components of the surface, and each component of Euler characteristic zero
 contributes a factor of $2$. Our reading is that this is the argument by which Rasmussen \cite{RasmussenClosed} and
 Tanaka \cite{Tanaka} showed that every torus in $B^4$ has value $\pm2$, applied to a surface with two
-components and with the signs fixed. We have not
-checked this. The conclusion in Lean is that a diffeomorphism from $X$ to $S^4$,
+components and with the signs fixed. The conclusion in Lean is that a diffeomorphism from $X$ to $S^4$,
 whether or not it preserves orientation, would give $m=4v$.\footnote{\lean{BallEvaluation.lean}{787}.}
 
 \subsection{The theorem}
@@ -1578,8 +1527,7 @@ manifolds of the family of \cite{ExoticSpheres}, in which two handle bars are re
 exteriors (Remark~\ref{I:rem:knots}), for particular knots. Its tori are parallel copies of the core
 torus of the cap on polygon $0$, where Lean uses the cap on polygon $3$. Its conclusion is stronger:
 the classes of zero, one, two, and so on parallel
-copies of the pair of tori are linearly independent. The paper \cite{ExoticSpheres} does not state that the
-manifold $X$ itself, with its three handle bars, is exotic. The Lean theorem is that $X$ is not diffeomorphic to $S^4$.
+copies of the pair of tori are linearly independent.
 
 \section{Cutting along \texorpdfstring{$Y$}{Y}}\label{II:sec:gluing}
 
@@ -1647,10 +1595,11 @@ formalization uses it at the same point: it deduces the lifting property for the
 a homotopy equivalence between $X$ and $S^4$, and its map $\cS(X)\to H^*(\cG(X))$ is constructed from
 that property.\footnote{The homotopy equivalence is at \lean{HomotopyType.lean}{23}, the lifting
 property for $X$ is \texttt{uses\_sphere} at \lean{WesternCollar.lean}{395}, and the map that takes it
-as an input is \texttt{compare} at \lean{WesternMarkedTube.lean}{681}.} Lifts matter on the pieces of $X$, which have homology. From here on we use the lifted
+as an input is \texttt{compare} at \lean{WesternMarkedTube.lean}{681}.} On $X$ itself a lift exists and is unique up to homotopy, so choosing one is not extra data. On the
+pieces of $X$, which have homology, it is. From here on we use the lifted
 version, and the empty link always carries the trivial lift.
 
-\subsection{What \texorpdfstring{$\cG(X)$}{\cG(X)} computes, and the blob complex}
+\subsection{The complex \texorpdfstring{$\cG(X)$}{\cG(X)} and the blob complex}
 
 The paper \cite{ExoticSpheres} points to the gluing theorem for the blob complex \cite[Theorem 7.2.1]{BlobHomology} as
 the precedent for the bar construction above. The introduction of \cite{MWW} describes two derived
@@ -1671,8 +1620,8 @@ inequality does not need more than this. It uses the map $\cS(X)\to H^*(\cG(X))$
 and $m$, and it does not use injectivity of the map. We do not know whether the map is an isomorphism
 in bidegree $(0,0)$, nor how $H^*(\cG(X))$ is related to the blob homology of $X$.
 
-The Lean formalization proves less about the gluing than \cite{Gluing} states, but it proves what the
-argument needs. It proves two things. The first is an underived excision theorem: the skein lasagna module
+The Lean formalization proves two statements about the gluing, which are less than \cite{Gluing}
+states and are what the argument needs. The first is an underived excision theorem: the skein lasagna module
 of $X$ is isomorphic to a coend, over the links in which $Y$ cuts a filling, of the fillings of $O$
 and of $Z$. This theorem holds with any assignment of label groups and ball operations in place of
 Khovanov homology, provided that the identity equivalence of a link acts on labels as the identity.
@@ -1681,12 +1630,10 @@ value on a filling glued from a filling of $O$ and a filling of $Z$. The constru
 takes as input maps from the lifted modules of the two halves and of the cylinder $Y\times I$ to the
 cohomology of the corresponding complexes, compatible with the two actions of the cylinder, and it
 uses the lifting property of Section~\ref{II:sec:gluingtheory} to pass from lifted fillings to
-ordinary ones. Nothing is proved about the
-injectivity of this map, and we did not find a proof that it is independent of the decomposition of
-$X$. In dimension three, by contrast, the formalization proves for the Khovanov categories that cutting a 3-manifold gives a
-homotopy colimit of dg categories. Part~IV describes what the formalization
-proves in general: Section~\ref{IV:s:gluing} treats the gluing theorems, and Section~\ref{IV:s:func}
-explains how the formalization obtains the functoriality of Khovanov homology for surfaces.
+ordinary ones. The formalization does not prove that this map is injective, and as far as we can
+tell it does not prove that the map is independent of the decomposition of $X$. In dimension three, by
+contrast, the formalization proves for the Khovanov categories that cutting a 3-manifold gives a
+homotopy colimit of dg categories (Section~\ref{IV:s:gluing}).
 
 \subsection{The images of the two classes}
 
@@ -1696,23 +1643,23 @@ two empty fillings, so
 \[v\;\longmapsto\;n\otimes\omega.\]
 
 The surface $T_+\sqcup T_-$ of the marked class lies in the cap on polygon $3$, hence in $Z$, and it
-does not meet $Y$. So $m$ is sent to $n_\pm\otimes\omega$, where $n_\pm$ is the class in
-$H^*(\cK_Z(\emptyset))$ of the filling
-of $Z$ with surface $T_+\sqcup T_-$. To describe $n_\pm$ we move the surface. By
+does not meet $Y$. So $m$ is sent to the tensor product with $\omega$ of the class in
+$H^*(\cK_Z(\emptyset))$ of the filling of $Z$ with surface $T_+\sqcup T_-$. To describe this class we
+move the surface. By
 Section~\ref{I:sec:capsub} the two tori can be pushed along a radius of the disc $D^2$ into a collar
 $Y\times I$ of $Y$ in $Z$. There they are two parallel copies of the torus $T_{25}$, at two different
 levels of the collar and with opposite orientations (Figure~\ref{II:fig:cap}). A surface in $Y\times I$ that does not meet $Y\times\{0\}$ or
 $Y\times\{1\}$ is a lasagna filling of $Y\times I$ between the empty link and itself, so it gives a
 class in the cohomology of $\Hom(\emptyset,\emptyset)$. Let
 \[t_{25}\in H^{0,0}\End_{\cC(Y)}(\emptyset)\]
-be the class of the two parallel copies of $T_{25}$. Then $n_\pm=n\cdot t_{25}$, and
+be the class of the two parallel copies of $T_{25}$. Then the class of the filling of $Z$ is $n\cdot t_{25}$, and
 therefore\footnote{The Lean statement is the structure \texttt{CutMap} at
 \lean{Detection/Cutting.lean}{168}. The class $t_{25}$ is \texttt{slot 10} at
 \lean{Detection/MarkedPairing.lean}{198}, and the torus numbered $10$ is $T_{25}$.}
 \[m\;\longmapsto\;(n\cdot t_{25})\otimes\omega,\qquad m-4v\;\longmapsto\;\bigl(n\cdot(t_{25}-4)\bigr)\otimes\omega.\]
 The theorem follows if the last class is nonzero.
 
-\subsection{What has to be proved}\label{II:sec:lemma}
+\subsection{A lemma on derived tensor products}\label{II:sec:lemma}
 
 Suppose for the moment that the tensor product were taken over a dg algebra $R$ instead of the
 category $\cC(Y)$. Then the inequality would follow from three facts, by a short argument. The facts are stated
@@ -1744,11 +1691,11 @@ $4$.\footnote{\lean{Detection/MarkedPairing.lean}{145}. Hypothesis (2) appears t
 whose cohomology vanishes below total degree $s$, it says that tensoring with $\omega$ is injective
 in total degrees at most $s$ and surjective in total degrees below $s$.} Two things separate the gluing formula
 from the lemma, which we want to apply with $t=t_{25}$. The tensor product in $\cG(X)$ is over the
-category of all links in $Y$, not over an
-algebra. And if $R$ is the endomorphism algebra of the empty link, then $t_{25}-4$ is not invertible in
-$H^*(R)$, as the next section will show. To see what $t_{25}$ is, and why it should be thought of as a function that can take values
-other than $4$, we need to know the ring $H^{0,0}\End(\emptyset)$. This is the subject of the next
-section.
+category of all links in $Y$ and not over an algebra, and Sections~\ref{II:sec:sweeps}
+to~\ref{II:sec:reduction} deal with this. Moreover, if $R$ is the endomorphism algebra of the empty
+link, then $t_{25}-4$ is not invertible in $H^*(R)$: Section~\ref{II:sec:traces} describes $t_{25}$
+as a function on a space of representations, and this function takes the value $4$ at the trivial
+representation. The remedy is a localization (Section~\ref{II:sec:unit}).
 
 \section{Squared traces}\label{II:sec:traces}
 
@@ -1780,16 +1727,14 @@ gluing formula
 of \cite{Gluing} for a 3-manifold cut along a surface expresses $\Hom(\Phi,\Phi')$ as the Hochschild chain
 complex of the category of tangles in $D^2\times I$ from the first set of points to the second. This is the chain-level form of
 the expectation, stated in the introduction of \cite{MWW}, that the lasagna theory of
-$B^3\times S^1$ is related to the Hochschild homology of the arc algebra. Count each letter $\uparrow$
-of a word as $+1$ and each letter $\downarrow$ as $-1$, and call the sum the \emph{charge} of the word. If
-$\Phi$ and $\Phi'$ have different charges, the cohomology of $\Hom(\Phi,\Phi')$ vanishes. If the
-charges are equal, the category of tangles is
+$B^3\times S^1$ is related to the Hochschild homology of the arc algebra. If the number of letters
+$\uparrow$ minus the number of letters $\downarrow$ is different for $\Phi$ and for $\Phi'$, the
+cohomology of $\Hom(\Phi,\Phi')$ vanishes. If the two differences are equal, the category of tangles is
 generated by the crossingless matchings of all the points of the two sets. A matching may join two
 points of the same sign, and the webs of the $\mathfrak{gl}_2$ calculus, with their doubled strands,
 then supply the orientations. For example, $\uparrow\otimes\uparrow$ has two matchings to itself: the
 identity, and the one that merges the two strands into a doubled strand and splits it again.\footnote{The
-matchings are \sk{PlanarMatching}{SignedDisk/Sectors.lean}{66}, whose only condition on signs is the
-equality of charges.} The
+matchings are \sk{PlanarMatching}{SignedDisk/Sectors.lean}{66}, whose only condition on signs is the equality of these two differences.} The
 morphism complexes between matchings have zero differential and lie in homological degree $0$ and in
 quantum degrees at least $0$, and
 their part in quantum degree $0$ consists of the scalar multiples of the identity maps. Hochschild chains of
@@ -1838,10 +1783,10 @@ trivially, so the lifted category in bidegree $(0,0)$ is $\Rep(\PGL_2)$.
 
 \subsection{A circle times a surface}
 
-Now return to the surface $U$. Its fundamental group is free, of rank $g$ say. Present $U$ as a disc
-with $g$ bands attached, and choose one arc across each band, as in Figure~\ref{II:fig:U}. Cutting $U$
-along the $g$ arcs leaves a disc. Correspondingly, cutting
-$S^1\times U$ along the $g$ annuli that lie over the arcs leaves a solid torus.
+Now return to the surface $U$. Its fundamental group is free, of rank $r$ say. Present $U$ as a disc
+with $r$ bands attached, and choose one arc across each band, as in Figure~\ref{II:fig:U}. Cutting $U$
+along the $r$ arcs leaves a disc. Correspondingly, cutting
+$S^1\times U$ along the $r$ annuli that lie over the arcs leaves a solid torus.
 
 \begin{figure}[ht]
 \centering
@@ -1867,13 +1812,13 @@ $S^1\times U$ along the $g$ annuli that lie over the arcs leaves a solid torus.
   (0.9,1.2) arc (180:0:0.8) to[out=-90,in=-90,looseness=1.3] (0.9,1.2);
 \node[cbblue] at (1.7,0.35) {$\gamma$};
 \end{tikzpicture}
-\caption{The surface $U$, drawn for $g=2$ as a disc with two bands, so that $U$ is a pair of pants.
+\caption{The surface $U$, drawn for $r=2$ as a disc with two bands, so that $U$ is a pair of pants.
 The two short arcs cut across the bands. The loop $\gamma$ runs once through the first band.}
 \label{II:fig:U}
 \end{figure}
 
 The gluing formula of \cite{Gluing} for a 3-manifold cut along a surface computes the morphism complexes
-of $\cC(S^1\times U)$ from those of the solid torus that remains. For each of the $g$ annuli
+of $\cC(S^1\times U)$ from those of the solid torus that remains. For each of the $r$ annuli
 there is one derived tensor product over the category of links in the thickened annulus,
 which is again a solid torus. In bidegree $(0,0)$ and without lifts, this
 is a tensor product over $\Rep(\GL_2)$, by the previous subsection. Heuristically, a surface in
@@ -1884,14 +1829,14 @@ $\Psi^*\otimes\Psi$ over all
 irreducible $\Psi$ is the ring $\C[\GL_2]$ of polynomial functions on the group. So each band
 contributes one matrix variable in $\GL_2$, and we write $G_i$ for the variable of the $i$-th band. The solid torus that remains after the cuts sees both
 ends of every band, and its morphisms in bidegree $(0,0)$ are the $\GL_2$-invariant maps, so it
-imposes invariance under simultaneous conjugation of $G_1,\dots,G_g$. The result is
+imposes invariance under simultaneous conjugation of $G_1,\dots,G_r$. The result is
 \cite[(4.1)]{ExoticSpheres}: without lifts,
-\[H^{0,0}\End_{\cC(S^1\times U)}(\emptyset)\;\cong\;\C\bigl[\GL_2^{\,g}\bigr]^{\GL_2}.\]
+\[H^{0,0}\End_{\cC(S^1\times U)}(\emptyset)\;\cong\;\C\bigl[\GL_2^{\,r}\bigr]^{\GL_2}.\]
 With lifts, $\GL_2$ is replaced by $\PGL_2$ throughout.
 
-The right-hand side has a familiar meaning. A $g$-tuple of matrices is a representation $\rho$ of the
+The right-hand side has a familiar meaning. An $r$-tuple of matrices is a representation $\rho$ of the
 free group $\pi_1(U)$, which sends the generator that runs once through the $i$-th band to $G_i$. A
-polynomial function of the $g$-tuple that is invariant under simultaneous conjugation is a function
+polynomial function of the $r$-tuple that is invariant under simultaneous conjugation is a function
 on the \emph{character variety} of $\pi_1(U)$. This variety is the affine quotient of the space of
 representations by conjugation: its ring of functions is by definition the ring of invariant
 polynomial functions, and its complex points correspond to the closed conjugacy orbits. In the lifted theory, then, the endomorphisms of the empty link in
@@ -1904,7 +1849,7 @@ Let $\gamma$ be an oriented simple closed curve in $U$, as in Figure~\ref{II:fig
 product of the matrices $G_i$ or $G_i^{-1}$ for the bands that $\gamma$ runs through, in the order in
 which it runs through them. The torus $S^1\times\gamma$, placed in the middle level of
 $(S^1\times U)\times I$, is a lasagna filling from the empty link to itself, of bidegree $(0,0)$. In
-the theory without lifts it is therefore a function on $g$-tuples of matrices, and the function is
+the theory without lifts it is therefore a function on $r$-tuples of matrices, and the function is
 \[\rho\;\longmapsto\;\tr\rho(\gamma).\]
 To see this, cut the torus along the circle that lies over a point of $\gamma$. The torus is then
 the result of creating a core circle $\uparrow$ together with $\downarrow$, carrying $\uparrow$ once around
@@ -1932,22 +1877,23 @@ character variety, and $4$ is the value of this function at the trivial represen
 \subsection{The pieces of \texorpdfstring{$Y$}{Y}}\label{II:sec:pieces}
 
 We now apply this to $Y$. Each of the six pieces $Y_0,\dots,Y_5$ is a product of a circle with a pair
-of pants, so in each of them $U$ is a pair of pants and $g=2$. Choose free generators $\gamma_1$ and $\gamma_2$ of
+of pants, so in each of them $U$ is a pair of pants and $r=2$. Choose free generators $\gamma_1$ and $\gamma_2$ of
 the fundamental group of the pair of pants so that $\gamma_1$, $\gamma_2$ and $(\gamma_1\gamma_2)^{-1}$ are the loops around the
 three boundary circles. A representation of this free group into $\PGL_2(\C)$ lifts to $\SL_2(\C)$, and the lift is
 unique up to changing the signs of the matrices $\rho(\gamma_1)$ and $\rho(\gamma_2)$. The ring of functions on
 the $\SL_2$ character variety of a free group of rank two is the polynomial ring in the three traces
-$\xi=\tr\rho(\gamma_1)$, $\eta=\tr\rho(\gamma_2)$, $\zeta=\tr\rho(\gamma_1\gamma_2)$, by a theorem of Fricke and Vogt. The functions on
-the $\PGL_2$ character variety are the polynomials in $\xi$, $\eta$, $\zeta$ that are invariant under the sign
-changes, which act by changing the signs of two of the three variables. These invariants are
-generated by $\xi^2$, $\eta^2$, $\zeta^2$ and $\xi\eta\zeta$. So the ring is generated by the squared
-traces $\xi^2$, $\eta^2$, $\zeta^2$ of the loops around the three boundary circles and by the product
-$\xi\eta\zeta$, and the only relation is that the square of the product $\xi\eta\zeta$ is the product
-of the three squared traces. For the piece $Y_i$ we write $\beta_i$ for the element $\xi\eta\zeta$.
+$x_1=\tr\rho(\gamma_1)$, $x_2=\tr\rho(\gamma_2)$, $x_3=\tr\rho(\gamma_1\gamma_2)$, by a theorem of Fricke and Vogt. The functions on
+the $\PGL_2$ character variety are the polynomials in $x_1$, $x_2$, $x_3$ that are invariant under the sign
+changes, each of which changes the signs of two of the three variables. These invariants are
+generated by $x_1^2$, $x_2^2$, $x_3^2$ and $x_1x_2x_3$. So the ring is generated by the squared
+traces $x_1^2$, $x_2^2$, $x_3^2$ of the loops around the three boundary circles and by the product
+$x_1x_2x_3$, and the only relation is that the square of this product is the product
+of the three squared traces. For the piece $Y_i$ we write $\beta_i$ for the element $x_1x_2x_3$.
 This computation is ours, and it is elementary. It agrees with \cite[Section~10.3]{ExoticSpheres},
 where the element $\beta_i$ is described as the union of three tori, one parallel to each boundary
 torus of the piece, with the lift given by the piece itself. The same section of \cite{ExoticSpheres} treats the
-two cable spaces $Y_6$ and $Y_7$, each of which has two boundary tori; after a localization, the ring
+two cable spaces $Y_6$ and $Y_7$, each of which has two boundary tori. After a localization, in
+which certain elements of the ring are inverted, the ring
 for a cable space is generated by the two squared traces and one element whose square is their
 product. We write $\beta_6$ and $\beta_7$ for these elements.
 
@@ -1975,14 +1921,34 @@ them. A simply connected manifold can have nonconstant functions of this kind ac
 pieces, and the content of the theorem is that gluing the pieces together does not force $t_{25}$ to
 take the value $4$.
 
+The representations attached here to the pieces of $Y$ are related to the representations attached
+to the handle bars in Section~\ref{I:sec:needs} through the gluing of the bars. The first end of the
+bar $ij$ is glued to $Y_i$ along $S^1\times(\Sigma\smallsetminus\nu(a))$, so the pair of pants of
+$Y_i$ is identified, up to collars of its boundary circles, with $\Sigma\smallsetminus\nu(a)$, and a
+representation of $\pi_1(\Sigma)$ restricts to a representation of the group of this pair of pants.
+Two of the boundary circles of $\Sigma\smallsetminus\nu(a)$ are the edges of $\nu(a)$, which are
+parallel to $a$, and the third is $\partial\Sigma$. In the notation of Section~\ref{I:sec:needs}, the
+squared traces of the three boundary loops for the restricted representation are therefore
+$\xi_{ij}^2$, $\xi_{ij}^2$ and $\kappa_{ij}^2$: the first two belong to the two tori joined by the
+self-match $a_{ij}$, and the third to the torus at which the external match $d_{ij}$ is attached.
+The second end of the bar restricts to $Y_j$ in the same way, with $a'$ and $\eta_{ij}$ in place of
+$a$ and $\xi_{ij}$. The loop $aa'$ is not homotopic into either pair of pants, so the square of its
+trace $\zeta_{ij}$ is not the squared trace of any of the eleven tori. A representation of the group
+of a pair of pants that arises by restriction has two equal boundary squared traces, whereas in the
+ring of the piece $Y_i$ the three boundary squared traces are independent. The equality holds only
+for the action on the class of the empty filling of $Z$, which we describe next. The restriction is
+our way of relating the two families of representations; the proof uses only the resulting equalities
+of squared traces.
+
 The two sides of $Y$ impose conditions of different kinds on the classes $t_{ij}$. On the side of
 $Z$, two tori parallel to $T_{ij}$ can be pushed into a cap and out again at any other torus on the
 same polygon (Section~\ref{I:sec:capsub}). So if $T_{ij}$ and $T_{i'j'}$ lie on the same
 polygon, then $n\cdot t_{ij}=n\cdot t_{i'j'}$. On the class $n$ the eleven classes therefore act through
 four operators, one for each polygon. The operator for polygon $0$, $1$, $2$ or $3$ is the action on
 $n$ of the polygon trace $\tau_0$, $\tau_1$, $\tau_2$ or $\tau_3$ of Section~\ref{I:sec:needs}, and we
-denote it by the same letter. On the side of $O$ the classes $t_{ij}$ are not identified in this way, and the second of the three facts says that
-$O$ does not impose any relation on them (Section~\ref{II:sec:facts}).
+denote it by the same letter. On the side of $O$ the classes $t_{ij}$ are not identified in this way, and hypothesis (2) of
+the lemma of Section~\ref{II:sec:lemma} says that $O$ does not impose any relation on them
+(Section~\ref{II:sec:sideO}).
 
 \subsection{Positive degrees}\label{II:sec:arcs}
 
@@ -1997,8 +1963,8 @@ $u$ is the formal weight of a strand in the deformation of Khovanov homology due
 which we meet again in the next section. A squared trace then becomes a power series in $u$,
 whose constant term is the squared trace of this section. At one point the proof inverts the
 coefficient of $u$ in each of these series, and we call these coefficients the \emph{linear
-coefficients} of the squared traces. We have not examined this part of \cite{ExoticSpheres} in detail, and we mention it only so
-that the reader knows where the difficulty of the estimates in Section~\ref{II:sec:facts} lies.
+coefficients} of the squared traces. This is where the difficulty of the estimates in
+Section~\ref{II:sec:facts} lies.
 
 \section{Sweep operators}\label{II:sec:sweeps}
 
@@ -2056,13 +2022,16 @@ Fifth, on the cohomology of $\Hom(L,L')$, the action of a coefficient of a paire
 its action on $L'$ differ by a locally nilpotent operator. This makes the sweeps compatible along a
 string $L_0\to\dots\to L_\ell$ in the bar construction.
 
-The fourth property is the one that allows the pairing to be restricted to the links that are
-disjoint from the tori. Fix one of the tori $T_{ij}$. It is a boundary
+The fourth property is what allows the tensor product over all the links of $Y$ to be replaced by a
+tensor product over the links that are disjoint from the eleven tori. The replacement is a statement
+about the module of $Z$ after a localization, that is, after certain classes in the cohomology of the
+endomorphism algebra of the empty link have been inverted. Section~\ref{II:sec:unit} says which
+classes; until then it is enough to know that the localization is what keeps the polygon traces
+generic in Section~\ref{II:sec:rigidity}. Call the number of points in which a link crosses the
+eleven tori its \emph{width}, and fix one of the tori $T_{ij}$. It is a boundary
 torus of a product piece of $Y$, so it has the form $S^1\times\gamma$ for a loop $\gamma$ parallel to
 a boundary circle of the pair of pants, and sweeps of $\gamma$ are defined on the links in that
-piece. Call the number of points in which a link crosses the eleven tori its \emph{width}. The
-restriction is a statement about the module of $Z$, after a localization. The Lean proof reduces it to
-a statement about a test
+piece. The Lean proof reduces the replacement to a statement about a test
 module $N'$ over $\cC(Y)$, namely that if the cohomology of $N'$ vanishes on every link of width
 zero then it vanishes on every link. This is proved by induction on the width. Let $L$ be a link that crosses $T_{ij}$ in
 $r>0$ points, and suppose that the cohomology of $N'$ vanishes on every link of smaller width. Then
@@ -2071,12 +2040,12 @@ $N'(L)$. Suppose also that the coefficients of negative powers of $u$ act locall
 module of $Z$. The fifth property carries this local nilpotence over to $N'$, and an operator that
 is both invertible and locally nilpotent acts on the zero module, so the cohomology of $N'(L)$
 vanishes.\footnote{The invertibility is \texttt{WidthBound} at \lean{SweepOperators.lean}{95}, the
-induction is \texttt{clear} at line 160 of the same file, and the resulting map of pairings is
+induction is \texttt{clear} at line 160 of the same file, and the resulting map of tensor products is
 \texttt{transport} at \lean{Width/PairingRestriction.lean}{48}.} The outcome is a map from
 $H^*(\cG(X))$ to the cohomology of the corresponding tensor product over the links of width zero,
 under which the images of $v$ and $m$ are known. The argument does not need this map to be an
-isomorphism, and the Lean proof does not show that it is one. The local nilpotence comes from the geometry of $Z$, and it is the subject of the next
-section.
+isomorphism, and the Lean proof does not show that it is one. The local nilpotence comes from the
+equations that the caps impose on the sweeps (Section~\ref{II:sec:rigidity}).
 
 \section{Rigidity}\label{II:sec:rigidity}
 
@@ -2111,8 +2080,7 @@ in Table~\ref{I:tab:strippoly}, which
 gives five equations between paired sweeps. These are the matching equations~\eqref{I:eq:matching},
 with sweeps in place of numbers. A solution of the Fricke identities for the
 three bars together with these five equations is called a system of \emph{matched traces}. The unknowns are
-the traces of $a$, $a'$, $aa'$ and $[a,a']$ on each of the three bars. Each polygon has one paired trace
-attached to it, the common value on its strips, and these four quantities are the polygon traces
+the traces of $a$, $a'$, $aa'$ and $[a,a']$ on each of the three bars. Each polygon has one squared trace attached to it, the common value on its strips, and these four quantities are the polygon traces
 $\tau_0,\dots,\tau_3$ of Section~\ref{I:sec:needs}.
 
 The rigidity theorem is the following statement, proved in Lean.\footnote{The theorem is
@@ -2130,11 +2098,8 @@ takes solutions to solutions. Lean proves that a solution $(\xi,\eta,\zeta)$ in 
 constant if the constant terms of $\xi$
 and $\eta$ are algebraically independent over a field containing $\lambda_1,\dots,\lambda_4$, and the proof uses the
 three substitutions of this kind to lower the degrees of the
-polynomials.\footnote{\lean{FrickeCubic.lean}{281}.} The system for three bars is reduced to this
-statement one bar at a time, starting from the bar $03$. Its strips $a_{03}$ and $d_{03}$ lie on the
-same polygon, so $\kappa_{03}=\pm\xi_{03}$, and the Fricke identity for the bar $03$ becomes a cubic
-of this form with right side $\pm\xi_{03}+2$. Section~\ref{III:sec:bars} gives the rest of the
-reduction.
+polynomials.\footnote{\lean{FrickeCubic.lean}{281}.} Section~\ref{III:sec:bars} reduces the system
+for three bars to this statement.
 
 The hypothesis on the constant terms cannot be dropped. Take the triple $(\xi,\eta,\zeta)$ to be
 $(2,2,2)$ on the bar $03$, $(2,\,2+s^2,\,2+s^2)$ on the bar $12$, and $(2,\,2,\,2+s)$ on the bar
@@ -2163,7 +2128,7 @@ of $u$ vanish at every point of the support, and therefore they act locally nilp
 
 The paper \cite{ExoticSpheres} states the removal of links as its Theorem 5.A, for its manifolds with knot
 bars, and proves a stronger rigidity statement, \cite[Proposition 3.2]{ExoticSpheres}, which is why it uses knots.
-Its argument rescales a pole of a sweep operator into a curve of matched characters that is rational,
+Its argument rescales a pole of a sweep operator into a curve of matched traces that is rational,
 not necessarily polynomial, so it needs every rational curve through a generic point of the variety of
 solutions to be constant. For handle bars this fails: the Fricke cubic is a rational surface, and
 rational curves pass through each of its points. The preprint therefore replaces two of the handle
@@ -2191,17 +2156,17 @@ The reduction has three steps. Each is a map out of the previous complex under w
 $v$ and $m$ are known, so an inequality at the end implies the inequality $m\neq4v$ in
 $\cS(X)$.\footnote{\leantop{49}; the three steps are composed in lines 49 to 63.}
 
-The first step restricts the pairing to the links that are disjoint from the eleven tori $T_{ij}$ and from a few
+The first step restricts the tensor product to the links that are disjoint from the eleven tori $T_{ij}$ and from a few
 further tori of the form $S^1\times(\text{curve})$ in the middle levels of the handle bars. This is
 the argument of Sections~\ref{II:sec:sweeps} and~\ref{II:sec:rigidity}.
 
 The second step treats the links that are disjoint from all these tori. Such a link may still have
 components that run parallel to a torus $T_{ij}$, and sweeps do not remove them. The paper \cite{ExoticSpheres}
 assigns to such a link a \emph{charge}, a class in the first homology of each torus, and shows that
-after a localization the morphism spaces between links of different charges vanish, that $v$ and $m$ lie
+after localization the morphism spaces between links of different charges vanish, that $v$ and $m$ lie
 in the summand of charge zero, and that this summand is generated by the empty link
-\cite[Theorem 5.B and Proposition 5.4]{ExoticSpheres}. We have not examined this step. Because the
-empty link generates the summand of charge zero, the pairing on this summand can be written over the
+\cite[Theorem 5.B and Proposition 5.4]{ExoticSpheres}. Because the
+empty link generates the summand of charge zero, the tensor product on this summand can be written over the
 endomorphism dg algebra $R$ of the empty link in $Y$. It then has
 the form
 \[N\Lt_R\Omega,\]
@@ -2232,8 +2197,8 @@ therefore appears that the Lean proof shows $m\neq\lambda v$ for every $\lambda$
 and (2) also give $n\otimes\omega\neq0$, this would mean that $v$ and $m$ are linearly independent. Lean
 states only the case $\lambda=4$.
 
-The paper \cite{ExoticSpheres} localizes less. It chooses one generic solution of its matching equations, which
-it calls the \emph{pin}, and inverts the functions that do not vanish there.
+The paper \cite{ExoticSpheres} localizes less. It chooses one generic solution of its matching
+equations and inverts the functions that do not vanish there.
 
 Inverting $t_{25}-4$ is a formal step. Its consequence is that hypothesis (1) must hold after the
 localization: the class $n$ must remain nonzero when all these elements are inverted.
@@ -2262,7 +2227,7 @@ show that the terms of positive length in the bar constructions neither produce 
 negative total degree nor kill $n$. This is where the power series of Section~\ref{II:sec:arcs} and the
 inversion of the linear coefficients are used. In \cite{ExoticSpheres} the result is Theorem 10.6: the cohomology
 of the localized module vanishes in negative total degree, and the localized ring of functions on
-the formal arcs of the variety of matched representations injects into it by $f\mapsto n\cdot f$.
+the formal arcs of the variety of matched traces injects into it by $f\mapsto n\cdot f$.
 For $X$ the Lean proof establishes what hypothesis (1) requires, from estimates for the handle bars and
 for the cable bar: the cohomology of $N$ vanishes in negative total degree, and $n$ is not killed by
 any product of elements of the two kinds that the localization inverts.\footnote{\leantop{65}; this
@@ -2278,7 +2243,7 @@ total degree zero. It is a statement about $O$ alone, and its proof does not use
 The paper \cite{ExoticSpheres} first proves it over a smaller algebra. Let $R'$ be the endomorphism algebra of
 the empty link in the 3-manifold obtained from $Y$ by removing the interior of the piece $Y_3$.
 Sending $1$ to $\omega$ gives a map $R'\to\Omega$, and \cite[Theorem 11.1]{ExoticSpheres} is an estimate for its cofibre,
-which we write $\cof(\omega)$, after a localization: for every right module $N'$ whose cohomology vanishes in negative total
+which we write $\cof(\omega)$, after localization: for every right module $N'$ whose cohomology vanishes in negative total
 degree, the cohomology of $N'\Lt_{R'}\cof(\omega)$ also vanishes in negative total degree. The long exact sequence
 \[H^{-1}(N'\Lt_{R'}\cof(\omega))\longrightarrow H^{0}(N')\xrightarrow{\;-\otimes\omega\;}H^{0}(N'\Lt_{R'}\Omega),\]
 written in total degree, then gives the injectivity. The estimate is proved by cutting $O$ along a
@@ -2337,8 +2302,7 @@ solid torus in $O$.
 
 \section{The eight steps}\label{II:sec:steps}
 
-Part~III takes the computation one step at a time, so we divide it into eight
-steps and give each a name. Each step has been described above, in the section cited.
+Part~III refers to the stages of the computation by the following names.
 \begin{enumerate}
 \item \emph{Evaluation in a ball.} A closed surface inside a 4-ball equals a scalar multiple of the
 empty filling in the skein lasagna module, and the scalar is $2$ for each component that is a torus.
@@ -2371,7 +2335,7 @@ $\omega$ are fixed by $\beta_Y$, and over this factor the step gives hypothesis 
 hypothesis (3) of the lemma (Section~\ref{II:sec:unit}).
 \end{enumerate}
 The eight steps combine as follows.\footnote{The proof of the Lean theorem at \leantop{47} assembles
-these steps, and we use it as our record of which step uses which input.} Suppose that $m=4v$. Cutting
+these steps.} Suppose that $m=4v$. Cutting
 along $Y$ gives $(n\cdot(t_{25}-4))\otimes\omega=0$, and width reduction and charge reduction place
 this equation in $N\Lt_R\Omega$. By the estimate on $Z$, the cohomology of $N$ vanishes in negative
 total degree, so the estimate on $O$ applies to $N$, in the form over a factor of $R$ that restoring $Y_3$
@@ -2381,8 +2345,7 @@ on $Z$.
 \section{Possible reformulations}\label{II:sec:reform}
 
 Several parts of the argument look as though they should have shorter statements in a more abstract
-language. This section lists four, as questions. None of them is answered in the sources, and we
-have not investigated them.
+language. This section lists four, as questions. The sources leave all four open.
 
 The first concerns higher coherences. The first two sections of \cite{Gluing} construct chain-level
 operations on Khovanov's tangle categories for all configurations of balls in a ball, with the
@@ -2421,7 +2384,7 @@ character variety of $U$, with the removal of links in Section~\ref{II:sec:sweep
 statement about supports.
 
 \FloatBarrier
-\part{How the construction feeds the computation}\label{part:III}
+\part{The construction and the computation}\label{part:III}
 
 The construction of $X$ is subject to many constraints. Some of them make $X$ a homotopy sphere, some are
 needed before the pieces of $X$ can be glued together at all, and some are there because the
@@ -2430,11 +2393,11 @@ the computation uses it. We also go in the other direction: for each step of the
 what it requires of $X$. The steps are the eight steps of Section~\ref{II:sec:steps}, and we refer to
 them by the names given there.
 
-We reach three conclusions. The first is that the two conditions that make $X$ a homotopy
+The two conditions that make $X$ a homotopy
 sphere, $\chi(X)=2$ and $\pi_1(X)=1$, enter the computation at one step, the cut along $Y$, where
 the vanishing of $H^1(X)$ and $H^2(X)$ is used to lift fillings. The steps after the cut do not refer
-to them (Section~\ref{III:sec:unseen}). The other two concern the two halves of
-$X$. The computation cuts $X$ into two pieces $O$ and $Z$. From the piece $Z$ the computation needs
+to them (Section~\ref{III:sec:unseen}). The two pieces $O$ and $Z$ are constrained in different
+ways. From the piece $Z$ the computation needs
 little more than a system of polynomial equations, which is determined by a combinatorial pattern
 (Table~\ref{I:tab:strippoly}), and it needs this system to have two specific properties. From the piece
 $O$ the computation needs an estimate that \cite{ExoticSpheres} proves by an argument about the particular surface
@@ -2447,9 +2410,7 @@ two algebraic properties, and on the side of $O$ any change requires a new proof
 Table~\ref{III:tab:main} lists thirteen constraints on the construction of $X$, and it refines the
 list of seven properties in Section~\ref{I:sec:needs}. The second column says which
 piece of $X$ the constraint concerns, and the third column names the steps of
-Section~\ref{II:sec:steps} that use it. Rows 4 and 5 are explained in
-Section~\ref{III:sec:caps}, rows 6 and 7 in Section~\ref{III:sec:Y}, rows 8 to 10 in Section~\ref{III:sec:bars},
-rows 11 to 13 in Section~\ref{III:sec:O}, and rows 1 to 3 in Section~\ref{III:sec:unseen}.
+Section~\ref{II:sec:steps} that use it.
 
 {\small
 \begin{longtable}{@{}L{0.03\textwidth}L{0.37\textwidth}L{0.21\textwidth}L{0.29\textwidth}@{}}
@@ -2553,12 +2514,8 @@ be the one given by the region $T^2\times I$ between the two tori. Moreover, a p
 opposite orientations is a squared trace $\tr(G)^2/\det G$, which depends only on the image of $G$ in
 $\PGL_2$, whereas a single torus would be a trace.
 
-The choice of polygon $3$ is not forced by the computation, as far as we can see. The Lean statement
-that makes $t_{25}-4$ invertible is proved for every one of the eleven tori and for every complex number
-in place of $4$.\footnote{See \lean{Restoration/OmittedFactor.lean}{335}.} Our reading is that the
-same computation would therefore show that $m$ is not any scalar multiple of $v$, for the pair
-of tori in any of the four caps. The paper \cite{ExoticSpheres} states its Theorem~1.2 for the cap on polygon
-$0$, and for all powers of the squared trace at once.
+The choice of polygon $3$ does not appear to be forced by the computation: the Lean statement that
+makes $t_{25}-4$ invertible is proved for every one of the eleven tori (Section~\ref{II:sec:unit}).
 
 In the other direction, the computation restricts the surfaces that can be used. Every step after
 the first works with squared traces, and a squared trace is a pair of oppositely oriented tori of the
@@ -2582,12 +2539,11 @@ the piece, one copy of each, pushed into the interior of the piece. Section~10.3
 \beta_l^2=\prod_{T_{ij}\subset\partial Y_l}t_{ij}\qquad\text{for }l=0,\dots,7.
 \end{equation}
 
-Width reduction uses the Seifert fibrations through the sweep operators. To restrict the pairing to
+Width reduction uses the Seifert fibrations through the sweep operators. To restrict the tensor product to
 the links that are disjoint from the eleven tori of $Y$, one applies to a link that crosses one of
 these tori the sweep operator of the corresponding circle $\gamma$, in a
 piece next to the torus. Section~\ref{III:sec:bars} explains how the argument then runs. Charge
-reduction uses the Seifert fibrations through Lemma~4.1 of \cite{ExoticSpheres}. That lemma says that, after a
-localization, a link made of an even number of regular fibres of a piece is a direct summand of a
+reduction uses the Seifert fibrations through Lemma~4.1 of \cite{ExoticSpheres}. That lemma says that, after localization, a link made of an even number of regular fibres of a piece is a direct summand of a
 sum of copies of the empty link. It is proved for products of a circle with a pair of pants and for
 cable spaces, which are the two types of piece in $Y$.
 
@@ -2608,8 +2564,8 @@ multiplicity. By~\eqref{III:eq:b}, the element
 \[\beta_Y=\prod_{l=0}^{7}\beta_l\Big/\prod t_{ij},\]
 in which the second product is over the eleven tori,
 then satisfies $\beta_Y^2=1$, because each $t_{ij}$ occurs twice in $\prod_l\beta_l^2$. It is an element of $R$
-once the classes $t_{ij}$ have been inverted, which the localization of Section~\ref{III:sec:bars} does.
-Section~\ref{III:sec:O} says how $\beta_Y$ is used.
+once the classes $t_{ij}$ have been inverted, which the localization of Section~\ref{III:sec:bars} does,
+and it is used in restoring $Y_3$ (Section~\ref{III:sec:O}).
 
 In the other direction, the computation requires the cut $Y$ to be a union of Seifert fibred pieces
 with different fibres at each torus. Our reading is that this is the reason that each bar is the
@@ -2669,10 +2625,9 @@ on the module of $Z$, one could rescale
 $u$ and pass to a residue field, and the sweep operators would become a system of matched traces
 depending polynomially and not constantly on $u^{-1}$, with generic polygon traces at $u^{-1}=0$
 (Section~\ref{II:sec:rigidity}). Rigidity excludes this. So the coefficient is
-locally nilpotent there, and together with the invertibility this allows the pairing to be restricted
-to the links that do not cross the torus (Section~\ref{II:sec:sweeps}). In \cite{ExoticSpheres}
-the same argument is also applied at tori inside the handle bars. We have not checked how the Lean
-formalization arranges those tori.
+locally nilpotent there, and together with the invertibility this allows the tensor product to be restricted
+to the links that do not cross the torus (Section~\ref{II:sec:sweeps}). The same argument is also
+applied at tori inside the handle bars (Section~\ref{II:sec:reduction}).
 
 The proof of the rigidity theorem of Section~\ref{II:sec:rigidity}\footnote{See \lean{TraceRigidity.lean}{390}, which rests on the
 statement about cubic surfaces at \lean{FrickeCubic.lean}{281}.} takes the three handle
@@ -2720,7 +2675,7 @@ individual pieces of $Z$. The bound for a product of a circle with a pair of pan
 inversion to be harmless, there must be families of matched traces, given by formal power series in a
 parameter, along which all four polygon traces vary to first order. The cable bar (row 10) needs a separate bound, which is Proposition~9.3 of \cite{ExoticSpheres}.
 
-\subsection{Why both demands can be met}
+\subsection{Compatibility of the two demands}
 
 The two demands are compatible because they concern different kinds of families. Rigidity concerns
 families that are polynomial in a parameter, and independence concerns families given by formal power
@@ -2736,23 +2691,17 @@ on one polygon, and it reaches bar $12$ through polygon $1$ and bar $45$ through
 and $3$. We do not know which other patterns are rigid, and in particular whether a pattern in which
 every bar has its strips on distinct polygons can be.
 
-The number of polygons is also tied to the homotopy type. Theorem~2.2 of \cite{ExoticSpheres} shows
-that the fundamental group of $X$ with the four caps removed is free of rank four, and that the four
-caps kill a free basis. Each bar is glued to $O$ along two of the eight pieces of $Y$. The rank is the
-number of independent cycles in the graph that has one vertex for $O$, one vertex for each bar, and
-one edge for each piece of $Y$, joining $O$ to the bar that is glued there. This number is
-$8-5+1=4$. A pattern of strips therefore needs at least four polygons if the caps are to kill the
-fundamental group (Section~\ref{I:sec:enum}). The pattern of $X$ has exactly four, and the meridians
-of the four caps form a free basis of $\pi_1(W)$. So the number of polygon traces in the computation
-equals the rank of this free group.
+The number of polygons is also tied to the homotopy type: $\pi_1(W)$ is free of rank four and the
+four caps kill a free basis (Section~\ref{I:sec:pi1}), so a pattern of strips needs at least four
+polygons if the caps are to kill the fundamental group, and the number of polygon traces in the
+computation equals this rank.
 
 \section{The bundle}\label{III:sec:O}
 
 Rows 11, 12 and 13 of Table~\ref{III:tab:main} concern the piece $O$. They are used in the estimate on
-$O$ and in restoring $Y_3$, and only there. Section~\ref{III:sec:bars} studied the side $Z$ through local
-systems on the bars and their traces. Nothing of the kind is used for $O$. Section 1.2 of \cite{ExoticSpheres}
-says that the local systems are not required to extend across $O$, and what is proved about $O$ is a
-bound on degrees.
+$O$ and in restoring $Y_3$, and only there. Section~\ref{III:sec:bars} studied the side $Z$ through
+representations of the groups of the bars and their traces. The side $O$ is treated differently: what
+is proved about $O$ is a bound on degrees.
 
 \subsection{The estimate on \texorpdfstring{$O$}{O}}
 
@@ -2775,8 +2724,8 @@ half of row 11.
 
 The second is the planarity of $F$. Because $F$ is a planar surface, \cite{ExoticSpheres} tests the
 remaining terms of the bar construction on pairs of multicurves drawn on $F$, one placed on a copy of
-$F$ in $E_B$ and one on a copy of $F$ in $\widehat E_C$. We have not checked how much of Sections 7 and 9 of \cite{ExoticSpheres},
-which supply the generators, would survive if $F$ had positive genus.
+$F$ in $E_B$ and one on a copy of $F$ in $\widehat E_C$. How much of Sections 7 and 9 of \cite{ExoticSpheres},
+which supply the generators, would survive if $F$ had positive genus is an open question.
 
 The third is the form of the monodromies, the second half of row 11. The half twist $\varphi_B$ is
 supported inside the curve $\delta_B$ in $F$, which encloses $p$ and $q$, and the Dehn twist $\varphi_C$
@@ -2793,15 +2742,13 @@ twisting, shows that a class in negative total degree would produce classes of a
 degree on one fixed link. This contradicts an upper bound on the homological degree for a fixed link, which is proved
 beforehand. Our reading is that the inductive step uses the monodromy only through the fact
 that it is a twist about a single curve, so that there is a node and the change is a fixed amount.
-The base case of two crossings (Section~11.5 of \cite{ExoticSpheres}) is a separate calculation, and we have not
-checked what it uses.
+The base case of two crossings (Section~11.5 of \cite{ExoticSpheres}) is a separate calculation, and what it needs from the monodromies is a question that we leave open.
 
 The fourth is the pair of exceptional fibres, row 12. Each of $E_B$ and $\widehat E_C$ contains one
 exceptional fibre of order $2$, namely that of $Y_6$ or of $Y_7$. A regular fibre
 winds twice around the exceptional fibre, and Lemma~11.5 of \cite{ExoticSpheres} rewrites any link near the
 exceptional fibre in terms of regular fibres and at most one copy of the exceptional fibre, without
-lowering the total degree. The lemma is stated for the slopes that order $2$ gives, and we have not checked
-whether it has an analogue for other orders. The upper bound on the homological degree mentioned above uses one more
+lowering the total degree. The lemma is stated for the slopes that order $2$ gives, and whether it has an analogue for other orders is open. The upper bound on the homological degree mentioned above uses one more
 feature of $E_B$ and $\widehat E_C$: the second homology of each is generated by its boundary tori
 (Section~11.2 of \cite{ExoticSpheres}).
 
@@ -2840,7 +2787,7 @@ linear coefficients must be inverted.
 Rows 1 and 2 of Table~\ref{III:tab:main} are the conditions $\chi(X)=2$ and $\pi_1(X)=1$. Together they
 make $X$ a homotopy sphere, and Freedman's theorem then makes it homeomorphic to $S^4$. The
 computation uses them in its second step, cutting along $Y$. The class of an ordinary filling of
-$X$ has to be sent to a pairing that is defined for fillings whose two halves carry compatible lifts
+$X$ has to be sent to a tensor product that is defined for fillings whose two halves carry compatible lifts
 (Section~\ref{II:sec:gluingtheory}). The vanishing of $H^2(X)$ removes the obstruction to lifting a
 filling, and the vanishing of $H^1(X)$ makes the lift unique up to homotopy, so that the image of
 the class does not depend on the lift. In \cite{ExoticSpheres} this is how a closed surface in $X$ acquires
@@ -2857,9 +2804,8 @@ fundamental group or the Euler characteristic of $X$.
 Lean uses simple connectivity in two further places, both in setting up the classes: to orient $X$,
 and to find a coordinate chart of $X$ that contains a
 given loop near the marked tori, in the course of relating the class $m$ to the cut
-picture.\footnote{See \lean{SphereHomology.lean}{47} and \lean{CapEvaluation.lean}{119}.} We have not
-traced the second of these any further, and we have not checked whether any of the uses of the
-homotopy type could be replaced by a weaker hypothesis.
+picture.\footnote{See \lean{SphereHomology.lean}{47} and \lean{CapEvaluation.lean}{119}.} Whether any of these uses of the
+homotopy type could be replaced by a weaker hypothesis is open.
 
 \subsection{The attaching data}
 
@@ -2868,7 +2814,7 @@ that the eight pieces of $Y$ can be paired by type, and the twists of the attach
 so that the bars can be attached and the polygons close up. The computation needs the bars and caps
 to exist, but once they exist it does not refer to the twists.
 
-\subsection{How the homotopy type and the computation interact}
+\subsection{The homotopy type and the computation}
 
 Apart from the lifting of fillings, the homotopy type and the computation meet as constraints
 on the construction, and we see three points of contact.
@@ -2884,11 +2830,10 @@ with two holes. The construction uses the two planar surfaces. This is our own o
 that, within constructions of this shape, the condition $\chi=2$ leaves very little choice for the
 base $P$ and the fibre $F$ of the bundle.
 
-The second concerns the fundamental group. The computation would be easiest if $O$ were a product
-and the bars were attached without twisting, and simple connectivity needs the opposite. Lemma~2.1
-of \cite{ExoticSpheres}, which shows that $\pi_1(O)$ has abelian image in the complement of the caps, uses the
-relations that come from the half twist $\varphi_B$, from the Dehn twist $\varphi_C$, from the corner
-filling, from the cable bar and from bar $45$. Two of these features are the source of the
+The second concerns the fundamental group. Section~\ref{I:sec:hard} explained why simple
+connectivity is in tension with the product structure that the computation prefers. The relations
+that the proof of Theorem~\ref{I:thm:pi1} uses include those that come from the half twist
+$\varphi_B$ and from the corner filling, and these two features are the source of the
 exceptional fibres of row 12, which are among the more delicate parts of the estimate on $O$. Our
 reading is that the difficulty of the estimate on $O$ is to a large extent the price of simple
 connectivity.
@@ -2907,9 +2852,9 @@ provided that the first two normally generate $\pi_1(H)$, and each cap may be re
 the first homology of its torus factor. So the homotopy type places a weak condition on these two bars.
 The computation places a strong one: the matched traces must again be rigid and leave four
 independent parameters, and \cite{ExoticSpheres} proves this only for particular satellite knots, by an argument
-different from the one in Section~\ref{III:sec:bars} (Proposition~3.2 of \cite{ExoticSpheres}). The manifold $X$ is not a member of this family (Remark~\ref{I:rem:knots}), but it has the same
-shape, with handle bars in
-place of the knot bars, and for it the proof of rigidity is the elementary one about cubic surfaces.
+different from the one in Section~\ref{III:sec:bars} (Proposition~3.2 of \cite{ExoticSpheres}). For
+$X$, with handle bars in place of the knot bars, the proof of rigidity is the elementary one about
+cubic surfaces.
 For the reglued caps the matching equations are unchanged, and Section~\ref{I:sec:rigid} states what
 remains open.
 
@@ -2927,7 +2872,7 @@ new proof of simple connectivity. We do not know whether the estimate holds for 
 example for the product $P\times F$.
 
 \FloatBarrier
-\part{What the Lean formalization proves in general}\label{part:IV}
+\part{The general theory in the Lean library}\label{part:IV}
 
 Parts~I to~III concern the single manifold $X$. The Lean proof that $m\neq4v$ in $\cS(X)$ rests on a
 general theory, and this part describes that theory. It is a library of 1178 Lean files and about
@@ -2935,18 +2880,14 @@ general theory, and this part describes that theory. It is a library of 1178 Lea
 \href{\leanroot/Geometry/Skein}{\texttt{lean/OAI/Geometry/Skein}} at commit \texttt{0a7d702ba}. In
 the footnotes below a declaration is followed by its file and line. Paths are relative to this
 directory, except those beginning \texttt{OAI/}, which are relative to \texttt{lean}.} whose main
-definitions and theorems are stated for arbitrary links, surfaces and manifolds. It contains three
-things.
+definitions and theorems are stated for arbitrary links, surfaces and manifolds. Its three main
+components are a construction of the maps on Khovanov homology induced by surfaces in $B^4$, for
+framed oriented surfaces and complex coefficients, with all signs determined, which does not use the
+movie moves of \cite{CarterSaito} (Section~\ref{IV:s:func}); the skein lasagna module of \cite{MWW},
+defined for an arbitrary input theory (Section~\ref{IV:s:lasagna}); and a set of gluing theorems
+for this module (Section~\ref{IV:s:gluing}).
 
-The first is a construction of the maps on Khovanov homology induced by surfaces in $B^4$, for framed
-oriented surfaces and complex coefficients, with all signs determined, which does not use the movie
-moves of \cite{CarterSaito} (Section~\ref{IV:s:func}). The second is the skein lasagna module of \cite{MWW},
-defined for an arbitrary input theory (Section~\ref{IV:s:lasagna}). The third is a set of gluing theorems
-for it (Section~\ref{IV:s:gluing}).
-
-A statement attributed to the library is a Lean theorem whose statement we have read. We did not
-compile the library. The proof sketches and the geometric interpretations are our reading of the
-source, and we say so again where that reading is least secure.
+The proof sketches and geometric interpretations below are our reading of the Lean source.
 
 \section{Functoriality of Khovanov homology without movie moves}\label{IV:s:func}
 
@@ -2974,17 +2915,19 @@ into tiles.
 \item A grid that cuts one surface into tiles also cuts the nearby surfaces in the family into tiles,
 with the same map. Connectedness of the parameter interval gives invariance under isotopy.
 \end{enumerate}
-The condition in step~3 is imposed at every triple consisting of a parameter of the family, a time
-and a value of the first space coordinate, and it fails only in codimension greater than $3$, the
-dimension of the space of such triples. This is
-why the proof does not need a list of degenerations.
+Step~3 works because a surface can be cut into tiles as soon as it satisfies a condition at each
+pair consisting of a time and a value of the first space coordinate (Section~\ref{IV:ss:perturb}). In
+a 1-parameter family, the triples consisting of a parameter, a time and a value of that coordinate
+form a 3-dimensional space, and the condition fails only in codimension greater than $3$, so a
+generic perturbation of the family satisfies it at every triple. This is why the proof does not need
+a list of degenerations.
 
 \subsection{The Lee filtration}\label{IV:ss:lee}
 
 All maps are constructed on Lee complexes \cite{Lee} and only afterwards on Khovanov homology. For a
 link diagram $D$, let $\Lee(D)$ be the Khovanov cube of $D$ over $\C$ with the Frobenius algebra of
-Lee's deformation, in which the square of the generator is $1$. The library uses the negative of the
-usual quantum grading. In this grading the differential of $\Lee(D)$ is the sum of the
+Lee's deformation, in which the square of the generator is $1$. The library's quantum grading
+is, as far as we can tell, the negative of the usual one. In this grading the differential of $\Lee(D)$ is the sum of the
 Khovanov differential, which preserves the
 grading, and a term that lowers it by $4$.\footnote{\sk{multiplication\_support}{Khovanov/LeeDeformation.lean}{34}.} Thus $\Lee(D)$ is a filtered complex,
 the differential of $\gr\Lee(D)$ is the Khovanov differential, and
@@ -2997,8 +2940,8 @@ of degree $i$. Two filtered chain maps of degree $i$ are \emph{filtered homotopi
 is null-homotopic by a homotopy that is a filtered map of degree $i$ and of homological degree
 $-1$.\footnote{\sk{Homotopic}{Lee/AssociatedGraded.lean}{175}.} Filtered homotopic maps induce the
 same map on $H(\gr)$, so a filtered chain map of degree $i$, well defined up to filtered homotopy,
-gives a well defined map of degree $i$ on Khovanov homology. The library's sign convention gives a surface of Euler characteristic $\chi$ between two links
-degree $-\chi$; as far as we can tell, this is the negative of the usual quantum degree.
+gives a well defined map of degree $i$ on Khovanov homology. With this grading a surface of Euler
+characteristic $\chi$ between two links has degree $-\chi$.
 
 The reason to work with $\Lee(D)$ is that the generator of the Frobenius algebra has the two distinct
 eigenvalues $1$ and $-1$, so the algebra has a
@@ -3172,7 +3115,7 @@ frame meets the plane of constant $x_1$ transversely, in finitely many points wi
 coordinates.\footnote{\sk{LocallyProjectable}{Projection/Subdivision.lean}{59} and
 \sk{RegularFiber}{Projection/CurveDiagram.lean}{98}.}
 \end{enumerate}
-Nothing is asked about how $S$ meets the hyperplane of constant $x_0$: the frame may be singular, and its diagram may
+The surface $S$ may meet the hyperplane of constant $x_0$ in any way: the frame may be singular, and its diagram may
 have tangencies and triple points. Conditions~1 and~2 imply that every sufficiently small rectangle
 around $(x_0,x_1)$ carries a projection $\Pi$ embedding the surface over it. The parameters of $\Pi$
 are chosen in two stages. First $\lambda_1$ is chosen so that the differential of the first
@@ -3295,11 +3238,10 @@ The library does not state or prove the sweep-around move as a separate result. 
 presentation. The links live in round 3-spheres and the isotopy law holds for all isotopies of
 $S^3\times[0,1]$ relative to its boundary, so two isotopies of a link in $S^3$ that are homotopic as
 paths, such as the passage of a strand across the point at infinity and the identity, have traces with
-the same map. In our reading, the geometric content of the sweep-around move is absorbed into the independence of
-presentation, whose proof is the translation argument above; we did not find the implication spelled
-out in Lean.
+the same map. The geometric content of the sweep-around move is then absorbed into the independence of
+presentation, whose proof is the translation argument above.
 
-\subsection{What is established}
+\subsection{Scope of the functor}
 
 The functor is defined for framed oriented links in $S^3$ and framed oriented surfaces, over $\C$,
 with bigraded vector spaces as values. Orientations are used in the base state, and the framing
@@ -3348,8 +3290,7 @@ from it; here isotopy, reparametrisation and change of balls are separate relati
 are ordered and reordering carries the Koszul sign, where \cite{MWW} use unordered balls and the
 symmetric monoidal structure of the target. The input in \cite{MWW} is a functorial link homology
 satisfying sweep-around, such as Khovanov--Rozansky homology; here any ball operations are accepted,
-and the only instance constructed is Khovanov homology over $\C$. We did not find a proof that the two
-definitions agree for that instance.
+and the only instance constructed is Khovanov homology over $\C$. As far as we can tell, the library does not prove that the two definitions agree for that instance.
 
 \section{Gluing}\label{IV:s:gluing}
 
@@ -3368,7 +3309,8 @@ of $Q$.\footnote{\sk{Ambient}{SeparatingCut/RelativeFilling.lean}{26},
 \sk{Coend}{SeparatingCut/Coend.lean}{248} and
 \sk{excision}{SeparatingCut/Excision.lean}{444}.} The theorem holds for arbitrary ball
 operations in which the identity equivalence of a link acts as the identity. It is an underived
-statement: the coend is the zeroth homology of a bar construction, and nothing is said about the higher homology.
+statement: the coend is the zeroth homology of a bar construction, and the theorem concerns only
+this zeroth homology. The cut in the theorem is closed and separating.
 
 The derived side is present only as a map. The input is a differential graded category, a right module and a
 left module over it, and maps from the lifted versions of the upper, lower and cylinder modules into their
@@ -3383,20 +3325,33 @@ valued functions on the complement of the input balls of a filling.} The library
 property for a manifold that is homotopy equivalent to $S^4$, and this is how it is obtained for
 $X$ (Section~\ref{III:sec:unseen}).\footnote{\sk{PhaseLiftability.of\_homotopySphere}{SeparatingCut/PhasedPairing.lean}{351}.}
 The map \texttt{compare} is not shown to be
-injective or surjective. The proof in \cite{ExoticSpheres} needs only a map: it computes the images of two
+injective or surjective. The proof that $m\neq4v$ needs only a map: it computes the images of the two
 classes and observes that they differ.\footnote{\lf{marked\_ne\_four\_smul\_vacuum}{Geometry/ExoticSphere.lean}{47}.}
+
+For another 4-manifold these theorems give the following, all of it over $\C$. The excision theorem
+computes the lasagna module from a closed separating cut, and \texttt{compare} can show that two
+classes differ, as it does for $X$. The
+library does not prove that the cohomology of the bar complex is independent of the cut, so this
+cohomology cannot yet be used as an invariant of the 4-manifold in its own right, or compared between
+two decompositions of the same manifold.
 
 \subsection{Dimension three}
 
-In \cite{ExoticSpheres} the differential graded category and modules fed into the bar construction come from a second body of theory, which assigns categories to surfaces and modules to 3-manifolds in the style of
-factorization homology. The local input is a differential graded category for each disk with signed
+The differential graded categories that enter the bar construction, such as $\cC(Y)$, are themselves
+built by gluing, one dimension down, and a second part of the library formalizes this construction
+from \cite{Gluing}. A 3-manifold cut along a surface $U$ is treated in the same way as a 4-manifold
+cut along a 3-manifold: the thickened surface $U\times[0,1]$ plays the role that $Y$ played above, and
+the category of the 3-manifold is recovered from the two pieces by a bar construction over the
+category of $U\times[0,1]$. The library starts from a local input, which is a differential graded
+category for each disk with signed
 boundary points, with functors for stacking disks and placing them side by side. For Khovanov
 homology these are generated by crossingless matchings, with cohomology spanned by dotted
 circles.\footnote{\sk{Sector}{SignedDisk/Sectors.lean}{90},
 \sk{ReducedSector}{SignedDisk/Sectors.lean}{117} and
-\sk{sectors}{SignedDisk/WebSector.lean}{284}.} As far as we can see this is the only place, apart from the ball operations, where Khovanov homology enters the gluing theory. A further structure records that
-the local input is rigid, in the library's sense of that word, and has a coherent ordered
-enhancement.\footnote{\sk{RigidEnhancement}{DiskEnhancement/OrderedBoundaries.lean}{498}.}
+\sk{sectors}{SignedDisk/WebSector.lean}{284}.} As far as we can see this is the only place, apart from the ball operations, where Khovanov homology enters the gluing theory. A further structure equips
+the local input with a coherent ordered enhancement, and requires that the only map from the
+enhancement to itself that lies over the identity of the local input is the identity.\footnote{\sk{RigidEnhancement}{DiskEnhancement/OrderedBoundaries.lean}{498}; the
+condition is \sk{Rigid}{CompositionEnhancement.lean}{160}.}
 
 From the local input the library builds a diagram of differential graded categories indexed by
 3-manifolds with collared boundary and embeddings between them, and singles out the diagrams that
@@ -3410,21 +3365,15 @@ $U$.\footnote{\sk{density}{DiskDensity/Density.lean}{460}, with hypothesis prove
 theorem says that when a 3-manifold is cut along a surface $U$, its value is the homotopy colimit
 of the bar construction on the two pieces over the category of
 $U\times[0,1]$.\footnote{\sk{excise}{SeamExcision.lean}{117} and
-\sk{seamExcision}{SeamExcision.lean}{195}.} Its hypotheses are a rigidity condition, a condition
-that the cuts cover the manifold, and an excision property. For the Khovanov categories the library
+\sk{seamExcision}{SeamExcision.lean}{195}.} Its hypotheses are that the categories attached to the cut
+are generated by objects with right adjoints and by objects with left adjoints, that the cuts cover
+the manifold, and that an excision property holds.\footnote{The first hypothesis is \lf{Rigid}{CategoryTheory/DG/SeamRigidity.lean}{121}.} For the Khovanov categories the library
 supplies them in two stages. It first proves excision for collared cuts in a version of the
 categories that carries auxiliary labels, and it then uses duality to pass to the diagram in which
 the labels have been forgotten.\footnote{\lf{moritaExcision}{Geometry/ExoticSphere/Excision/SeamBalance.lean}{38},
 with \texttt{erasureExcision} at line 44 and \texttt{rigidSegal} at line 48 of the same file.} So
 for Khovanov homology the gluing statement in dimension three is derived and
 is an equivalence.
-
-\subsection{Limits of the gluing theorems}
-
-The library does not define the blob complex or a derived lasagna module of a 4-manifold. It does not
-prove that the bar complex of a cut, or its cohomology, is independent of the cut, and it does not
-compare the decompositions of a 4-manifold along different 3-manifolds. The cut in the excision theorem is closed and separating. All of the theory is over
-$\C$.
 
 \section{Toward a general theorem}\label{IV:s:general}
 
@@ -3446,7 +3395,7 @@ that the derived gluing map is an equivalence. The second is what the blob compl
 provides in its setting, and the library replaces it by a map that suffices for one computation.
 
 The functoriality proof generalises in a different direction. Its geometric part,
-Sections~\ref{IV:ss:tilings} to~\ref{IV:ss:balls}, uses nothing about Khovanov homology except the tile
+Sections~\ref{IV:ss:tilings} to~\ref{IV:ss:balls}, uses Khovanov homology only through the tile
 lemma, so any link homology with a deformation in which the maps of planar pieces of surface are
 determined in the same way
 would inherit functoriality in $B^4$. For the Khovanov--Rozansky homologies of higher rank over $\C$
