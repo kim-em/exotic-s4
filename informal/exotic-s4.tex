@@ -103,7 +103,8 @@ ends are glued onto two of the eight pieces of $Y$. Once the four bars are attac
 boundary that remains is four copies of the 3-torus, and a cap is a copy of $T^2\times D^2$ glued onto
 one of them. The bars, the caps and the regions along which they are glued all have Euler
 characteristic zero, so $\chi(X)=2$. The manifold $X$ is also simply connected, so it is a homotopy
-4-sphere, and it is homeomorphic to $S^4$ by Freedman's theorem.
+4-sphere, and Freedman's theorem makes it homeomorphic to $S^4$. The Lean formalization proves this
+homeomorphism as well, rather than assuming Freedman's theorem (Section~\ref{I:sec:homeo}).
 
 The computation compares two classes in the skein lasagna module $\cS(X)$ of $X$ with complex
 coefficients. The class $v$ is that of the empty filling. The class $m$ is that of the filling without
@@ -994,8 +995,36 @@ to $S^4$.\footnote{In the Lean formalization, the relations in $\pi_1(O)$ are in
 \texttt{SeamRelations.lean}; the two stages end at \lean{WesternGroupImage.lean}{162} and
 \lean{WesternGroupImage.lean}{194}; the four words are at \lean{ExteriorBasis.lean}{35}; simple
 connectivity is \lean{SimpleConnectivity.lean}{111}; the Euler characteristic is
-\lean{EulerCharacteristic.lean}{223}; and the homeomorphism with $S^4$ is
-\lean{Recognition.lean}{120}.}
+\lean{EulerCharacteristic.lean}{223}.}
+
+\section{The homeomorphism with \texorpdfstring{$S^4$}{S4}}\label{I:sec:homeo}
+
+The Lean formalization proves that $X$ is homeomorphic to $S^4$, following Freedman's argument for a
+smooth homotopy 4-sphere. A Morse function on $X$, stabilized on $X\times\mathbb{R}$, gives a
+5-dimensional cobordism from $S^4$ to a 4-manifold made from $X$, built from handles of index $2$
+and $3$ only. Handle slides and finger moves put the attaching spheres of these handles into a
+position where they cancel algebraically and their common exterior is simply connected. Whitney
+moves then cancel them geometrically. The Whitney discs exist only as topological discs. They come
+from a disc embedding theorem: a capped grope of a fixed height in a model 4-dimensional
+neighbourhood contains a topologically flat embedded disc with the same framed boundary. Its proof is
+a shrinking argument on decomposition spaces, and Casson handles do not appear. The cancellation
+yields a Euclidean chart in the complement of a point of $X$ whose image contains a sphere around
+that point, and this gives the homeomorphism with $S^4$.\footnote{The homeomorphism is \lean{Recognition.lean}{120}. The handle argument is assembled
+in \lf{SimplePresentation.nonempty\_homeomorph\_sphere}{Geometry/DifferentialTopology/Surgery/SphereRecognition.lean}{258},
+and the disc embedding theorem is
+\lf{gropeDiskEmbedding}{Geometry/DifferentialTopology/Surgery/GropeDiskEmbedding.lean}{835}, with
+its statement at
+\lf{GropeDiskEmbedding}{Geometry/DifferentialTopology/Surgery/MeridianTori.lean}{344}.}
+
+The same release contains a general version of this argument: every closed smooth 4-manifold that is
+homotopy equivalent to $S^4$, or equivalently is simply connected with Euler characteristic $2$, is
+homeomorphic to $S^4$.\footnote{\lf{homeomorphic\_of\_euler}{GeometricTopology/SphereRecognition/EulerCharacteristic.lean}{31};
+the variant for homotopy equivalences is
+\lf{homeomorphic\_of\_homotopy}{GeometricTopology/SphereRecognition/SmoothSphere.lean}{93}.}
+Neither version covers a closed topological 4-manifold homotopy equivalent to $S^4$ that is not
+assumed to be smooth. The classical proof of that case removes a point, gives the resulting contractible
+manifold a smooth structure, and identifies it with $\mathbb{R}^4$ by his proper h-cobordism
+theorem. These two steps are not formalized.
 
 \section{The properties of \texorpdfstring{$X$}{X} used in the proof}\label{I:sec:needs}
 
@@ -1007,8 +1036,8 @@ computation uses, each with the place where it is used. Items (1) to (4) concern
 (7) concern $O$. Items (5) to (7) are our reading of \cite[Sections~11 and~13]{ExoticSpheres}.
 
 \begin{enumerate}
-\item \emph{$X$ is a homotopy sphere.} That is, $\chi(X)=2$ and $\pi_1(X)=1$. By Freedman's theorem
-this makes $X$ homeomorphic to $S^4$. The computation uses it at one point as well. The map obtained
+\item \emph{$X$ is a homotopy sphere.} That is, $\chi(X)=2$ and $\pi_1(X)=1$. This makes $X$
+homeomorphic to $S^4$ (Section~\ref{I:sec:homeo}). The computation uses it at one point as well. The map obtained
 by cutting $X$ along $Y$ is defined on fillings that carry lifts, and the vanishing of $H^1(X)$ and
 $H^2(X)$ is what allows every filling of $X$ to be lifted, uniquely up to homotopy
 (Section~\ref{II:sec:gluingtheory}).
@@ -2785,7 +2814,7 @@ linear coefficients must be inverted.
 \subsection{The homotopy type and the cut}
 
 Rows 1 and 2 of Table~\ref{III:tab:main} are the conditions $\chi(X)=2$ and $\pi_1(X)=1$. Together they
-make $X$ a homotopy sphere, and Freedman's theorem then makes it homeomorphic to $S^4$. The
+make $X$ a homotopy sphere, and hence homeomorphic to $S^4$ (Section~\ref{I:sec:homeo}). The
 computation uses them in its second step, cutting along $Y$. The class of an ordinary filling of
 $X$ has to be sent to a tensor product that is defined for fillings whose two halves carry compatible lifts
 (Section~\ref{II:sec:gluingtheory}). The vanishing of $H^2(X)$ removes the obstruction to lifting a
