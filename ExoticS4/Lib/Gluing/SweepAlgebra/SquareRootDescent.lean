@@ -2,7 +2,7 @@ module
 
 public import ExoticS4.Lib.Gluing.SweepAlgebra.VertexRealization
 public import TauCeti.RepresentationTheory.BrauerNesbitt
-public import TauCeti.RepresentationTheory.Character.Charpoly
+public import TauCeti.RepresentationTheory.Character.Charpoly.Basic
 public import TauCeti.RepresentationTheory.Character.Twist
 
 /-!
