@@ -28,6 +28,7 @@ noncomputable section
 
 open scoped DirectSum TensorProduct
 open CategoryTheory CliffordAlgebra TauCeti TauCeti.KaehlerDeRham
+open TauCeti.ExteriorAlgebra (algebraMap_mem_restrictScalarsIntegerGrading_zero mem_restrictScalarsIntegerGrading_natCast restrictScalarsIntegerGrading)
 
 namespace ExoticS4.ArcGroup.Unipotent
 
@@ -37,11 +38,11 @@ variable (k A B : Type*) [CommRing k] [CommRing A] [Algebra k A] [CommRing B] [A
 
 /-- Homogeneous pieces of `B ⊗[k] ExteriorAlgebra A Ω[A⁄k]` restricted to `k`-submodules. -/
 def deRhamBaseGrading (p : ℤ) : Submodule k (B ⊗[k] ExteriorAlgebra A Ω[A⁄k]) :=
-  ((grading k A p).baseChange B).restrictScalars k
+  ((restrictScalarsIntegerGrading k A Ω[A⁄k] p).baseChange B).restrictScalars k
 
 /-- `B ⊗[k] ExteriorAlgebra A Ω[A⁄k]` is internally `ℤ`-graded over `k`. -/
 instance : GradedAlgebra (deRhamBaseGrading k A B) :=
-  inferInstanceAs <| GradedAlgebra fun p ↦ ((grading k A p).baseChange B).restrictScalars k
+  inferInstanceAs <| GradedAlgebra fun p ↦ ((restrictScalarsIntegerGrading k A Ω[A⁄k] p).baseChange B).restrictScalars k
 
 /-- Differential `1 ⊗ d` on `B ⊗[k] ExteriorAlgebra A Ω[A⁄k]` as a `k`-linear map. -/
 def deRhamBaseDeriv :
@@ -74,12 +75,12 @@ theorem comulSwapToDeRham_mem_zero (a : A) :
     comulSwapToDeRham k A a ∈ deRhamBaseGrading k A A 0 := by
   have hmem : ∀ z : A ⊗[k] A,
       (Algebra.TensorProduct.map (AlgHom.id k A) (IsScalarTower.toAlgHom k A Ω))
-        ((Algebra.TensorProduct.comm k A A) z) ∈ (grading k A 0).baseChange A := by
+        ((Algebra.TensorProduct.comm k A A) z) ∈ (restrictScalarsIntegerGrading k A Ω[A⁄k] 0).baseChange A := by
     intro z
     induction z with
     | tmul x y =>
       simpa [Algebra.TensorProduct.comm_tmul] using
-        Submodule.tmul_mem_baseChange_of_mem y (algebraMap_mem_grading_zero (R := k) x)
+        Submodule.tmul_mem_baseChange_of_mem y (algebraMap_mem_restrictScalarsIntegerGrading_zero (S := k) x)
     | add u v hu hv =>
       simpa only [map_add] using add_mem hu hv
   exact hmem (Coalgebra.comul (R := k) a)
@@ -89,7 +90,7 @@ theorem deRhamBaseDeriv_ι_sq_zero (z : A ⊗[k] Ω) (hz : z ∈ deRhamBaseGradi
   change ((extDeriv k A).baseChange A z) * ((extDeriv k A).baseChange A z) = 0
   obtain ⟨w, rfl⟩ := Submodule.toBaseChange_surjective' _ _ hz
   clear hz
-  have hanti : ∀ (u v : A ⊗[k] ↥(grading k A 0)),
+  have hanti : ∀ (u v : A ⊗[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] 0)),
       (extDeriv k A).baseChange A (Submodule.toBaseChange _ _ u) *
         (extDeriv k A).baseChange A (Submodule.toBaseChange _ _ v) +
       (extDeriv k A).baseChange A (Submodule.toBaseChange _ _ v) *
@@ -98,13 +99,13 @@ theorem deRhamBaseDeriv_ι_sq_zero (z : A ⊗[k] Ω) (hz : z ∈ deRhamBaseGradi
     induction u with
     | tmul b₁ x₁ =>
       rcases x₁ with ⟨x₁, hx₁⟩
-      rw [← Nat.cast_zero, mem_grading_natCast, _root_.ExteriorAlgebra.exteriorPower,
+      rw [← Nat.cast_zero, mem_restrictScalarsIntegerGrading_natCast, _root_.ExteriorAlgebra.exteriorPower,
         pow_zero] at hx₁
       obtain ⟨s₁, rfl⟩ := Submodule.mem_one.mp hx₁
       induction v with
       | tmul b₂ x₂ =>
         rcases x₂ with ⟨x₂, hx₂⟩
-        rw [← Nat.cast_zero, mem_grading_natCast, _root_.ExteriorAlgebra.exteriorPower,
+        rw [← Nat.cast_zero, mem_restrictScalarsIntegerGrading_natCast, _root_.ExteriorAlgebra.exteriorPower,
           pow_zero] at hx₂
         obtain ⟨s₂, rfl⟩ := Submodule.mem_one.mp hx₂
         simp only [Submodule.coe_toBaseChange_tmul, LinearMap.baseChange_tmul,
@@ -120,7 +121,7 @@ theorem deRhamBaseDeriv_ι_sq_zero (z : A ⊗[k] Ω) (hz : z ∈ deRhamBaseGradi
   induction w with
   | tmul b x =>
     rcases x with ⟨x, hx⟩
-    rw [← Nat.cast_zero, mem_grading_natCast, _root_.ExteriorAlgebra.exteriorPower, pow_zero] at hx
+    rw [← Nat.cast_zero, mem_restrictScalarsIntegerGrading_natCast, _root_.ExteriorAlgebra.exteriorPower, pow_zero] at hx
     obtain ⟨s, rfl⟩ := Submodule.mem_one.mp hx
     simp only [Submodule.coe_toBaseChange_tmul, LinearMap.baseChange_tmul,
       Algebra.TensorProduct.tmul_mul_tmul, extDeriv_algebraMap, ExteriorAlgebra.ι_sq_zero,
@@ -140,7 +141,7 @@ theorem comulSwapToDeRham_comm_deriv (s t : A) :
   induction w with
   | tmul b x =>
     rcases x with ⟨x, hx⟩
-    rw [← Nat.cast_zero, mem_grading_natCast, _root_.ExteriorAlgebra.exteriorPower, pow_zero] at hx
+    rw [← Nat.cast_zero, mem_restrictScalarsIntegerGrading_natCast, _root_.ExteriorAlgebra.exteriorPower, pow_zero] at hx
     obtain ⟨a, rfl⟩ := Submodule.mem_one.mp hx
     induction y with
     | tmul c ω =>
@@ -406,53 +407,53 @@ theorem deRhamCoactAlgHom_naturality {B : Type u} [CommRing B] [Bialgebra k B] (
   exact (LinearMap.congr_fun hd (deRhamCoactAlgHom k A (algebraMap A Ω b))).trans
     (congrArg ((extDeriv k B).rTensor B) (h0 b))
 
-/-- Projection from `Ω` onto its integer form-degree piece `grading k A p`. -/
-def deRhamGradingProj (p : ℤ) : Ω →ₗ[k] ↥(grading k A p) :=
-  (DirectSum.component k ℤ (fun q ↦ ↥(grading k A q)) p).comp
-    (DirectSum.decomposeLinearEquiv (grading k A)).toLinearMap
+/-- Projection from `Ω` onto its integer form-degree piece `restrictScalarsIntegerGrading k A Ω[A⁄k] p`. -/
+def deRhamGradingProj (p : ℤ) : Ω →ₗ[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p) :=
+  (DirectSum.component k ℤ (fun q ↦ ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] q)) p).comp
+    (DirectSum.decomposeLinearEquiv (restrictScalarsIntegerGrading k A Ω[A⁄k])).toLinearMap
 
 @[simp]
-theorem deRhamGradingProj_subtype (p : ℤ) (x : ↥(grading k A p)) :
+theorem deRhamGradingProj_subtype (p : ℤ) (x : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p)) :
     deRhamGradingProj k A p x.val = x := by
   apply Subtype.ext
-  exact DirectSum.decompose_of_mem_same (grading k A) x.property
+  exact DirectSum.decompose_of_mem_same (restrictScalarsIntegerGrading k A Ω[A⁄k]) x.property
 
 theorem deRhamGradingProj_comp_subtype (p : ℤ) :
-    (deRhamGradingProj k A p).comp (grading k A p).subtype = LinearMap.id :=
+    (deRhamGradingProj k A p).comp (restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype = LinearMap.id :=
   LinearMap.ext (deRhamGradingProj_subtype k A p)
 
 theorem subtype_rTensor_injective (p : ℤ) (M : Type u) [AddCommGroup M] [Module k M] :
-    Function.Injective ((grading k A p).subtype.rTensor M) := by
+    Function.Injective ((restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor M) := by
   intro x y h
-  have hret : ((deRhamGradingProj k A p).rTensor M).comp ((grading k A p).subtype.rTensor M) =
+  have hret : ((deRhamGradingProj k A p).rTensor M).comp ((restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor M) =
       LinearMap.id := by
     rw [← LinearMap.rTensor_comp, deRhamGradingProj_comp_subtype, LinearMap.rTensor_id]
   have hx := LinearMap.congr_fun hret x
   have hy := LinearMap.congr_fun hret y
   exact hx.symm.trans ((congrArg ((deRhamGradingProj k A p).rTensor M) h).trans hy)
 
-/-- Degreewise right coaction on `grading k A p`. -/
-def deRhamGradingCoact (p : ℤ) : ↥(grading k A p) →ₗ[k] ↥(grading k A p) ⊗[k] A :=
+/-- Degreewise right coaction on `restrictScalarsIntegerGrading k A Ω[A⁄k] p`. -/
+def deRhamGradingCoact (p : ℤ) : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p) →ₗ[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p) ⊗[k] A :=
   ((deRhamGradingProj k A p).rTensor A).comp
-    ((deRhamCoactAlgHom k A).toLinearMap.comp (grading k A p).subtype)
+    ((deRhamCoactAlgHom k A).toLinearMap.comp (restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype)
 
 /-- Pushing `deRhamGradingCoact` back into `Ω ⊗[k] A` recovers `deRhamCoactAlgHom`. -/
 @[simp]
-theorem subtype_rTensor_deRhamGradingCoact (p : ℤ) (x : ↥(grading k A p)) :
-    (grading k A p).subtype.rTensor A (deRhamGradingCoact k A p x) =
+theorem subtype_rTensor_deRhamGradingCoact (p : ℤ) (x : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p)) :
+    (restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor A (deRhamGradingCoact k A p x) =
       deRhamCoactAlgHom k A x.val := by
-  have hmem : deRhamCoactSwapDG k A x.val ∈ (grading k A p).baseChange A :=
+  have hmem : deRhamCoactSwapDG k A x.val ∈ (restrictScalarsIntegerGrading k A Ω[A⁄k] p).baseChange A :=
     (deRhamCoactSwapDG k A).map_mem x.property
   obtain ⟨w, hw⟩ := Submodule.toBaseChange_surjective' _ _ hmem
-  change (grading k A p).subtype.rTensor A
+  change (restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor A
     ((deRhamGradingProj k A p).rTensor A
       ((Algebra.TensorProduct.comm k A Ω) (deRhamCoactSwapDG k A x.val))) =
     (Algebra.TensorProduct.comm k A Ω) (deRhamCoactSwapDG k A x.val)
   rw [← hw]
-  let inc : A ⊗[k] ↥(grading k A p) →ₗ[k] A ⊗[k] Ω :=
-    ((grading k A p).baseChange A).subtype.restrictScalars k ∘ₗ
-      (Submodule.toBaseChange A (grading k A p)).restrictScalars k
-  have hlin : (((grading k A p).subtype.rTensor A).comp
+  let inc : A ⊗[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p) →ₗ[k] A ⊗[k] Ω :=
+    ((restrictScalarsIntegerGrading k A Ω[A⁄k] p).baseChange A).subtype.restrictScalars k ∘ₗ
+      (Submodule.toBaseChange A (restrictScalarsIntegerGrading k A Ω[A⁄k] p)).restrictScalars k
+  have hlin : (((restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor A).comp
       (((deRhamGradingProj k A p).rTensor A).comp
         ((Algebra.TensorProduct.comm k A Ω).toLinearMap.comp inc))) =
       (Algebra.TensorProduct.comm k A Ω).toLinearMap.comp inc :=
@@ -460,13 +461,13 @@ theorem subtype_rTensor_deRhamGradingCoact (p : ℤ) (x : ↥(grading k A p)) :
       simp [inc, Submodule.coe_toBaseChange_tmul, deRhamGradingProj_subtype]
   exact LinearMap.congr_fun hlin w
 
-/-- Each homogeneous form space `grading k A p` is a right `A`-comodule. -/
-instance deRhamGradingComodule (p : ℤ) : Comodule k A ↥(grading k A p) where
+/-- Each homogeneous form space `restrictScalarsIntegerGrading k A Ω[A⁄k] p` is a right `A`-comodule. -/
+instance deRhamGradingComodule (p : ℤ) : Comodule k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p) where
   coact := deRhamGradingCoact k A p
   lTensor_counit_comp_coact := by
     ext x
     apply subtype_rTensor_injective k A p k
-    change (grading k A p).subtype.rTensor k
+    change (restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor k
         ((Coalgebra.counit (R := k) (A := A)).lTensor _ (deRhamGradingCoact k A p x)) =
       x.val ⊗ₜ[k] (1 : k)
     rw [← LinearMap.lTensor_rTensor_comm, subtype_rTensor_deRhamGradingCoact,
@@ -474,20 +475,20 @@ instance deRhamGradingComodule (p : ℤ) : Comodule k A ↥(grading k A p) where
   coassoc := by
     ext x
     apply subtype_rTensor_injective k A p (A ⊗[k] A)
-    have hcomp : ((grading k A p).subtype.rTensor A).comp (deRhamGradingCoact k A p) =
-        (deRhamCoactAlgHom k A).toLinearMap.comp (grading k A p).subtype :=
+    have hcomp : ((restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor A).comp (deRhamGradingCoact k A p) =
+        (deRhamCoactAlgHom k A).toLinearMap.comp (restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype :=
       LinearMap.ext (subtype_rTensor_deRhamGradingCoact k A p)
-    have hassoc : (((grading k A p).subtype.rTensor (A ⊗[k] A)).comp
-        (TensorProduct.assoc k ↥(grading k A p) A A).toLinearMap) =
+    have hassoc : (((restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor (A ⊗[k] A)).comp
+        (TensorProduct.assoc k ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p) A A).toLinearMap) =
         (TensorProduct.assoc k Ω A A).toLinearMap.comp
-          (((grading k A p).subtype.rTensor A).rTensor A) :=
+          (((restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor A).rTensor A) :=
       TensorProduct.ext' fun uv c ↦ by
-        have hinner : (((grading k A p).subtype.rTensor (A ⊗[k] A)).comp
-            ((TensorProduct.assoc k ↥(grading k A p) A A).toLinearMap.comp
-              ((TensorProduct.mk k (↥(grading k A p) ⊗[k] A) A).flip c))) =
+        have hinner : (((restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor (A ⊗[k] A)).comp
+            ((TensorProduct.assoc k ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p) A A).toLinearMap.comp
+              ((TensorProduct.mk k (↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p) ⊗[k] A) A).flip c))) =
             (TensorProduct.assoc k Ω A A).toLinearMap.comp
-              ((((grading k A p).subtype.rTensor A).rTensor A).comp
-                ((TensorProduct.mk k (↥(grading k A p) ⊗[k] A) A).flip c)) :=
+              ((((restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor A).rTensor A).comp
+                ((TensorProduct.mk k (↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p) ⊗[k] A) A).flip c)) :=
           TensorProduct.ext' fun u v ↦ by simp
         exact LinearMap.congr_fun hinner uv
     have hL := LinearMap.congr_fun hassoc
@@ -495,27 +496,27 @@ instance deRhamGradingComodule (p : ℤ) : Comodule k A ↥(grading k A p) where
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.coe_toLinearMap, ← LinearMap.rTensor_comp_apply, hcomp,
       LinearMap.rTensor_comp_apply, subtype_rTensor_deRhamGradingCoact] at hL
-    have hR : (grading k A p).subtype.rTensor (A ⊗[k] A)
+    have hR : (restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor (A ⊗[k] A)
         ((Coalgebra.comul (R := k) (A := A)).lTensor _ (deRhamGradingCoact k A p x)) =
         (Coalgebra.comul (R := k) (A := A)).lTensor Ω (deRhamCoactAlgHom k A x.val) := by
       rw [← LinearMap.lTensor_rTensor_comm, subtype_rTensor_deRhamGradingCoact]
-    change (grading k A p).subtype.rTensor (A ⊗[k] A)
+    change (restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor (A ⊗[k] A)
         ((TensorProduct.assoc k _ A A) ((deRhamGradingCoact k A p).rTensor A
           (deRhamGradingCoact k A p x))) =
-      (grading k A p).subtype.rTensor (A ⊗[k] A)
+      (restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor (A ⊗[k] A)
         ((Coalgebra.comul (R := k) (A := A)).lTensor _ (deRhamGradingCoact k A p x))
     rw [hL, hR, deRhamCoactAlgHom_coassoc, LinearEquiv.apply_symm_apply]
 
 @[simp]
-theorem deRhamGradingComodule_coact (p : ℤ) (x : ↥(grading k A p)) :
+theorem deRhamGradingComodule_coact (p : ℤ) (x : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p)) :
     Comodule.coact (R := k) (C := A) x = deRhamGradingCoact k A p x := rfl
 
-/-- `A`-module structure on `grading k A n` via `⋀[A]^n Ω[A⁄k]`. -/
+/-- `A`-module structure on `restrictScalarsIntegerGrading k A Ω[A⁄k] n` via `⋀[A]^n Ω[A⁄k]`. -/
 @[implicit_reducible]
-def deRhamNatModule (n : ℕ) : Module A ↥(grading k A (n : ℕ)) where
+def deRhamNatModule (n : ℕ) : Module A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) where
   smul a x := ⟨a • x.val, by
-    rw [mem_grading_natCast]
-    exact Submodule.smul_mem _ a (mem_grading_natCast.mp x.property)⟩
+    rw [mem_restrictScalarsIntegerGrading_natCast]
+    exact Submodule.smul_mem _ a (mem_restrictScalarsIntegerGrading_natCast.mp x.property)⟩
   one_smul x := Subtype.ext (one_smul A x.val)
   mul_smul a b x := Subtype.ext (mul_smul a b x.val)
   smul_zero a := Subtype.ext (smul_zero a)
@@ -525,30 +526,30 @@ def deRhamNatModule (n : ℕ) : Module A ↥(grading k A (n : ℕ)) where
 
 attribute [local instance] deRhamNatModule
 
-/-- Scalar tower `k → A → grading k A n`. -/
+/-- Scalar tower `k → A → restrictScalarsIntegerGrading k A Ω[A⁄k] n`. -/
 local instance deRhamNatIsScalarTower (n : ℕ) :
-    IsScalarTower k A ↥(grading k A (n : ℕ)) where
+    IsScalarTower k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) where
   smul_assoc c a x := Subtype.ext (smul_assoc c a x.val)
 
-/-- Each `grading k A n` is a relative `(A, A)`-Hopf module. -/
+/-- Each `restrictScalarsIntegerGrading k A Ω[A⁄k] n` is a relative `(A, A)`-Hopf module. -/
 instance deRhamNatIsRelativeHopfModule (n : ℕ) :
-    IsRelativeHopfModule k A A ↥(grading k A (n : ℕ)) where
+    IsRelativeHopfModule k A A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) where
   coact_smul a x := by
     apply subtype_rTensor_injective k A (n : ℕ) A
     rw [deRhamGradingComodule_coact, subtype_rTensor_deRhamGradingCoact]
     change deRhamCoactAlgHom k A (a • x.val) = _
     rw [Algebra.smul_def, map_mul, deRhamCoactAlgHom_algebraMap, Comodule.tensorCoact_tmul,
       Comodule.instSelf_coact, deRhamGradingComodule_coact]
-    let lhsMap : (A ⊗[k] A) ⊗[k] (↥(grading k A (n : ℕ)) ⊗[k] A) →ₗ[k] Ω ⊗[k] A :=
+    let lhsMap : (A ⊗[k] A) ⊗[k] (↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) ⊗[k] A) →ₗ[k] Ω ⊗[k] A :=
       (LinearMap.mul' k (Ω ⊗[k] A)).comp
         (TensorProduct.map
           (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k A Ω) (AlgHom.id k A)).toLinearMap
-          ((grading k A (n : ℕ)).subtype.rTensor A))
-    let rhsMap : (A ⊗[k] A) ⊗[k] (↥(grading k A (n : ℕ)) ⊗[k] A) →ₗ[k] Ω ⊗[k] A :=
-      ((grading k A (n : ℕ)).subtype.rTensor A).comp
+          ((restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)).subtype.rTensor A))
+    let rhsMap : (A ⊗[k] A) ⊗[k] (↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) ⊗[k] A) →ₗ[k] Ω ⊗[k] A :=
+      ((restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)).subtype.rTensor A).comp
         (((TensorProduct.lift
-          (Algebra.lsmul k k ↥(grading k A (n : ℕ))).toLinearMap).rTensor A).comp
-          (Comodule.tensorCombine (R := k) (C := A) (M := A) (N := ↥(grading k A (n : ℕ)))))
+          (Algebra.lsmul k k ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))).toLinearMap).rTensor A).comp
+          (Comodule.tensorCombine (R := k) (C := A) (M := A) (N := ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)))))
     have hbilin : lhsMap = rhsMap :=
       TensorProduct.ext' fun u z ↦ by
         have hinner : (lhsMap.comp (TensorProduct.mk k (A ⊗[k] A) _ u)) =
@@ -558,9 +559,9 @@ instance deRhamNatIsRelativeHopfModule (n : ℕ) :
                 rhsMap.comp ((TensorProduct.mk k (A ⊗[k] A) _).flip (y ⊗ₜ[k] b)) :=
               TensorProduct.ext' fun a₁ a₂ ↦ by
                 change (algebraMap A Ω a₁ ⊗ₜ[k] a₂) * (y.val ⊗ₜ[k] b) =
-                  (grading k A (n : ℕ)).subtype.rTensor A
+                  (restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)).subtype.rTensor A
                     ((TensorProduct.lift
-                      (Algebra.lsmul k k ↥(grading k A (n : ℕ))).toLinearMap).rTensor A
+                      (Algebra.lsmul k k ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))).toLinearMap).rTensor A
                         (Comodule.tensorCombine ((a₁ ⊗ₜ[k] a₂) ⊗ₜ[k] (y ⊗ₜ[k] b))))
                 simp only [Algebra.TensorProduct.tmul_mul_tmul, Comodule.tensorCombine_tmul_tmul,
                   LinearMap.rTensor_tmul, TensorProduct.lift.tmul, AlgHom.toLinearMap_apply,
@@ -573,27 +574,27 @@ instance deRhamNatIsRelativeHopfModule (n : ℕ) :
       (Coalgebra.comul (R := k) a ⊗ₜ[k] deRhamGradingCoact k A (n : ℕ) x)
     change (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k A Ω) (AlgHom.id k A))
         (Coalgebra.comul (R := k) a) *
-        ((grading k A (n : ℕ)).subtype.rTensor A (deRhamGradingCoact k A (n : ℕ) x)) = _ at hmul
+        ((restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)).subtype.rTensor A (deRhamGradingCoact k A (n : ℕ) x)) = _ at hmul
     rw [← subtype_rTensor_deRhamGradingCoact k A (n : ℕ) x]
     exact hmul
 
-/-- Degreewise exterior derivative `grading k A p →ₗ[k] grading k A (p + 1)`. -/
-def deRhamGradingDiff (p : ℤ) : ↥(grading k A p) →ₗ[k] ↥(grading k A (p + 1)) :=
-  ((extDeriv k A).comp (grading k A p).subtype).codRestrict
-    (grading k A (p + 1)) fun x ↦ extDeriv_mem_grading x.property
+/-- Degreewise exterior derivative `restrictScalarsIntegerGrading k A Ω[A⁄k] p →ₗ[k] restrictScalarsIntegerGrading k A Ω[A⁄k] (p + 1)`. -/
+def deRhamGradingDiff (p : ℤ) : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p) →ₗ[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (p + 1)) :=
+  ((extDeriv k A).comp (restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype).codRestrict
+    (restrictScalarsIntegerGrading k A Ω[A⁄k] (p + 1)) fun x ↦ extDeriv_mem_grading x.property
 
 /-- The exterior derivative between homogeneous pieces as a morphism of `A`-comodules. -/
 def deRhamDiffComoduleHom (p : ℤ) :
-    Comodule.Hom k A ↥(grading k A p) ↥(grading k A (p + 1)) where
+    Comodule.Hom k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] p) ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (p + 1)) where
   toLinearMap := deRhamGradingDiff k A p
   map_coact := by
     ext x
     apply subtype_rTensor_injective k A (p + 1) A
     simp only [LinearMap.comp_apply, deRhamGradingComodule_coact,
       subtype_rTensor_deRhamGradingCoact]
-    have hlin : ((grading k A (p + 1)).subtype.rTensor A).comp
+    have hlin : ((restrictScalarsIntegerGrading k A Ω[A⁄k] (p + 1)).subtype.rTensor A).comp
         (TensorProduct.map (deRhamGradingDiff k A p) (LinearMap.id : A →ₗ[k] A)) =
-        ((extDeriv k A).rTensor A).comp ((grading k A p).subtype.rTensor A) :=
+        ((extDeriv k A).rTensor A).comp ((restrictScalarsIntegerGrading k A Ω[A⁄k] p).subtype.rTensor A) :=
       TensorProduct.ext' fun _ _ ↦ rfl
     exact (LinearMap.congr_fun hlin (deRhamGradingCoact k A p x)).trans
       (by
@@ -618,16 +619,16 @@ theorem deRhamCounitDG_ι_D (a : A) :
   liftDGAlgHom_ι_D _ _ _ _ _ a
 
 /-- Every right-invariant `0`-form is a constant scalar equal to its counit value. -/
-theorem mem_fixedSubcomodule_grading_zero_eq {x : ↥(grading k A 0)}
-    (hx : x ∈ Comodule.fixedSubcomodule k A ↥(grading k A 0)) :
+theorem mem_fixedSubcomodule_grading_zero_eq {x : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] 0)}
+    (hx : x ∈ Comodule.fixedSubcomodule k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] 0)) :
     x.val = algebraMap k Ω (deRhamCounitDG k A x.val) := by
   have hcoact : deRhamCoactAlgHom k A x.val = x.val ⊗ₜ[k] (1 : A) := by
     have h := Comodule.mem_fixedSubcomodule.mp hx
-    have hsub := congrArg ((grading k A 0).subtype.rTensor A) h
+    have hsub := congrArg ((restrictScalarsIntegerGrading k A Ω[A⁄k] 0).subtype.rTensor A) h
     rw [deRhamGradingComodule_coact, subtype_rTensor_deRhamGradingCoact] at hsub
     exact hsub
   have hx0 : x.val ∈ ⋀[A]^0 Ω[A⁄k] := by
-    simpa using mem_grading_natCast (n := 0).mp x.property
+    simpa using mem_restrictScalarsIntegerGrading_natCast (n := 0).mp x.property
   rw [_root_.ExteriorAlgebra.exteriorPower, pow_zero] at hx0
   obtain ⟨a, ha⟩ := Submodule.mem_one.mp hx0
   rw [← ha] at hcoact ⊢
@@ -655,13 +656,13 @@ theorem mem_fixedSubcomodule_grading_zero_eq {x : ↥(grading k A 0)}
 /-- Right-invariant `n`-forms as a `k`-submodule of `ExteriorAlgebra A Ω[A⁄k]`.
 Defined over any commutative bialgebra `A` without antipode or flatness assumptions. -/
 def invariantForms (n : ℕ) : Submodule k Ω :=
-  grading k A (n : ℕ) ⊓
+  restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ) ⊓
     LinearMap.eqLocus (deRhamCoactAlgHom k A).toLinearMap ((TensorProduct.mk k Ω A).flip 1)
 
 @[simp]
 theorem mem_invariantForms {n : ℕ} {ω : Ω} :
     ω ∈ invariantForms k A n ↔
-      ω ∈ grading k A (n : ℕ) ∧ deRhamCoactAlgHom k A ω = ω ⊗ₜ[k] (1 : A) :=
+      ω ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ) ∧ deRhamCoactAlgHom k A ω = ω ⊗ₜ[k] (1 : A) :=
   Iff.rfl
 
 @[simp]
@@ -669,17 +670,17 @@ theorem invariantForms_coact (n : ℕ) (ω : ↥(invariantForms k A n)) :
     deRhamCoactAlgHom k A ω.val = ω.val ⊗ₜ[k] (1 : A) :=
   ω.property.2
 
-/-- Equivalence between `invariantForms k A n` and the fixed subcomodule of `grading k A n`. -/
+/-- Equivalence between `invariantForms k A n` and the fixed subcomodule of `restrictScalarsIntegerGrading k A Ω[A⁄k] n`. -/
 def invariantFormsEquivFixed (n : ℕ) :
     ↥(invariantForms k A n) ≃ₗ[k]
-      ↥(Comodule.fixedSubcomodule k A ↥(grading k A (n : ℕ))).toSubmodule where
+      ↥(Comodule.fixedSubcomodule k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))).toSubmodule where
   toFun ω := ⟨⟨ω.val, ω.property.1⟩, by
     rw [Subcomodule.mem_toSubmodule, Comodule.mem_fixedSubcomodule]
     apply subtype_rTensor_injective k A (n : ℕ) A
     rw [deRhamGradingComodule_coact, subtype_rTensor_deRhamGradingCoact]
     exact ω.property.2⟩
   invFun x := ⟨x.val.val, x.val.property, by
-    have h := congrArg ((grading k A (n : ℕ)).subtype.rTensor A)
+    have h := congrArg ((restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)).subtype.rTensor A)
       (Comodule.mem_fixedSubcomodule.mp x.property)
     rwa [deRhamGradingComodule_coact, subtype_rTensor_deRhamGradingCoact] at h⟩
   left_inv _ := rfl
@@ -689,7 +690,7 @@ def invariantFormsEquivFixed (n : ℕ) :
 
 @[simp]
 theorem invariantFormsEquivFixed_val (n : ℕ) (ω : ↥(invariantForms k A n)) :
-    ((invariantFormsEquivFixed k A n ω : ↥(grading k A (n : ℕ))) : Ω) = ω.val := rfl
+    ((invariantFormsEquivFixed k A n ω : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))) : Ω) = ω.val := rfl
 
 /-- Every right-invariant `0`-form is a constant scalar equal to its counit value. -/
 theorem mem_invariantForms_zero_eq {ω : Ω} (hω : ω ∈ invariantForms k A 0) :
@@ -752,25 +753,25 @@ variable (k A : Type u) [CommRing k] [CommRing A] [HopfAlgebra k A] [Module.Flat
 
 attribute [local instance] deRhamNatModule deRhamNatIsScalarTower Comodule.cofree
 
-/-- Identification of `invariantForms` with Hopf-module coinvariants of `grading k A n`. -/
+/-- Identification of `invariantForms` with Hopf-module coinvariants of `restrictScalarsIntegerGrading k A Ω[A⁄k] n`. -/
 def invariantFormsEquivCoinvariants (n : ℕ) :
     ↥(invariantForms k A n) ≃ₗ[k]
-      ↥(IsRelativeHopfModule.coinvariants k ↥(grading k A (n : ℕ))
+      ↥(IsRelativeHopfModule.coinvariants k ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))
         (fun r ↦ (ComoduleAlgebra.coinvariants k A A).algebraMap_mem r)) :=
   (invariantFormsEquivFixed k A n).trans <|
     LinearEquiv.ofEq _
-      (IsRelativeHopfModule.coinvariants k ↥(grading k A (n : ℕ))
+      (IsRelativeHopfModule.coinvariants k ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))
         (fun r ↦ (ComoduleAlgebra.coinvariants k A A).algebraMap_mem r))
       (SetLike.coe_injective (IsRelativeHopfModule.coe_coinvariants
         (hB := fun r ↦ (ComoduleAlgebra.coinvariants k A A).algebraMap_mem r)).symm)
 
 /-- Cofree comodule isomorphism `Ω^n^{co A} ⊗[k] A ≃ Ω^n` via Hopf–Galois descent. -/
 def deRhamCofreeLinearEquiv (n : ℕ) :
-    (↥(invariantForms k A n) ⊗[k] A) ≃ₗ[k] ↥(grading k A (n : ℕ)) :=
+    (↥(invariantForms k A n) ⊗[k] A) ≃ₗ[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) :=
   (TensorProduct.congr (invariantFormsEquivCoinvariants k A n) (LinearEquiv.refl k A)).trans <|
     (TensorProduct.comm k _ A).trans
       ((IsRelativeHopfModule.baseChangeCoinvariantsEquiv
-        (R := k) (H := A) (A := A) (B := k) (N := ↥(grading k A (n : ℕ)))
+        (R := k) (H := A) (A := A) (B := k) (N := ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)))
         (hB := fun r ↦ (ComoduleAlgebra.coinvariants k A A).algebraMap_mem r)
         ComoduleAlgebra.galoisMap_self_bijective).restrictScalars k)
 
@@ -783,35 +784,35 @@ theorem deRhamCofreeLinearEquiv_tmul (n : ℕ)
 
 /-- `deRhamCofreeLinearEquiv` is an isomorphism of right `A`-comodules from the cofree comodule. -/
 def deRhamCofreeComoduleHom (n : ℕ) :
-    Comodule.Hom k A (↥(invariantForms k A n) ⊗[k] A) ↥(grading k A (n : ℕ)) where
+    Comodule.Hom k A (↥(invariantForms k A n) ⊗[k] A) ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) where
   toLinearMap := (deRhamCofreeLinearEquiv k A n).toLinearMap
   map_coact := by
     refine TensorProduct.ext' fun ω a ↦ ?_
     simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, deRhamCofreeLinearEquiv_tmul,
       Comodule.cofree_coact_tmul]
-    have hω : Comodule.coact (R := k) (C := A) (⟨ω.val, ω.property.1⟩ : ↥(grading k A (n : ℕ))) =
-        (⟨ω.val, ω.property.1⟩ : ↥(grading k A (n : ℕ))) ⊗ₜ[k] 1 :=
+    have hω : Comodule.coact (R := k) (C := A) (⟨ω.val, ω.property.1⟩ : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))) =
+        (⟨ω.val, ω.property.1⟩ : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))) ⊗ₜ[k] 1 :=
       Comodule.mem_fixedSubcomodule.mp (invariantFormsEquivFixed k A n ω).property
     rw [IsRelativeHopfModule.coact_smul (R := k) (H := A) (A := A), Comodule.tensorCoact_tmul,
       Comodule.instSelf_coact, hω]
-    let lhsMap : A ⊗[k] A →ₗ[k] ↥(grading k A (n : ℕ)) ⊗[k] A :=
+    let lhsMap : A ⊗[k] A →ₗ[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) ⊗[k] A :=
       (TensorProduct.map (deRhamCofreeLinearEquiv k A n).toLinearMap
           (LinearMap.id : A →ₗ[k] A)).comp
         ((TensorProduct.assoc k _ A A).symm.toLinearMap.comp
           (TensorProduct.mk k _ (A ⊗[k] A) ω))
-    let rhsMap : A ⊗[k] A →ₗ[k] ↥(grading k A (n : ℕ)) ⊗[k] A :=
-      ((TensorProduct.lift (Algebra.lsmul k k ↥(grading k A (n : ℕ))).toLinearMap).rTensor
+    let rhsMap : A ⊗[k] A →ₗ[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) ⊗[k] A :=
+      ((TensorProduct.lift (Algebra.lsmul k k ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))).toLinearMap).rTensor
         A).comp ((Comodule.tensorCombine (R := k) (C := A) (M := A)
-          (N := ↥(grading k A (n : ℕ)))).comp
+          (N := ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)))).comp
             ((TensorProduct.mk k (A ⊗[k] A) _).flip
-              ((⟨ω.val, ω.property.1⟩ : ↥(grading k A (n : ℕ))) ⊗ₜ[k] (1 : A))))
+              ((⟨ω.val, ω.property.1⟩ : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))) ⊗ₜ[k] (1 : A))))
     have hlin : lhsMap = rhsMap :=
       TensorProduct.ext' fun a₁ a₂ ↦ by simp [lhsMap, rhsMap]
     exact LinearMap.congr_fun hlin (Coalgebra.comul (R := k) a)
 
 /-- Inverse `A`-comodule morphism to `deRhamCofreeComoduleHom`. -/
 def deRhamCofreeComoduleInv (n : ℕ) :
-    Comodule.Hom k A ↥(grading k A (n : ℕ)) (↥(invariantForms k A n) ⊗[k] A) where
+    Comodule.Hom k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) (↥(invariantForms k A n) ⊗[k] A) where
   toLinearMap := (deRhamCofreeLinearEquiv k A n).symm.toLinearMap
   map_coact := by
     ext x
@@ -827,12 +828,12 @@ def deRhamCofreeComoduleInv (n : ℕ) :
       LinearMap.ext (deRhamCofreeLinearEquiv k A n).symm_apply_apply
     rw [hid, LinearMap.comp_id, TensorProduct.map_id, LinearMap.id_apply]
 
-/-- Every homogeneous de Rham module `grading k A n` of a flat commutative Hopf algebra
+/-- Every homogeneous de Rham module `restrictScalarsIntegerGrading k A Ω[A⁄k] n` of a flat commutative Hopf algebra
 is Hochschild-acyclic in all positive degrees. -/
 theorem exactAt_deRhamGrading (n m : ℕ) :
-    (Comodule.Cohomology.cochainComplex k A ↥(grading k A (n : ℕ))).ExactAt (m + 1) := by
-  let iso : Comodule.Cohomology.cochainComplex k A (↥(invariantForms k A n) ⊗[k] A) ≅
-      Comodule.Cohomology.cochainComplex k A ↥(grading k A (n : ℕ)) :=
+    (Comodule.hochschildComplex k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))).ExactAt (m + 1) := by
+  let iso : Comodule.hochschildComplex k A (↥(invariantForms k A n) ⊗[k] A) ≅
+      Comodule.hochschildComplex k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) :=
     { hom := Comodule.Cohomology.cochainComplexMap (deRhamCofreeComoduleHom k A n)
       inv := Comodule.Cohomology.cochainComplexMap (deRhamCofreeComoduleInv k A n)
       hom_inv_id := by
@@ -849,9 +850,9 @@ theorem exactAt_deRhamGrading (n m : ℕ) :
         rw [hcomp, Comodule.Cohomology.cochainComplexMap_id] }
   exact (ExoticS4.ArcGroup.Reduction.exactAt_cofree k A _ m).of_iso iso
 
-/-- Positive rational cohomology with coefficients in `grading k A n` vanishes. -/
+/-- Positive rational cohomology with coefficients in `restrictScalarsIntegerGrading k A Ω[A⁄k] n` vanishes. -/
 theorem isZero_cohomology_deRhamGrading (n m : ℕ) :
-    Limits.IsZero (Comodule.Cohomology.cohomology k A ↥(grading k A (n : ℕ)) (m + 1)) :=
+    Limits.IsZero (Comodule.Cohomology.cohomology k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) (m + 1)) :=
   (exactAt_deRhamGrading k A n m).isZero_homology
 
 end HopfCofree

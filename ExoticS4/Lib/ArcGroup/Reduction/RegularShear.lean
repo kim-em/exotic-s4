@@ -84,7 +84,7 @@ local instance regularTrivialScalarComodule : Comodule k A k := Comodule.trivial
 
 private theorem trivialDiagonal (n : ℕ) :
     cochainCoactLinear δα n =
-      (TensorProduct.mk k (Comodule.Cohomology.cochains k A k n) A).flip 1 := by
+      (TensorProduct.mk k (Comodule.hochschildCochains k A k n) A).flip 1 := by
   induction n with
   | zero => rfl
   | succ n ih =>
@@ -96,7 +96,7 @@ private theorem trivialDiagonal (n : ℕ) :
 /-- Combining a trivial coaction with right translation gives the cofree coaction. -/
 theorem cofreeDiagonal (n : ℕ) :
     tensorCoactOf (cochainCoactLinear δα n) (Δ).toLinearMap =
-      Comodule.cofreeCoact k A (Comodule.Cohomology.cochains k A k n) := by
+      Comodule.cofreeCoact k A (Comodule.hochschildCochains k A k n) := by
   rw [trivialDiagonal]
   refine TensorProduct.ext' fun x a ↦ ?_
   rw [Comodule.cofreeCoact_tmul]
@@ -111,7 +111,7 @@ theorem cofreeDiagonal (n : ℕ) :
 consecutive-ratio change of coordinates. -/
 def regularTermIso (n : ℕ) : Homogeneous.term k A A n ≅ Standard.term k A k n := by
   let _ := Homogeneous.termCoaction k A A n
-  let _ := Comodule.cofree k A (Comodule.Cohomology.cochains k A k n)
+  let _ := Comodule.cofree k A (Comodule.hochschildCochains k A k n)
   refine isoOfEquivariantLinearEquiv (termShearEquiv k A n) ?_
   have hshear := isEquivariant_shearEquiv k A (isEquivariant_rightShear k A) n
   rw [cofreeDiagonal] at hshear
@@ -127,8 +127,8 @@ def regularComplexIso :
     rw [Homogeneous.complex_d, Standard.complex_d]
     let _ := Homogeneous.termCoaction k A A n
     let _ := Homogeneous.termCoaction k A A (n + 1)
-    let _ := Comodule.cofree k A (Comodule.Cohomology.cochains k A k n)
-    let _ := Comodule.cofree k A (Comodule.Cohomology.cochains k A k (n + 1))
+    let _ := Comodule.cofree k A (Comodule.hochschildCochains k A k n)
+    let _ := Comodule.cofree k A (Comodule.hochschildCochains k A k (n + 1))
     apply Comodule.Hom.toLinearMap_injective
     change (Standard.differential k A k n).toLinearMap ∘ₗ (termShearEquiv k A n).toLinearMap =
       (termShearEquiv k A (n + 1)).toLinearMap ∘ₗ

@@ -231,7 +231,7 @@ attribute [local instance] Comodule.trivial
 /-- The explicit comparison takes each finite cochain with invariant arc pullback
 to a tangent cochain fixed by rational constant conjugation. -/
 theorem jetTangentCE_conjugation_eq_of_fixed_pullback [Algebra.FormallySmooth k H]
-    (g : WithConv (H →ₐ[k] k)) (n : ℕ) (z : Comodule.Cohomology.cochains k J k n)
+    (g : WithConv (H →ₐ[k] k)) (n : ℕ) (z : Comodule.hochschildCochains k J k n)
     (hz : trivialCochainsMap (kernelJetPullback k H N) n z ∈ Comodule.fixedSubcomodule k H
       (SplitInduced.kernelCochainTerm (arcEvaluationHom k H) (constantArcHom k H)
         (arcSplitting k H) n))
@@ -245,7 +245,7 @@ theorem jetTangentCE_conjugation_eq_of_fixed_pullback [Algebra.FormallySmooth k 
   have h := congrArg
     (fun ω : TangentLie k J [⋀^Fin n]→ₗ[k] TangentScalarModule k J => ω v)
     (hochschildToTangentCE_pullback f n z)
-  let F : Comodule.Cohomology.cochains k J k n →ₗ[k]
+  let F : Comodule.hochschildCochains k J k n →ₗ[k]
       TangentLie k J [⋀^Fin n]→ₗ[k] TangentScalarModule k J :=
     ((hochschildToTangentCE k J).f n).hom
   change F (trivialCochainsMap f n z) v =

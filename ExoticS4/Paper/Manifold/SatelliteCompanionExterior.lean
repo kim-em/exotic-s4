@@ -141,6 +141,7 @@ instance : IsManifold (𝓡∂ 3) ∞ T.Exterior :=
 noncomputable def openExterior : Opens CompanionSphere :=
   ⟨{x | 0 < T.equation x}, isOpen_lt continuous_const T.equation.contMDiff.continuous⟩
 
+set_option synthInstance.maxHeartbeats 100000 in
 /-- The open exterior omits precisely the image of the closed normal discs. -/
 theorem openExterior_eq_compl :
     (T.openExterior : Set CompanionSphere) =

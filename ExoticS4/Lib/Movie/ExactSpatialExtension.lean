@@ -6,6 +6,7 @@ module
 public import ExoticS4.Lib.Movie.SpatialSlabs
 public import TauCeti.Geometry.Manifold.SmoothIsotopy.Velocity.Basic
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent
+public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 
 /-!
 # Integrating a thickened spatial motion in actual time

@@ -110,7 +110,8 @@ theorem exists_pantsEndAdjustment (r : Fin 3)
       mem_ball_zero_iff.mp (hCsub hw)⟩⟩, rfl⟩
   have heq (z : planarPantsEnd r) (hz : z.val ∉ S) : Λ z = z := by
     have he : (ψ.subtype hpres) (d z) = d z := Subtype.ext
-      (hψ (d z).val (fun hm ↦ hz (by rwa [planarPantsEndDiffeomorph_val] at hm)))
+      ((Diffeomorph.subtype_apply_coe ψ hpres (d z)).trans
+        (hψ (d z).val (fun hm ↦ hz (by rwa [planarPantsEndDiffeomorph_val] at hm))))
     change d.symm ((ψ.subtype hpres) (d z)) = z
     rw [he, Diffeomorph.symm_apply_apply]
   obtain ⟨e, he, heC⟩ :=
@@ -119,7 +120,8 @@ theorem exists_pantsEndAdjustment (r : Fin 3)
       (planarPantsEnd r).isOpen.isOpenEmbedding_subtypeVal Λ hS hsub heq
   refine ⟨e, fun z ↦ ?_, heC⟩
   rw [he z, ← planarPantsEndDiffeomorph_val r (Λ z), ← planarPantsEndDiffeomorph_val r z]
-  exact congrArg Subtype.val (d.apply_symm_apply ((ψ.subtype hpres) (d z)))
+  exact (congrArg Subtype.val (d.apply_symm_apply ((ψ.subtype hpres) (d z)))).trans
+    (Diffeomorph.subtype_apply_coe ψ hpres (d z))
 
 /-- Given two parametrized disks centered at zero inside the puncture disk,
 with the same orientation, match them on a compact set by a diffeomorphism

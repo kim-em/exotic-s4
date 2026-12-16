@@ -63,7 +63,7 @@ private theorem zeroFeet_word (w : Word (matchingDisk hT r)) (hw : w.degree ≠ 
   match w with
   | ⟨_, _, g, .cons f hf s⟩ => zeroFeet_cons hT r g f hf s
   | ⟨a, _, g, .nil _⟩ => zeroFeet_nil hT r g (Nat.pos_of_ne_zero fun hg => hw (by
-      simp [Word.degree, OpenWord.hdeg, Path.length, OpenWord.weight, Path.weight, hg]))
+      simp [Word.degree, OpenWord.hdeg, Hochschild.Path.length, OpenWord.weight, Path.weight, hg]))
 
 /-- At zero feet every off-origin chain group of the matching model vanishes
 (X 3982–3996, 4342–4343). -/

@@ -220,7 +220,9 @@ is monic (F l.2153–2171). -/
 def quotientEquiv {p : R[X]} (hp : p.Monic) (n : ℕ) :
     (OrderedCompletion p ⧸ Ideal.span {algebraMap R[X] (OrderedCompletion p) (p ^ n)}) ≃ₐ[R[X]]
       CollisionQuotient (p ^ n) :=
-  (Ideal.quotientEquivAlgOfEq R[X] (ker_proj hp n).symm).trans
+  (Ideal.quotientEquivAlgOfEq R[X]
+      (show _ = RingHom.ker (proj p n : OrderedCompletion p →+* CollisionQuotient (p ^ n)) from
+        (ker_proj hp n).symm)).trans
     (Ideal.quotientKerAlgEquivOfSurjective (proj_surjective p n))
 
 private theorem smodEq_iff_proj_eq {p : R[X]} (hp : p.Monic) (n : ℕ)

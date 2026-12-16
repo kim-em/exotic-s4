@@ -28,7 +28,7 @@ open Comodule.Cohomology
 
 /-- Pullback on the tensor powers in the trivial-coefficient complex. -/
 def trivialCochainsMap (f : A →ₐc[k] B) :
-    (n : ℕ) → cochains k A k n →ₗ[k] cochains k B k n
+    (n : ℕ) → TauCeti.Comodule.hochschildCochains k A k n →ₗ[k] TauCeti.Comodule.hochschildCochains k B k n
   | 0 => LinearMap.id
   | n + 1 => TensorProduct.map (trivialCochainsMap f n) f.toLinearMap
 
@@ -38,7 +38,7 @@ theorem trivialCochainsMap_zero (f : A →ₐc[k] B) :
 
 @[simp]
 theorem trivialCochainsMap_succ_tmul (f : A →ₐc[k] B) (n : ℕ)
-    (x : cochains k A k n) (a : A) :
+    (x : TauCeti.Comodule.hochschildCochains k A k n) (a : A) :
     trivialCochainsMap f (n + 1) (x ⊗ₜ[k] a) =
       trivialCochainsMap f n x ⊗ₜ[k] f a :=
   TensorProduct.map_tmul _ _ _ _
@@ -62,20 +62,20 @@ theorem trivialCochainsMap_injective (f : A →ₐc[k] B) (hf : Function.Injecti
       (trivialCochainsMap_injective f hf n) hf
 
 theorem d_trivialCochainsMap (f : A →ₐc[k] B) :
-    ∀ n, d k B k n ∘ₗ trivialCochainsMap f n =
-      trivialCochainsMap f (n + 1) ∘ₗ d k A k n
+    ∀ n, TauCeti.Comodule.hochschildDifferential k B k n ∘ₗ trivialCochainsMap f n =
+      trivialCochainsMap f (n + 1) ∘ₗ TauCeti.Comodule.hochschildDifferential k A k n
   | 0 => by
     apply LinearMap.ext
     intro a
     rw [LinearMap.comp_apply, LinearMap.comp_apply, trivialCochainsMap_zero, LinearMap.id_apply,
-      d_zero_apply, d_zero_apply, Comodule.trivial_coact_apply, Comodule.trivial_coact_apply,
+      TauCeti.Comodule.hochschildDifferential_zero_apply, TauCeti.Comodule.hochschildDifferential_zero_apply, Comodule.trivial_coact_apply, Comodule.trivial_coact_apply,
       sub_self, sub_self, map_zero]
   | n + 1 => by
     refine TensorProduct.ext' fun x a => ?_
     have hassoc (v : A ⊗[k] A) :
         trivialCochainsMap f (n + 2)
-          ((TensorProduct.assoc k (cochains k A k n) A A).symm (x ⊗ₜ[k] v)) =
-        (TensorProduct.assoc k (cochains k B k n) B B).symm
+          ((TensorProduct.assoc k (TauCeti.Comodule.hochschildCochains k A k n) A A).symm (x ⊗ₜ[k] v)) =
+        (TensorProduct.assoc k (TauCeti.Comodule.hochschildCochains k B k n) B B).symm
           (trivialCochainsMap f n x ⊗ₜ[k] (TensorProduct.map f.toLinearMap f.toLinearMap) v) := by
       induction v using TensorProduct.inductionOn with
       | tmul a b =>
@@ -88,19 +88,19 @@ theorem d_trivialCochainsMap (f : A →ₐc[k] B) :
         (TensorProduct.map f.toLinearMap f.toLinearMap) (Coalgebra.comul a) =
           Coalgebra.comul (f a) := CoalgHomClass.map_comp_comul_apply f a
     have hrec := DFunLike.congr_fun (d_trivialCochainsMap f n) x
-    change d k B k n (trivialCochainsMap f n x) = _ at hrec
+    change TauCeti.Comodule.hochschildDifferential k B k n (trivialCochainsMap f n x) = _ at hrec
     rw [LinearMap.comp_apply, LinearMap.comp_apply, trivialCochainsMap_succ_tmul,
-      d_succ_tmul, d_succ_tmul, hrec, map_add, map_smul, map_sub, map_sub,
+      TauCeti.Comodule.hochschildDifferential_succ_tmul, TauCeti.Comodule.hochschildDifferential_succ_tmul, hrec, map_add, map_smul, map_sub, map_sub,
       hassoc, hcomul, trivialCochainsMap_succ_tmul, trivialCochainsMap_succ_tmul,
       trivialCochainsMap_succ_tmul, trivialCochainsMap_succ_tmul,
       trivialCochainsMap_succ_tmul, map_one, LinearMap.comp_apply]
 
 /-- Induced map on genuine trivial-coefficient Hochschild cochain complexes. -/
 def trivialCochainComplexMap (f : A →ₐc[k] B) :
-    cochainComplex k A k ⟶ cochainComplex k B k :=
+    TauCeti.Comodule.hochschildComplex k A k ⟶ TauCeti.Comodule.hochschildComplex k B k :=
   CochainComplex.ofHom (fun n => ModuleCat.ofHom (trivialCochainsMap f n))
     fun n => by
-      rw [cochainComplex_d_succ, cochainComplex_d_succ]
+      rw [TauCeti.Comodule.hochschildComplex_d, TauCeti.Comodule.hochschildComplex_d]
       exact ModuleCat.hom_ext (d_trivialCochainsMap f n).symm
 
 theorem trivialCochainComplexMap_comp {D : Type} [CommRing D] [Bialgebra k D]

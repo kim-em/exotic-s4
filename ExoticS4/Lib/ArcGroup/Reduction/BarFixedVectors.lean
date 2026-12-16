@@ -37,7 +37,7 @@ abbrev fixedRowFunctor :=
 /-- The inclusion of fixed vectors into Hochschild cochains in degree zero
 (X lines 4345–4353). -/
 def fixedι (M : ComoduleCat.{u, u, u} k H) :
-    (fixedFunctor k H).obj M ⟶ (Comodule.Cohomology.cochainComplex k H M).X 0 :=
+    (fixedFunctor k H).obj M ⟶ (Comodule.hochschildComplex k H M).X 0 :=
   ModuleCat.ofHom (SMulMemClass.subtype (Comodule.fixedSubcomodule k H M))
 
 @[simp]
@@ -48,12 +48,16 @@ theorem fixedι_apply (M : ComoduleCat.{u, u, u} k H) (x : (fixedFunctor k H).ob
 
 /-- The horizontal differential vanishes on fixed vectors (X lines 4345–4353). -/
 theorem fixedι_d (M : ComoduleCat.{u, u, u} k H) :
-    fixedι k H M ≫ (Comodule.Cohomology.cochainComplex k H M).d 0 1 = 0 := by
+    fixedι k H M ≫ (Comodule.hochschildComplex k H M).d 0 1 = 0 := by
+  have hd : (Comodule.hochschildComplex k H M).d 0 1 =
+      ModuleCat.ofHom (Comodule.hochschildDifferential k H M 0) :=
+    Comodule.hochschildComplex_d k H M 0
+  rw [hd]
   apply ModuleCat.hom_ext
   ext x
-  change Comodule.Cohomology.d k H M 0 ((fixedι k H M).hom x) = 0
+  change Comodule.hochschildDifferential k H M 0 ((fixedι k H M).hom x) = 0
   rw [fixedι_apply]
-  exact Comodule.Cohomology.d_zero_eq_zero_of_mem_fixedSubcomodule x.property
+  exact Comodule.hochschildDifferential_zero_eq_zero_of_mem_fixedSubcomodule x.property
 
 /-- Fixed vectors include injectively into Hochschild cochains in degree zero
 (X lines 4345–4353). -/
@@ -67,12 +71,16 @@ theorem fixedι_injective (M : ComoduleCat.{u, u, u} k H) :
 /-- Given a degree-zero Hochschild cocycle, it comes from a fixed vector
 (X lines 4345–4353). -/
 theorem exists_fixedι_eq (M : ComoduleCat.{u, u, u} k H)
-    (x : (Comodule.Cohomology.cochainComplex k H M).X 0)
-    (hx : ((Comodule.Cohomology.cochainComplex k H M).d 0 1).hom x = 0) :
+    (x : (Comodule.hochschildComplex k H M).X 0)
+    (hx : ((Comodule.hochschildComplex k H M).d 0 1).hom x = 0) :
     ∃ y : (fixedFunctor k H).obj M, (fixedι k H M).hom y = x := by
-  change Comodule.Cohomology.d k H M 0 x = 0 at hx
+  have hd : (Comodule.hochschildComplex k H M).d 0 1 =
+      ModuleCat.ofHom (Comodule.hochschildDifferential k H M 0) :=
+    Comodule.hochschildComplex_d k H M 0
+  rw [hd] at hx
+  change Comodule.hochschildDifferential k H M 0 x = 0 at hx
   have hmem : x ∈ (Comodule.fixedSubcomodule k H M).toSubmodule := by
-    rw [← Comodule.Cohomology.ker_d_zero]
+    rw [← Comodule.ker_hochschildDifferential_zero]
     exact hx
   exact ⟨⟨x, Subcomodule.mem_toSubmodule.mp hmem⟩, fixedι_apply k H M _⟩
 
@@ -131,7 +139,7 @@ theorem homologyMap_fixedToBarRow_zero (M : ComoduleCat.{u, u, u} k H) :
   have hx := congr(ModuleCat.Hom.hom $(cyclesMap_i ((fixedToBarRow k H).app M) 0) x)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, fixedToBarRow_f_zero] at hx
   change (((Comodule.Cohomology.cohomologyZeroIso k H M).hom.hom
-    ((Comodule.Cohomology.cochainComplex k H M).homologyπ 0
+    ((Comodule.hochschildComplex k H M).homologyπ 0
       ((cyclesMap ((fixedToBarRow k H).app M) 0).hom x))) : M) =
     ((S.iCycles 0).hom x).val
   rw [Comodule.Cohomology.coe_cohomologyZeroIso_hom_homologyπ]

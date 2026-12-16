@@ -57,6 +57,7 @@ and triangulated unipotence consequences:
 namespace ExoticS4.ArcGroup.UnipotentJetCohomologyAssembly
 
 open CategoryTheory CategoryTheory.Limits TauCeti
+open TauCeti.ExteriorAlgebra (restrictScalarsIntegerGrading)
 open ExoticS4.ArcGroup ExoticS4.ArcGroup.Unipotent ExoticS4.ArcGroup.Reduction
 open scoped TensorProduct DirectSum PowerSeries
 
@@ -100,14 +101,14 @@ def deRhamCofreeComoduleIso (k A : Type u) [Field k] [CommRing A] [HopfAlgebra k
 /-- Every homogeneous de Rham module of a commutative Hopf algebra over a field is
 Hochschild-acyclic in all positive degrees. -/
 theorem deRhamGrading_exactAt (k A : Type u) [Field k] [CommRing A] [HopfAlgebra k A] (n m : ℕ) :
-    (Comodule.Cohomology.cochainComplex k A ↥(TauCeti.KaehlerDeRham.grading k A (n : ℕ))).ExactAt
+    (Comodule.hochschildComplex k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))).ExactAt
       (m + 1) :=
   exactAt_deRhamGrading k A n m
 
-/-- Positive rational cohomology with coefficients in `grading k A n` vanishes. -/
+/-- Positive rational cohomology with coefficients in `restrictScalarsIntegerGrading k A Ω[A⁄k] n` vanishes. -/
 theorem isZero_deRhamGrading_cohomology (k A : Type u) [Field k] [CommRing A] [HopfAlgebra k A]
     (n m : ℕ) :
-    IsZero (Comodule.Cohomology.cohomology k A ↥(TauCeti.KaehlerDeRham.grading k A (n : ℕ))
+    IsZero (Comodule.Cohomology.cohomology k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))
       (m + 1)) :=
   isZero_cohomology_deRhamGrading k A n m
 
@@ -144,7 +145,7 @@ theorem trivialCochainComplexMap_id {k A : Type} [Field k] [CommRing A] [Bialgeb
 complexes. -/
 def trivialCochainComplexIso {k A B : Type} [Field k] [CommRing A] [Bialgebra k A]
     [CommRing B] [Bialgebra k B] (e : A ≃ₐc[k] B) :
-    Comodule.Cohomology.cochainComplex k A k ≅ Comodule.Cohomology.cochainComplex k B k where
+    Comodule.hochschildComplex k A k ≅ Comodule.hochschildComplex k B k where
   hom := trivialCochainComplexMap e.toBialgHom
   inv := trivialCochainComplexMap e.symm.toBialgHom
   hom_inv_id := by
@@ -290,7 +291,7 @@ theorem invariantFormToCE_bijective (P : UnipotentDeRhamCEPackage k A σ) (n : �
 /-- Homotopy equivalence between the trivial-coefficient Hochschild cochain complex of `A` and
 the Chevalley–Eilenberg cochain complex of `TangentLie k A`. -/
 def cochainHomotopyEquiv (P : UnipotentDeRhamCEPackage k A σ) :
-    HomotopyEquiv (Comodule.Cohomology.cochainComplex k A k)
+    HomotopyEquiv (Comodule.hochschildComplex k A k)
       (LieModule.Cohomology.cochainComplex k (TangentLie k A) (TangentScalarModule k A)) :=
   polynomialHopfCochainHomotopyEquiv k A P.polyEquiv
 
@@ -544,14 +545,14 @@ variable {k N}
 
 /-- Homotopy equivalence of rational and tangent CE complexes for `SL2JetKernel k N`. -/
 def sl2CochainHomotopyEquiv (P : RankTwoJetKernelPackage k N) :
-    HomotopyEquiv (Comodule.Cohomology.cochainComplex k (SL2JetKernel k N) k)
+    HomotopyEquiv (Comodule.hochschildComplex k (SL2JetKernel k N) k)
       (LieModule.Cohomology.cochainComplex k (TangentLie k (SL2JetKernel k N))
         (TangentScalarModule k (SL2JetKernel k N))) :=
   P.sl2DeRhamCE.cochainHomotopyEquiv
 
 /-- Homotopy equivalence of rational and tangent CE complexes for `PGL2JetKernel k N`. -/
 def pgl2CochainHomotopyEquiv (P : RankTwoJetKernelPackage k N) :
-    HomotopyEquiv (Comodule.Cohomology.cochainComplex k (PGL2JetKernel k N) k)
+    HomotopyEquiv (Comodule.hochschildComplex k (PGL2JetKernel k N) k)
       (LieModule.Cohomology.cochainComplex k (TangentLie k (PGL2JetKernel k N))
         (TangentScalarModule k (PGL2JetKernel k N))) :=
   P.pgl2DeRhamCE.cochainHomotopyEquiv

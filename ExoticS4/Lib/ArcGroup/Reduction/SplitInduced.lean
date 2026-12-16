@@ -676,19 +676,19 @@ include hs
 
 /-- Diagonal conjugation `D`-coaction on degree-`n` Hochschild cochains of `A = O(K₁)`. -/
 @[implicit_reducible] def kernelCochainCoaction :
-    (n : ℕ) → Comodule k D (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n)
+    (n : ℕ) → Comodule k D (Comodule.hochschildCochains k (SplitKernel.kernel f) k n)
   | 0 => Comodule.trivial (R := k) (C := D) (M := k)
   | n + 1 =>
     letI := kernelCochainCoaction n
     letI := conjCoaction f s hs
-    Comodule.tensor k D (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n)
+    Comodule.tensor k D (Comodule.hochschildCochains k (SplitKernel.kernel f) k n)
       (SplitKernel.kernel f)
 
 /-- Degree-`n` Hochschild cochains of `SplitKernel.kernel f` bundled as a `D`-comodule
 under conjugation. -/
 @[implicit_reducible] def kernelCochainTerm (n : ℕ) : ComoduleCat.{u, u, u} k D :=
   letI := kernelCochainCoaction f s hs n
-  ComoduleCat.of k D (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n)
+  ComoduleCat.of k D (Comodule.hochschildCochains k (SplitKernel.kernel f) k n)
 
 /-- Inflating `kernelCochainCoaction n` along `f : D ⟶ B` matches `cochainCoactLinear`
 with `inflatedConjCoactLinear`. -/
@@ -696,10 +696,10 @@ theorem cochainCoactLinear_eq_corestrict (n : ℕ) :
     cochainCoactLinear (inflatedConjCoactLinear f s hs) n =
       (letI := kernelCochainCoaction f s hs n
        letI : Comodule k B
-         (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n) :=
+         (Comodule.hochschildCochains k (SplitKernel.kernel f) k n) :=
          Comodule.Corestrict f.hom.toCoalgHom
        Comodule.coact (R := k) (C := B)
-         (M := Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n)) := by
+         (M := Comodule.hochschildCochains k (SplitKernel.kernel f) k n)) := by
   induction n with
   | zero =>
     apply LinearMap.ext
@@ -713,7 +713,7 @@ theorem cochainCoactLinear_eq_corestrict (n : ℕ) :
     let cN := kernelCochainCoaction f s hs n
     have hpush := LinearMap.congr_fun
       (Comodule.lTensor_comp_tensorCombine (R := k)
-        (M := Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n)
+        (M := Comodule.hochschildCochains k (SplitKernel.kernel f) k n)
         (N := SplitKernel.kernel f) f.hom.toAlgHom)
       (Comodule.coact (R := k) (C := D) (self := cN) x ⊗ₜ[k]
         Comodule.coact (R := k) (C := D) (self := conjCoaction f s hs) a)
@@ -733,7 +733,7 @@ theorem cochainCoactLinear_eq_corestrict (n : ℕ) :
     have hcoact :
         (let _ := kernelCochainCoaction f s hs (n + 1)
          let _ : Comodule k B
-           (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k (n + 1)) :=
+           (Comodule.hochschildCochains k (SplitKernel.kernel f) k (n + 1)) :=
            Comodule.Corestrict f.hom.toCoalgHom
          Comodule.coact (R := k) (C := B) (x ⊗ₜ[k] a)) =
         TensorProduct.map LinearMap.id f.hom.toAlgHom.toLinearMap
@@ -744,7 +744,7 @@ theorem cochainCoactLinear_eq_corestrict (n : ℕ) :
       let _ := conjCoaction f s hs
       let _ := kernelCochainCoaction f s hs (n + 1)
       let _ : Comodule k B
-        (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k (n + 1)) :=
+        (Comodule.hochschildCochains k (SplitKernel.kernel f) k (n + 1)) :=
         Comodule.Corestrict f.hom.toCoalgHom
       rw [Comodule.corestrict_coact_apply, Comodule.tensor_coact, Comodule.tensorCoact_tmul]
       rfl
@@ -757,15 +757,15 @@ def termShearIso (n : ℕ) :
      Homogeneous.term k B (SplitKernel.kernel f) n) ≅
       (letI := kernelCochainCoaction f s hs n
        letI := inflatedKernelTensor f s hs
-         (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n)
+         (Comodule.hochschildCochains k (SplitKernel.kernel f) k n)
        ComoduleCat.of k B
-         (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n ⊗[k]
+         (Comodule.hochschildCochains k (SplitKernel.kernel f) k n ⊗[k]
            SplitKernel.kernel f)) := by
   letI := SplitKernel.comoduleAlgebra f s hs
   letI := Homogeneous.termCoaction k B (SplitKernel.kernel f) n
   letI := kernelCochainCoaction f s hs n
   letI := inflatedKernelTensor f s hs
-    (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n)
+    (Comodule.hochschildCochains k (SplitKernel.kernel f) k n)
   refine isoOfEquivariantLinearEquiv (termShearEquiv k (SplitKernel.kernel f) n) ?_
   have hrev := isEquivariant_revEquiv k B (SplitKernel.kernel f) n
   have hshear := isEquivariant_shearEquiv k (SplitKernel.kernel f)
@@ -776,10 +776,10 @@ def termShearIso (n : ℕ) :
   have htgt : tensorCoactOf (cochainCoactLinear (inflatedConjCoactLinear f s hs) n)
       (SplitKernel.coactAlgHom f s hs).toLinearMap =
       Comodule.coact (R := k) (C := B)
-        (M := Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n ⊗[k]
+        (M := Comodule.hochschildCochains k (SplitKernel.kernel f) k n ⊗[k]
           SplitKernel.kernel f) := by
     rw [cochainCoactLinear_eq_corestrict f s hs n, ← hcoactA]
-    let _ : Comodule k B (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n) :=
+    let _ : Comodule k B (Comodule.hochschildCochains k (SplitKernel.kernel f) k n) :=
       Comodule.Corestrict f.hom.toCoalgHom
     exact tensorCoactOf_eq_coact
   rw [htgt] at hshear
@@ -795,7 +795,7 @@ def termInducedIso (n : ℕ) :
         (kernelCochainTerm f s hs n) :=
   letI := kernelCochainCoaction f s hs n
   termShearIso f s hs n ≪≫
-    splitInducedIso f s hs (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n)
+    splitInducedIso f s hs (Comodule.hochschildCochains k (SplitKernel.kernel f) k n)
 
 /-- When `D` is linearly reductive over `k`, every term of the split-kernel homogeneous
 resolution is injective in `ComoduleCat k B`. -/

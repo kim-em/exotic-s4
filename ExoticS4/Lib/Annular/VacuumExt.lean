@@ -50,7 +50,7 @@ open ArcGroup.Reduction
 vacuum is the rational cochain complex of X 4830–4913, including its differential. -/
 def vacuumCochainsIso :
     (Standard.injectiveResolution k H k).linearCoyonedaComplex k (vacuumScalar k H) ≅
-      Comodule.Cohomology.cochainComplex k H k :=
+      Comodule.hochschildComplex k H k :=
   HomologicalComplex.Hom.isoOfComponents (C₂ := fixedComplex k H (Standard.complex k H k))
     (fun n => (vacuumFixedEquiv ((Standard.complex k H k).X n)).toModuleIso)
     (fun _ _ _ => ModuleCat.hom_ext (LinearMap.ext fun _ => Subtype.ext

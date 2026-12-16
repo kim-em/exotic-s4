@@ -522,11 +522,11 @@ theorem eulerDetectorRaw_relation (tr : ∀ a : C.Obj, (C.Hom a a).V →ₗ[k] k
       | cons _ _ _ => simp [barSlot, cyclic, Path.append, eulerWordVal]
     | cons x hx p =>
       have h1 : (barSlot C g (.cons x hx p) (f.add f' hq) hf s).2.path.length ≠ 1 := by
-        simp [barSlot, cyclic, Path.length]; omega
+        simp [barSlot, cyclic, Hochschild.Path.length]; omega
       have h2 : (barSlot C g (.cons x hx p) f hf s).2.path.length ≠ 1 := by
-        simp [barSlot, cyclic, Path.length]; omega
+        simp [barSlot, cyclic, Hochschild.Path.length]; omega
       have h3 : (barSlot C g (.cons x hx p) f' hf' s).2.path.length ≠ 1 := by
-        simp [barSlot, cyclic, Path.length]; omega
+        simp [barSlot, cyclic, Hochschild.Path.length]; omega
       simp [eulerWordVal_of_length_ne_one C tr h1, eulerWordVal_of_length_ne_one C tr h2,
         eulerWordVal_of_length_ne_one C tr h3]
   | bar_smul r g p f hf s =>
@@ -538,9 +538,9 @@ theorem eulerDetectorRaw_relation (tr : ∀ a : C.Obj, (C.Hom a a).V →ₗ[k] k
       | cons _ _ _ => simp [barSlot, cyclic, Path.append, eulerWordVal]
     | cons x hx p =>
       have h1 : (barSlot C g (.cons x hx p) (f.smul r) hf s).2.path.length ≠ 1 := by
-        simp [barSlot, cyclic, Path.length]; omega
+        simp [barSlot, cyclic, Hochschild.Path.length]; omega
       have h2 : (barSlot C g (.cons x hx p) f hf s).2.path.length ≠ 1 := by
-        simp [barSlot, cyclic, Path.length]; omega
+        simp [barSlot, cyclic, Hochschild.Path.length]; omega
       simp [eulerWordVal_of_length_ne_one C tr h1, eulerWordVal_of_length_ne_one C tr h2]
 
 /-- The Euler `HH₁` detector on positive cyclic tensor chains. -/
@@ -567,7 +567,7 @@ private theorem linearCombination_tailBoundary_eq_zero {a b c : C.Obj} (g : Arro
     | cons f' hf' p' =>
       simp only [OpenWord.tailBoundary, map_sub, Finsupp.linearCombination_single, one_smul]
       have h1 : φ ⟨_, g, .cons (f.comp f') (Nat.add_pos_left hf _) p'⟩ = 0 :=
-        hφ _ (by simp [Path.length])
+        hφ _ (by simp [Hochschild.Path.length])
       have h2 : Finsupp.linearCombination k φ
           (Finsupp.lmapDomain k k (OpenWord.prepend f hf)
             (OpenWord.tailBoundary g (.cons f' hf' p'))) =
@@ -576,7 +576,7 @@ private theorem linearCombination_tailBoundary_eq_zero {a b c : C.Obj} (g : Arro
         rw [← LinearMap.comp_apply, Finsupp.linearCombination_comp_lmapDomain]
       rw [h1, zero_sub, neg_eq_zero, h2]
       exact ih g (φ ∘ OpenWord.prepend f hf) fun u hu => hφ (OpenWord.prepend f hf u) (by
-        simp only [OpenWord.prepend, Path.length] at hu ⊢
+        simp only [OpenWord.prepend, Hochschild.Path.length] at hu ⊢
         omega)
 
 private theorem eulerDetectorRaw_boundary_word (tr : ∀ a : C.Obj, (C.Hom a a).V →ₗ[k] k)
@@ -618,7 +618,7 @@ private theorem eulerDetectorRaw_boundary_word (tr : ∀ a : C.Obj, (C.Hom a a).
           (.cons f₁ hf₁ (.cons f₂ hf₂ (.cons f₃ hf₃ p₃))) _ fun u hu =>
           eulerWordVal_of_length_ne_one C tr (by
             change u.path.length ≠ 1
-            simp only [Path.length] at hu
+            simp only [Hochschild.Path.length] at hu
             omega)
 
 /-- For any cyclic trace `tr`, the Euler `HH₁` detector vanishes on all Hochschild boundaries. -/
@@ -738,7 +738,7 @@ theorem dotCycleClass_mem_Hdeg {m : ℕ} (r : Matching m) (a : Matching m) (e : 
   change tensor (matchingDisk hT r) (dotCycleWord hT r a e) ∈
     Hochschild.degree (matchingDisk hT r) (-1) 2
   simpa [dotCycleWord, cyclic, Word.degree, OpenWord.hdeg, OpenWord.weight,
-    Path.length, Path.weight, identityArrow, dotArrow] using
+    Hochschild.Path.length, Path.weight, identityArrow, dotArrow] using
     tensor_mem_degree (C := matchingDisk hT r) (dotCycleWord hT r a e)
 
 /-- The residue `HH₁` detector pairs `[1_a [dot₀ a e]]` with `1`. -/

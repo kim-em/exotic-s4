@@ -15,6 +15,14 @@ namespace ExoticS4.Movie
 open Set Metric Filter TauCeti
 open scoped Manifold ContDiff Topology
 
+/-- The vector-valued derivative of a real function agrees with its manifold derivative. -/
+private theorem mvfderiv_apply_eq_mfderiv_apply {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] (g : M → ℝ) (x : M)
+    (v : TangentSpace I x) : mvfderiv I g x v = mfderiv I 𝓘(ℝ, ℝ) g x v := by
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+
+
 variable {X : ClosedSmooth4} {H : FramedLink → Type} {o : X.Orientation} {c : SurfaceData X}
 
 /-- F l.698–701: transport the labeled balls away from the prescribed level

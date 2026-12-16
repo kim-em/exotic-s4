@@ -71,9 +71,7 @@ theorem windingNumber_angularComponent (i : Fin (SphericalLinkCircles.count L))
       ((angularComponent L p i) ∘ fun t : ℝ => 2 * Real.pi * t) 0 1 y.val =
       Contour.windingNumber (angularComponent L p i) 0 (2 * Real.pi) y.val := by
     simpa using Contour.windingNumber_comp_mul_add (r := 2 * Real.pi) (s := 0)
-      (a := 0) (b := 1) (z₀ := y.val)
-      (fun t _ => hf.differentiable one_ne_zero t)
-      hf.continuous_deriv_one.continuousOn (fun t _ => y.property ⟨i, Circle.exp t⟩)
+      (a := 0) (b := 1) (z₀ := y.val) (γ := angularComponent L p i)
   let Γ := (⟨fun z : Circle => complexPoint L p ⟨i, z⟩,
     continuous_complexPoint L p i⟩ : C(Circle, ℂ)).toBasedLoop
   have hΓ : EqOn Γ.extend ((angularComponent L p i) ∘ fun t : ℝ => 2 * Real.pi * t)
@@ -88,16 +86,13 @@ theorem windingNumber_angularComponent (i : Fin (SphericalLinkCircles.count L))
   refine (Contour.windingNumber_eq_degree_of_eq_div_norm Γ
     ((componentDirections L p i).curry y).toBasedLoop
     ((IsPiecewiseC1On.of_contDiffOn
-      (hf.comp (contDiff_const.mul contDiff_id)).contDiffOn).congr hΓ) ?_ ?_).trans
-        (congrArg (fun n : ℤ => (n : ℂ)) (Circle.degree_toBasedLoop _))
-  · exact fun t => (ContinuousMap.toBasedLoop_apply
-      (⟨fun z : Circle => complexPoint L p ⟨i, z⟩, continuous_complexPoint L p i⟩ :
-        C(Circle, ℂ)) t).symm ▸ y.property ⟨i, unitToCircle t⟩
-  · intro t
-    rw [ContinuousMap.toBasedLoop_apply, ContinuousMap.curry_apply]
-    rw [show Γ t = complexPoint L p ⟨i, unitToCircle t⟩ from
-      ContinuousMap.toBasedLoop_apply _ t]
-    exact ContinuousMap.coe_normalizeToCircle_apply _ _ _
+      (hf.comp (contDiff_const.mul contDiff_id)).contDiffOn).congr hΓ).absolutelyContinuousOnInterval
+      ?_).trans (congrArg (fun n : ℤ => (n : ℂ)) (Circle.degree_toBasedLoop _))
+  intro t
+  rw [ContinuousMap.toBasedLoop_apply, ContinuousMap.curry_apply]
+  rw [show Γ t = complexPoint L p ⟨i, unitToCircle t⟩ from
+    ContinuousMap.toBasedLoop_apply _ t]
+  exact ContinuousMap.coe_normalizeToCircle_apply _ _ _
 
 /-- Each actual angular component is absolutely continuous on every compact
 interval; this is derived from its smoothness (F l.1189–1195). -/

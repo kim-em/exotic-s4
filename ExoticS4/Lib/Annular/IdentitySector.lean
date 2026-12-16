@@ -61,7 +61,7 @@ theorem tensor_degree_zero {m : ℕ} (r : Matching m)
       (Arrow.ext hg0 ht.symm : g = (identityArrow (matchingDisk hT r) a).smul t)).trans
         (tensor_coeff_smul (matchingDisk hT r) t _ _)⟩
   | cons f hf p =>
-    simp [Word.degree, OpenWord.hdeg, Path.length] at hw
+    simp [Word.degree, OpenWord.hdeg, Hochschild.Path.length] at hw
     omega
 
 /-- No further bidegree-zero chains occur beyond the matching identities. -/

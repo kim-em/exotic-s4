@@ -2,6 +2,7 @@ module
 
 import all Mathlib.Geometry.Manifold.LocalDiffeomorph
 import all TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import all TauCeti.Geometry.Manifold.Diffeomorph.OpenSubset
 
 /-
 The two complementary pants of the actual rounded product bar.

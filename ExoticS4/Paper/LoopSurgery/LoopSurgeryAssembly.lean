@@ -1226,16 +1226,18 @@ theorem map_restrictedRelationIdeal_eq {f : R →ₐ[k] S} {g : R' →ₐ[k] S'}
     (eR : R ≃ₐ[k] R') (eS : S ≃ₐ[k] S') (hfg : ∀ x, eS (f x) = g (eR x))
     (εR : R →ₐ[k] k) (εR' : R' →ₐ[k] k) (hε : ∀ x, εR' (eR x) = εR x) :
     (restrictedRelationIdeal f εR).map (eS : S →+* S') = restrictedRelationIdeal g εR' := by
-  have hker : (RingHom.ker εR).map (eR : R →+* R') = RingHom.ker εR' := by
-    have hcomap : RingHom.ker εR = (RingHom.ker εR').comap (eR : R →+* R') := by
+  have hker :
+      (RingHom.ker (εR : R →+* k)).map (eR : R →+* R') = RingHom.ker (εR' : R' →+* k) := by
+    have hcomap :
+        RingHom.ker (εR : R →+* k) = (RingHom.ker (εR' : R' →+* k)).comap (eR : R →+* R') := by
       ext x
       simp [RingHom.mem_ker, hε]
     rw [hcomap]
     exact Ideal.map_comap_of_surjective _ eR.surjective _
   have hcomp : (eS : S →+* S').comp (f : R →+* S) = (g : R' →+* S').comp (eR : R →+* R') :=
     RingHom.ext hfg
-  change Ideal.map (eS : S →+* S') (Ideal.map (f : R →+* S) (RingHom.ker εR)) =
-    Ideal.map (g : R' →+* S') (RingHom.ker εR')
+  change Ideal.map (eS : S →+* S') (Ideal.map (f : R →+* S) (RingHom.ker (εR : R →+* k))) =
+    Ideal.map (g : R' →+* S') (RingHom.ker (εR' : R' →+* k))
   rw [Ideal.map_map, hcomp, ← Ideal.map_map, hker]
 
 /-- Transport of the length-zero quotient `S ⧸ ⟨f(ker εR)⟩ ≃ₐ[k] S' ⧸ ⟨g(ker εR')⟩`. -/
@@ -1609,9 +1611,10 @@ def meridianLengthZeroEquivBaseOfIsUnitDet {r : ℕ} {A : Matrix (Fin r) (Fin r)
         restrictedRelationIdeal (matrixPullback k E A) (tensorCounit k E)) ≃ₐ[k] k :=
   let P := unimodularGL hA
   have hmap : restrictedRelationIdeal (matrixPullback k E A) (tensorCounit k E) =
-      RingHom.ker (tensorCounit k E) := by
-    have hcomap : RingHom.ker (tensorCounit k E) =
-        (RingHom.ker (tensorCounit k E)).comap (matrixPullback k E A).toRingHom := by
+      RingHom.ker (tensorCounit (ι := Fin r) k E : _ →+* k) := by
+    have hcomap : RingHom.ker (tensorCounit (ι := Fin r) k E : _ →+* k) =
+        (RingHom.ker (tensorCounit (ι := Fin r) k E : _ →+* k)).comap
+          (matrixPullback k E A).toRingHom := by
       ext x
       simp [RingHom.mem_ker, tensorCounit_matrixPullback]
     have hsurjM : Function.Surjective (matrixPullback k E A).toRingHom :=
@@ -1622,7 +1625,7 @@ def meridianLengthZeroEquivBaseOfIsUnitDet {r : ℕ} {A : Matrix (Fin r) (Fin r)
   have hsurj : Function.Surjective (tensorCounit k E) := fun c =>
     ⟨algebraMap k _ c, AlgHom.commutes (tensorCounit k E) c⟩
   (Ideal.quotientEquivAlgOfEq k hmap).trans
-    (Ideal.quotientKerAlgEquivOfSurjective hsurj)
+    (Ideal.quotientKerAlgEquivOfSurjective (f := tensorCounit k E) hsurj)
 
 /-- For a unimodular matrix `A`, the length-zero quotient has `finrank` equal to `1`. -/
 theorem finrank_meridianLengthZero_of_isUnit_det [Nontrivial k] {r : ℕ}

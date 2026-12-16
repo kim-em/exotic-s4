@@ -40,7 +40,7 @@ def regularInjectiveResolution : InjectiveResolution (ComoduleCat.trivial k A) :
 
 /-- The explicit Hochschild-to-invariant-forms map in all degrees. -/
 def hochschildToInvariantForms :
-    Comodule.Cohomology.cochainComplex k A k ⟶ invariantFormsCochainComplex k A :=
+    Comodule.hochschildComplex k A k ⟶ invariantFormsCochainComplex k A :=
   (Standard.fixedComplexIso k A k).inv ≫
     ((fixedFunctor k A).mapHomologicalComplex (ComplexShape.up ℕ)).map
       (regularComplexIso k A).inv ≫
@@ -49,7 +49,7 @@ def hochschildToInvariantForms :
 
 /-- A Hochschild cochain gives an invariant form by expressing its fixed cofree
 tensor in homogeneous coordinates and applying the diagonal formula. -/
-theorem hochschildToInvariantForms_apply (n : ℕ) (x : Comodule.Cohomology.cochains k A k n) :
+theorem hochschildToInvariantForms_apply (n : ℕ) (x : Comodule.hochschildCochains k A k n) :
     ((hochschildToInvariantForms k A).f n x).val =
       diagonal k A n ((CoordinateShear.termShearEquiv k A n).symm (x ⊗ₜ[k] (1 : A))) := by
   change ((deRhamFixedTermIso k A n).inv
@@ -126,7 +126,7 @@ theorem quasiIso_hochschildToInvariantForms : QuasiIso (hochschildToInvariantFor
 /-- The explicit all-degree comparison to the actual tangent
 Chevalley–Eilenberg complex. -/
 def hochschildToTangentCE :
-    Comodule.Cohomology.cochainComplex k A k ⟶
+    Comodule.hochschildComplex k A k ⟶
       LieModule.Cohomology.cochainComplex k (TangentLie k A) (TangentScalarModule k A) :=
   hochschildToInvariantForms k A ≫ invariantFormsToCECochainMap k A
 

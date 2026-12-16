@@ -1,6 +1,8 @@
 module
 
+public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
 public import TauCeti.Analysis.Contour.Winding.Number.Homotopy
+public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On.AbsolutelyContinuous
 
 /-!
 # Winding numbers of fields transverse to the boundaries of an annulus
@@ -82,6 +84,7 @@ theorem windingNumber_eq_of_annular_chords {x₀ x₁ : ℂ} {p : Path x₀ x₀
     hqchord
   let G := (H₀.trans H).trans H₁.symm
   exact TauCeti.Contour.windingNumber_eq_of_homotopy G.toContinuousMap G.map_zero_left
-    G.map_one_left (fun s => (G.prop s).1) (fun st => (G.prop st.1).2 st.2) hp hq
+    G.map_one_left (fun s => (G.prop s).1) (fun st => (G.prop st.1).2 st.2)
+    hp.absolutelyContinuousOnInterval hq.absolutelyContinuousOnInterval
 
 end ExoticS4

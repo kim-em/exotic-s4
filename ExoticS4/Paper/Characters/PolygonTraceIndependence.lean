@@ -440,7 +440,8 @@ theorem algebraicIndependent_of_conic
         _ ≤ max 1 0 := max_le_max (by
             by_cases hc0 : cL * xL = 0
             · simp [hc0]
-            · rw [show -Polynomial.C (cL * xL) * X = Polynomial.C (-(cL * xL)) * X by simp,
+            · rw [show -Polynomial.C (cL * xL) * X = Polynomial.C (-(cL * xL)) * X by
+                  rw [Polynomial.C_neg],
                 Polynomial.natDegree_C_mul_X _ (neg_ne_zero.mpr hc0)]) (Polynomial.natDegree_C _).le
         _ < 2 := by decide
     have hfeq : f = X ^ 2 + (-Polynomial.C (cL * xL) * X +

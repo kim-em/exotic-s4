@@ -248,14 +248,14 @@ theorem map_laurentAut (P : GL (Fin r) ℤ) (I : Ideal (AddMonoidAlgebra k (Fin 
 
 /-- A counit-preserving automorphism maps the kernel of the counit onto itself. -/
 theorem map_pullback_ker_counit (P : GL (Fin r) ℤ) :
-    (RingHom.ker (counit k (Fin r → ℤ))).map (pullback k (P : Matrix (Fin r) (Fin r) ℤ)) =
-      RingHom.ker (counit k (Fin r → ℤ)) := by
+    (RingHom.ker (counit k (Fin r → ℤ) : AddMonoidAlgebra k (Fin r → ℤ) →+* k)).map (pullback k (P : Matrix (Fin r) (Fin r) ℤ)) =
+      RingHom.ker (counit k (Fin r → ℤ) : AddMonoidAlgebra k (Fin r → ℤ) →+* k) := by
   have hsurj : Function.Surjective (pullback k (P : Matrix (Fin r) (Fin r) ℤ)) := fun y ↦
     ⟨laurentAut k P⁻¹ y, by rw [← laurentAut_apply, laurentAut_apply_laurentAut_inv]⟩
-  have hker : RingHom.ker (counit k (Fin r → ℤ)) =
-      (RingHom.ker (counit k (Fin r → ℤ))).comap (pullback k (P : Matrix (Fin r) (Fin r) ℤ)) := by
+  have hker : RingHom.ker (counit k (Fin r → ℤ) : AddMonoidAlgebra k (Fin r → ℤ) →+* k) =
+      (RingHom.ker (counit k (Fin r → ℤ) : AddMonoidAlgebra k (Fin r → ℤ) →+* k)).comap (pullback k (P : Matrix (Fin r) (Fin r) ℤ)) := by
     ext x
-    simp [RingHom.mem_ker, counit_pullback]
+    simp [RingHom.mem_ker, RingHom.coe_coe, counit_pullback]
   conv_lhs => rw [hker]
   exact Ideal.map_comap_of_surjective _ hsurj _
 
@@ -264,13 +264,9 @@ image of that of `A` under the Hopf automorphism `[Q]^*`. -/
 theorem laurentRelationIdeal_smith (P Q : GL (Fin r) ℤ) (A : Matrix (Fin r) (Fin r) ℤ) :
     laurentRelationIdeal k (P.val * A * Q.val) =
       (laurentRelationIdeal k A).map (pullback k (Q : Matrix (Fin r) (Fin r) ℤ)) := by
-  rw [laurentRelationIdeal_eq_map, laurentRelationIdeal_eq_map, pullback_mul, pullback_mul]
-  change Ideal.map ((pullback k (Q : Matrix _ _ ℤ)).toRingHom.comp
-      ((pullback k A).toRingHom.comp (pullback k (P : Matrix _ _ ℤ)).toRingHom)) _ = _
-  rw [← Ideal.map_map, ← Ideal.map_map]
-  change Ideal.map (pullback k (Q : Matrix _ _ ℤ)) (Ideal.map (pullback k A)
-    (Ideal.map (pullback k (P : Matrix _ _ ℤ)) _)) = _
-  rw [map_pullback_ker_counit]
+  rw [laurentRelationIdeal_eq_map, laurentRelationIdeal_eq_map, pullback_mul, pullback_mul,
+    AlgHom.comp_toRingHom, AlgHom.comp_toRingHom, ← Ideal.map_map, ← Ideal.map_map,
+    map_pullback_ker_counit]
 
 /-- The length-zero quotients of `PAQ` and `A` are isomorphic, by the Hopf automorphism
 `[Q⁻¹]^*`. -/

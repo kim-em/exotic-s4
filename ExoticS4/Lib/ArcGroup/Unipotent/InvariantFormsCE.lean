@@ -31,6 +31,7 @@ noncomputable section
 
 open scoped TensorProduct
 open CategoryTheory CliffordAlgebra TensorProduct TauCeti TauCeti.KaehlerDeRham
+open TauCeti.ExteriorAlgebra (algebraMap_mem_restrictScalarsIntegerGrading_zero)
 
 namespace ExoticS4.ArcGroup.Unipotent
 
@@ -773,7 +774,7 @@ def primitiveNegExactForm (p : PrimitiveFunctions k A) : ↥(invariantForms k A 
   ⟨-extDeriv k A (algebraMap A (ExteriorAlgebra A Ω[A⁄k]) p.val), by
     rw [mem_invariantForms]
     refine ⟨neg_mem ?_, ?_⟩
-    · simpa using extDeriv_mem_grading (algebraMap_mem_grading_zero (R := k) p.val)
+    · simpa using extDeriv_mem_grading (algebraMap_mem_restrictScalarsIntegerGrading_zero (S := k) p.val)
     · rw [map_neg, deRhamCoactAlgHom_extDeriv, deRhamCoactAlgHom_algebraMap,
         p.property.comul_eq_tmul_add_tmul, map_add]
       simp [extDeriv_one, TensorProduct.neg_tmul]⟩

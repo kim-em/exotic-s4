@@ -28,7 +28,7 @@ Lemma 7.9 (lines 4830–4913):
 1. **Standard Comodules, Fixed Points, Injective Comodules & Hochschild Acyclicity
    (`StandardFixedInjectiveHochschildPackage`)**: unifies `Standard`, `Fixed`, `Injective`, and
    `Hochschild`. Establishes explicit cochain-equivalence formulas and inverse coface/differential
-   intertwining between `Cohomology.cochainComplex` and `hochschildComplex`, degree-zero cofree
+   intertwining between `hochschildComplex` and `hochschildComplex`, degree-zero cofree
    cohomology identification, transfer of acyclicity across comodule isomorphisms and split
    monomorphisms, injectivity and Hochschild acyclicity of cofree and standard resolution terms,
    homology identifications for arbitrary injective resolutions against both Hochschild models,
@@ -103,7 +103,7 @@ theorem cochainsEquiv_zero (x : M) :
 
 /-- In positive degrees, `cochainsEquiv` acts factorwise on pure tensors. -/
 @[simp]
-theorem cochainsEquiv_succ_tmul (n : ℕ) (x : Comodule.Cohomology.cochains R H M n) (h : H) :
+theorem cochainsEquiv_succ_tmul (n : ℕ) (x : Comodule.hochschildCochains R H M n) (h : H) :
     cochainsEquiv R H M (n + 1) (x ⊗ₜ[R] h) =
       cochainsEquiv R H M n x ⊗ₜ[R] h :=
   rfl
@@ -129,7 +129,7 @@ variable {M : Type v} [AddCommGroup M] [Module R M] [TauCeti.Comodule R H M]
 coface. -/
 theorem cochainsEquiv_symm_coface (n : ℕ) (i : Fin (n + 2)) :
     (cochainsEquiv R H M (n + 1)).symm.toLinearMap ∘ₗ Comodule.hochschildCoface R H M n i =
-      Comodule.Cohomology.coface R H M n i ∘ₗ (cochainsEquiv R H M n).symm.toLinearMap := by
+      Comodule.hochschildCoface R H M n i ∘ₗ (cochainsEquiv R H M n).symm.toLinearMap := by
   ext x
   apply (cochainsEquiv R H M (n + 1)).injective
   simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
@@ -138,10 +138,10 @@ theorem cochainsEquiv_symm_coface (n : ℕ) (i : Fin (n + 2)) :
   exact h.symm
 
 /-- The inverse cochain equivalence intertwines the cosimplicial Hochschild differential with
-`Cohomology.d`. -/
+`hochschildDifferential`. -/
 theorem cochainsEquiv_symm_d (n : ℕ) :
     (cochainsEquiv R H M (n + 1)).symm.toLinearMap ∘ₗ Comodule.hochschildDifferential R H M n =
-      Comodule.Cohomology.d R H M n ∘ₗ (cochainsEquiv R H M n).symm.toLinearMap := by
+      Comodule.hochschildDifferential R H M n ∘ₗ (cochainsEquiv R H M n).symm.toLinearMap := by
   ext x
   apply (cochainsEquiv R H M (n + 1)).injective
   simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
@@ -164,10 +164,13 @@ theorem isZero_cohomology_iff_hochschildComplex (n : ℕ) :
   ⟨fun h => h.of_iso (hochschildHomologyIso (R := R) (H := H) (M := M) n).symm,
     fun h => h.of_iso (hochschildHomologyIso (R := R) (H := H) (M := M) n)⟩
 
-/-- Exactness of `Comodule.Cohomology.cochainComplex` at degree `n` is equivalent to exactness of
-`Comodule.hochschildComplex` at degree `n`. -/
+/-- Exactness of `Comodule.hochschildComplex` at degree `n` is equivalent to exactness of
+`Comodule.hochschildComplex` at degree `n`. Tau Ceti now defines comodule cohomology
+through `Comodule.hochschildComplex`, so both sides coincide; the lemma is kept for its
+existing callers. -/
+@[nolint synTaut]
 theorem exactAt_cochainComplex_iff_hochschildComplex (n : ℕ) :
-    (Comodule.Cohomology.cochainComplex R H M).ExactAt n ↔
+    (Comodule.hochschildComplex R H M).ExactAt n ↔
       (Comodule.hochschildComplex R H M).ExactAt n :=
   ⟨fun h => h.of_iso (hochschildIso R H M), fun h => h.of_iso (hochschildIso R H M).symm⟩
 
@@ -232,7 +235,7 @@ variable {R : Type u} [CommRing R] {H : Type u} [Ring H] [Bialgebra R H]
 /-- Every injective comodule has an exact Hochschild cochain complex in every positive degree. -/
 theorem exactAt_cochainComplex_of_injective (M : ComoduleCat.{u, u, u} R H) [Injective M]
     (n : ℕ) :
-    (Comodule.Cohomology.cochainComplex R H M).ExactAt (n + 1) :=
+    (Comodule.hochschildComplex R H M).ExactAt (n + 1) :=
   (HomologicalComplex.exactAt_iff_isZero_homology _ (n + 1)).mpr
     (isZero_cohomology_of_injective R H M n)
 
@@ -268,13 +271,13 @@ theorem isZero_cohomology_standard_term (M : Type u) [AddCommGroup M] [Module k 
 degrees. -/
 theorem exactAt_cochainComplex_standard_term (M : Type u) [AddCommGroup M] [Module k M]
     (n m : ℕ) :
-    (Comodule.Cohomology.cochainComplex k C (Standard.term k C M n)).ExactAt (m + 1) :=
+    (Comodule.hochschildComplex k C (Standard.term k C M n)).ExactAt (m + 1) :=
   exactAt_cochainComplex_of_injective (Standard.term k C M n) m
 
 /-- Inverse evaluation formula for `Standard.fixedTermEquiv`. -/
 @[simp]
 theorem fixedTermEquiv_symm_val (M : Type u) [AddCommGroup M] [Module k M]
-    (n : ℕ) (x : Comodule.Cohomology.cochains k C M n) :
+    (n : ℕ) (x : Comodule.hochschildCochains k C M n) :
     ((Standard.fixedTermEquiv k C M n).symm x).val = x ⊗ₜ[k] (1 : C) :=
   rfl
 
@@ -292,7 +295,7 @@ theorem fixedResolutionHomotopyEquiv_quasiIso {M : ComoduleCat.{u, u, u} k C}
   Standard.quasiIso_of_homotopyEquiv (fixedResolutionHomotopyEquiv k C I J)
 
 /-- The forward comparison map from the fixed complex of any injective resolution of `M` to
-`Comodule.Cohomology.cochainComplex k C M` is a quasi-isomorphism. -/
+`Comodule.hochschildComplex k C M` is a quasi-isomorphism. -/
 theorem fixedResolutionHochschild_quasiIso (M : Type u) [AddCommGroup M] [Module k M]
     [Comodule k C M] (I : InjectiveResolution (ComoduleCat.of k C M)) :
     QuasiIso (Standard.fixedResolutionHochschildHomotopyEquiv k C M I).hom :=
@@ -378,17 +381,17 @@ structure StandardFixedInjectiveHochschildPackage (k : Type u) [Field k]
   /-- Every term of the standard cofree resolution is Hochschild acyclic in positive degrees. -/
   standardTermPosAcyclic : ∀ n m,
     IsZero (Comodule.Cohomology.cohomology k H (standardResolution.cocomplex.X n) (m + 1))
-  /-- Isomorphism between the fixed standard cofree complex and `Cohomology.cochainComplex`. -/
+  /-- Isomorphism between the fixed standard cofree complex and `hochschildComplex`. -/
   fixedStandardIso :
-    fixedComplex k H standardResolution.cocomplex ≅ Comodule.Cohomology.cochainComplex k H M
-  /-- Isomorphism between `Cohomology.cochainComplex` and the cosimplicial `hochschildComplex`. -/
+    fixedComplex k H standardResolution.cocomplex ≅ Comodule.hochschildComplex k H M
+  /-- Isomorphism between `hochschildComplex` and the cosimplicial `hochschildComplex`. -/
   hochschildComparisonIso :
-    Comodule.Cohomology.cochainComplex k H M ≅ Comodule.hochschildComplex k H M
+    Comodule.hochschildComplex k H M ≅ Comodule.hochschildComplex k H M
   /-- Homotopy equivalence from the fixed complex of any injective resolution of `M` to
-  `Cohomology.cochainComplex k H M`. -/
+  `hochschildComplex k H M`. -/
   anyResolutionToHochschild :
     ∀ I : InjectiveResolution (ComoduleCat.of k H M),
-      HomotopyEquiv (fixedComplex k H I.cocomplex) (Comodule.Cohomology.cochainComplex k H M)
+      HomotopyEquiv (fixedComplex k H I.cocomplex) (Comodule.hochschildComplex k H M)
 
 namespace StandardFixedInjectiveHochschildPackage
 
@@ -518,7 +521,7 @@ positive degree. -/
 theorem exactAt_cochainComplex_of_linearlyReductive
     (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D)
     (M : ComoduleCat.{u, u, u} k D) (n : ℕ) :
-    (Comodule.Cohomology.cochainComplex k D M).ExactAt (n + 1) :=
+    (Comodule.hochschildComplex k D M).ExactAt (n + 1) :=
   (HomologicalComplex.exactAt_iff_isZero_homology _ (n + 1)).mpr
     (isZero_cohomology_of_linearlyReductive hD M n)
 
@@ -534,7 +537,7 @@ theorem injective_induced_of_linearlyReductive (f : C →ₗc[k] D)
 /-- The Hochschild complex of an induced injective comodule is exact in every positive degree. -/
 theorem exactAt_cochainComplex_induced_of_injective (f : C →ₗc[k] D)
     (M : ComoduleCat.{u, u, u} k D) [Injective M] (n : ℕ) :
-    (Comodule.Cohomology.cochainComplex k C ((ComoduleCat.inducedFunctor f).obj M)).ExactAt
+    (Comodule.hochschildComplex k C ((ComoduleCat.inducedFunctor f).obj M)).ExactAt
       (n + 1) :=
   (HomologicalComplex.exactAt_iff_isZero_homology _ (n + 1)).mpr
     (isZero_cohomology_induced_of_injective f M n)
@@ -544,7 +547,7 @@ in every positive degree. -/
 theorem exactAt_cochainComplex_induced_of_linearlyReductive (f : C →ₗc[k] D)
     (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D)
     (M : ComoduleCat.{u, u, u} k D) (n : ℕ) :
-    (Comodule.Cohomology.cochainComplex k C ((ComoduleCat.inducedFunctor f).obj M)).ExactAt
+    (Comodule.hochschildComplex k C ((ComoduleCat.inducedFunctor f).obj M)).ExactAt
       (n + 1) :=
   (HomologicalComplex.exactAt_iff_isZero_homology _ (n + 1)).mpr
     (isZero_cohomology_induced_of_linearlyReductive f hD M n)
@@ -692,8 +695,8 @@ theorem shapiro_isZero_cohomology_iff (N : ComoduleCat.{u, u, u} k D) (n : ℕ) 
 /-- Under exact induction, exactness of the Hochschild complex of `Ind_f N` at degree `n` is
 equivalent to exactness of the Hochschild complex of `N` at degree `n`. -/
 theorem shapiro_exactAt_iff (N : ComoduleCat.{u, u, u} k D) (n : ℕ) :
-    (Comodule.Cohomology.cochainComplex k C ((ComoduleCat.inducedFunctor f).obj N)).ExactAt n ↔
-      (Comodule.Cohomology.cochainComplex k D N).ExactAt n := by
+    (Comodule.hochschildComplex k C ((ComoduleCat.inducedFunctor f).obj N)).ExactAt n ↔
+      (Comodule.hochschildComplex k D N).ExactAt n := by
   rw [HomologicalComplex.exactAt_iff_isZero_homology,
     HomologicalComplex.exactAt_iff_isZero_homology]
   exact shapiro_isZero_cohomology_iff f hf N n
@@ -778,8 +781,8 @@ structure InducedLinearlyReductiveShapiroPackage {k : Type u} [Field k]
   /-- Shapiro homotopy equivalence on Hochschild cochain complexes (given `hf` and `hD`). -/
   cochainHomotopyEquiv : ∀ N : ComoduleCat.{u, u, u} k D,
     HomotopyEquiv
-      (Comodule.Cohomology.cochainComplex k C ((ComoduleCat.inducedFunctor f).obj N))
-      (Comodule.Cohomology.cochainComplex k D N)
+      (Comodule.hochschildComplex k C ((ComoduleCat.inducedFunctor f).obj N))
+      (Comodule.hochschildComplex k D N)
   /-- Shapiro isomorphism on Hochschild cohomology in every degree (given `hf` and `hD`). -/
   cohomologyIso : ∀ (N : ComoduleCat.{u, u, u} k D) (n : ℕ),
     Comodule.Cohomology.cohomology k C ((ComoduleCat.inducedFunctor f).obj N) n ≅
@@ -812,8 +815,8 @@ def cohomologyIsoOfInducedIso (P : InducedLinearlyReductiveShapiroPackage f hf h
     {M : ComoduleCat.{u, u, u} k C} {N : ComoduleCat.{u, u, u} k D}
     (e : M ≅ (ComoduleCat.inducedFunctor f).obj N) (n : ℕ) :
     Comodule.Cohomology.cohomology k C M n ≅ Comodule.Cohomology.cohomology k D N n :=
-  let hMap : Comodule.Cohomology.cochainComplex k C M ≅
-      Comodule.Cohomology.cochainComplex k C ((ComoduleCat.inducedFunctor f).obj N) :=
+  let hMap : Comodule.hochschildComplex k C M ≅
+      Comodule.hochschildComplex k C ((ComoduleCat.inducedFunctor f).obj N) :=
     { hom := Comodule.Cohomology.cochainComplexMap e.hom
       inv := Comodule.Cohomology.cochainComplexMap e.inv
       hom_inv_id := by
@@ -1144,7 +1147,7 @@ ordinary Hochschild complex of `SplitKernel.kernel f` at degree `n`. -/
 theorem exactAt_kernelCochainComplex_iff (n : ℕ) :
     letI : Comodule k (SplitKernel.kernel f) k := Comodule.trivial
     (kernelCochainComplex f s hs).ExactAt n ↔
-      (Comodule.Cohomology.cochainComplex k (SplitKernel.kernel f) k).ExactAt n := by
+      (Comodule.hochschildComplex k (SplitKernel.kernel f) k).ExactAt n := by
   let _ : Comodule k (SplitKernel.kernel f) k := Comodule.trivial
   let F := forget₂ (ComoduleCat.{u, u, u} k D) (ModuleCat.{u} k)
   constructor
@@ -1172,7 +1175,7 @@ theorem isZero_ambient_cohomology_of_kernel_isZero
     IsZero (Comodule.Cohomology.cohomology k B k n) := by
   let _ : Comodule k B k := Comodule.trivial
   let _ : Comodule k (SplitKernel.kernel f) k := Comodule.trivial
-  have hExKer : (Comodule.Cohomology.cochainComplex k (SplitKernel.kernel f) k).ExactAt n :=
+  have hExKer : (Comodule.hochschildComplex k (SplitKernel.kernel f) k).ExactAt n :=
     (HomologicalComplex.exactAt_iff_isZero_homology _ n).mpr hK
   have hExD : (kernelCochainComplex f s hs).ExactAt n :=
     (exactAt_kernelCochainComplex_iff f s hs n).mpr hExKer
@@ -1196,9 +1199,9 @@ structure HomogeneousSplitInducedResolutionPackage {k : Type u} [Field k]
      Homogeneous.term k B (SplitKernel.kernel f) n) ≅
       (letI := SplitInduced.kernelCochainCoaction f s hs n
        letI := SplitInduced.inflatedKernelTensor f s hs
-         (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n)
+         (Comodule.hochschildCochains k (SplitKernel.kernel f) k n)
        ComoduleCat.of k B
-         (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n ⊗[k]
+         (Comodule.hochschildCochains k (SplitKernel.kernel f) k n ⊗[k]
            SplitKernel.kernel f))
   /-- Canonical induction isomorphism identifying each homogeneous term with `Ind_s(Cⁿ(A, k))`. -/
   termInducedIso : ∀ n,
@@ -1219,7 +1222,7 @@ structure HomogeneousSplitInducedResolutionPackage {k : Type u} [Field k]
     HomotopyEquiv
       (fixedComplex k B (Homogeneous.complex k B (SplitKernel.kernel f)
         (splitKernel_coact_one f s hs)))
-      (Comodule.Cohomology.cochainComplex k B k)
+      (Comodule.hochschildComplex k B k)
   /-- Complex isomorphism identifying `B`-fixed homogeneous cochains with `D`-fixed kernel
   Hochschild cochains. -/
   fixedHomogeneousToKernel :
@@ -1231,7 +1234,7 @@ structure HomogeneousSplitInducedResolutionPackage {k : Type u} [Field k]
   stepAHomotopyEquiv :
     letI : Comodule k B k := Comodule.trivial
     HomotopyEquiv
-      (Comodule.Cohomology.cochainComplex k B k)
+      (Comodule.hochschildComplex k B k)
       (fixedComplex k D (kernelCochainComplex f s hs))
   /-- Step A cohomology isomorphism `Hⁿ(B, k) ≅ Hⁿ(C•(A, k)^D)`. -/
   stepACohomologyIso : ∀ n,
@@ -1411,7 +1414,7 @@ theorem cochainCoactLinear_zero_apply {A : Type u} [Ring A] [Bialgebra k A]
 @[simp]
 theorem cochainCoactLinear_succ_tmul {A : Type u} [Ring A] [Bialgebra k A]
     (ρ : A →ₗ[k] A ⊗[k] C) (n : ℕ)
-    (x : Comodule.Cohomology.cochains k A k n) (a : A) :
+    (x : Comodule.hochschildCochains k A k n) (a : A) :
     cochainCoactLinear ρ (n + 1) (x ⊗ₜ[k] a) =
       Comodule.tensorCombine (cochainCoactLinear ρ n x ⊗ₜ[k] ρ a) :=
   rfl
@@ -1448,14 +1451,14 @@ theorem revEquiv_zero_symm_tmul (r : k) (a : A) :
 /-- Positive-degree inverse evaluation of `revEquiv` on pure tensors. -/
 @[simp]
 theorem revEquiv_succ_symm_tmul (n : ℕ)
-    (x : Comodule.Cohomology.cochains k A k (n + 1)) (a : A) :
+    (x : Comodule.hochschildCochains k A k (n + 1)) (a : A) :
     (revEquiv k A (n + 1)).symm (x ⊗ₜ[k] a) =
       (-1 : k) ^ (n + 1) • (a ⊗ₜ[k] (revEquiv k A n).symm x) := by
   simp [revEquiv]
 
 /-- Degree-zero inverse evaluation of `shearEquiv`. -/
 @[simp]
-theorem shearEquiv_symm_zero (z : Comodule.Cohomology.cochains k A k 1) :
+theorem shearEquiv_symm_zero (z : Comodule.hochschildCochains k A k 1) :
     (shearEquiv k A 0).symm z = z :=
   rfl
 
@@ -1473,7 +1476,7 @@ theorem termShearEquiv_symm_zero_tmul (r : k) (a : A) :
 
 /-- Inverse decomposition of `termShearEquiv`. -/
 theorem termShearEquiv_symm_apply (n : ℕ)
-    (z : Comodule.Cohomology.cochains k A k n ⊗[k] A) :
+    (z : Comodule.hochschildCochains k A k n ⊗[k] A) :
     (termShearEquiv k A n).symm z = (revEquiv k A n).symm ((shearEquiv k A n).symm z) :=
   rfl
 
@@ -1563,7 +1566,7 @@ theorem regularTermIso_hom_apply (n : ℕ) (x : Amitsur.cochain (R := k) A k n) 
 
 /-- Inverse evaluation of `RegularShear.regularTermIso` is `(termShearEquiv k A n).symm`. -/
 theorem regularTermIso_inv_apply (n : ℕ)
-    (z : Comodule.Cohomology.cochains k A k n ⊗[k] A) :
+    (z : Comodule.hochschildCochains k A k n ⊗[k] A) :
     letI : Comodule k A k := Comodule.trivial
     (RegularShear.regularTermIso k A n).inv z = (termShearEquiv k A n).symm z :=
   rfl
@@ -1632,13 +1635,13 @@ def regularFixedComplexIsoStandard :
     (RegularShear.regularComplexIso k A)
 
 /-- Direct complex isomorphism identifying the fixed regular homogeneous complex with the actual
-Hochschild cochain complex `Comodule.Cohomology.cochainComplex k A k` (bridging `RegularShear`,
+Hochschild cochain complex `Comodule.hochschildComplex k A k` (bridging `RegularShear`,
 `Homogeneous`, `Fixed`, and `Standard`). -/
 def regularFixedComplexIsoHochschild :
     letI : Comodule k A k := Comodule.trivial
     fixedComplex k A (Homogeneous.complex k A A
       (show Coalgebra.comul (R := k) (1 : A) = 1 ⊗ₜ[k] (1 : A) from Bialgebra.comul_one)) ≅
-      Comodule.Cohomology.cochainComplex k A k :=
+      Comodule.hochschildComplex k A k :=
   letI : Comodule k A k := Comodule.trivial
   (regularFixedComplexIsoStandard k A).trans (Standard.fixedComplexIso k A k)
 
@@ -1705,7 +1708,7 @@ structure RegularShearPackage (k A : Type u) [Field k] [CommRing A] [HopfAlgebra
     letI : Comodule k A k := Comodule.trivial
     fixedComplex k A (Homogeneous.complex k A A
       (show Coalgebra.comul (R := k) (1 : A) = 1 ⊗ₜ[k] (1 : A) from Bialgebra.comul_one)) ≅
-      Comodule.Cohomology.cochainComplex k A k
+      Comodule.hochschildComplex k A k
   /-- Direct isomorphism from the fixed regular homogeneous complex to `hochschildComplex k A k`. -/
   fixedToCosimplicialIso :
     letI : Comodule k A k := Comodule.trivial
@@ -1739,7 +1742,7 @@ local notation "ArcRotation" => fixedArcKernelCochainRescale k H 2
 /-- Underlying finite-jet Hochschild cochain extracted from an element of
 `fixedJetWeightComplex k H N w`. -/
 def fixedJetWeightCochain (N w n : ℕ) (x : (fixedJetWeightComplex k H N w).X n) :
-    Comodule.Cohomology.cochains k (jetKernelHopfAlgebra k H N) k n :=
+    Comodule.hochschildCochains k (jetKernelHopfAlgebra k H N) k n :=
   (pullback.snd (rotationWeightInclusion ArcRotation w ≫ fixedArcKernelInclusion k H)
     (trivialCochainComplexMap (kernelJetPullback k H N))).f n x
 

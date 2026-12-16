@@ -55,8 +55,8 @@ private theorem preservesColimitsOfShape_barCochains (J : Type u) [SmallCategory
       rw [Category.comp_id, Category.id_comp]
       apply ModuleCat.hom_ext
       change f.toLinearMap = (((Comodule.Cohomology.cochainComplexFunctor k H).map f).f 0).hom
-      simpa only [Comodule.Cohomology.cochainsMap_zero] using
-        (Comodule.Cohomology.hom_cochainComplexFunctor_map_f f 0).symm)
+      rw [Comodule.Cohomology.hom_cochainComplexFunctor_map_f,
+        Comodule.Cohomology.cochainsMap_zero])
     exact preservesColimitsOfShape_of_natIso e
   | succ p hp =>
     let e : barCochains k H p ⋙ MonoidalCategory.tensorRight (ModuleCat.of k H) ≅

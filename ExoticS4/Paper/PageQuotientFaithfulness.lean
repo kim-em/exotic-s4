@@ -2,7 +2,7 @@ module
 
 public import ExoticS4.Paper.PageQuotientComparison
 public import ExoticS4.Paper.PageSourceFractions
-public import TauCeti.CategoryTheory.Triangulated.Karoubi
+public import TauCeti.CategoryTheory.Triangulated.Karoubi.Triangulated
 public import TauCeti.CategoryTheory.Triangulated.MapBijective
 
 /-! # Faithfulness, fullness, and fraction criteria for the page quotient comparison

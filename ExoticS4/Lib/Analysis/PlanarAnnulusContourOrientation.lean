@@ -1,6 +1,7 @@
 module
 
-public import TauCeti.Analysis.Contour.Winding.AbsolutelyContinuous.Jordan
+public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
+public import TauCeti.Analysis.Contour.Winding.AbsolutelyContinuous.Jordan.Basic
 public import TauCeti.Analysis.Contour.Winding.Number.Homotopy
 public import TauCeti.Topology.Circle.Loop
 import Mathlib.MeasureTheory.Integral.CircleIntegral
@@ -58,17 +59,13 @@ theorem jordanSign_eq_one_of_roundAnnulusBoundary
   have hwind := windingNumber_eq_of_homotopy (p := path s) (q := path 1) (w := 0)
     H (fun t ↦ by simp [H, path]) (fun t ↦ by simp [H, path])
     (fun a ↦ hclosed _) (fun p ↦ havoid _)
-    (hpw.congr (hext s γ hγ)) (hcpw.congr (hext 1 c hc))
+    (hpw.congr (hext s γ hγ)).absolutelyContinuousOnInterval
+    (hcpw.congr (hext 1 c hc)).absolutelyContinuousOnInterval
   rw [windingNumber_congr_curve ((hext s γ hγ).mono uIoo_subset_uIcc_self),
     windingNumber_congr_curve ((hext 1 c hc).mono uIoo_subset_uIcc_self)] at hwind
   have hcwind : windingNumber c 0 1 0 = 1 := by
-    have hdiff : Differentiable ℝ (circleMap 0 R) :=
-      (contDiff_circleMap (n := 1) 0 R).differentiable one_ne_zero
-    have hderiv : Continuous (deriv (circleMap 0 R)) :=
-      (contDiff_circleMap (n := 1) 0 R).continuous_deriv_one
     have hscale := windingNumber_comp_mul_add (γ := circleMap 0 R) (z₀ := 0)
-      (a := 0) (b := 1) (r := 2 * Real.pi) (s := 0) (fun t _ ↦ hdiff t)
-      hderiv.continuousOn (fun t _ ↦ circleMap_ne_center (θ := t) hR.ne')
+      (a := 0) (b := 1) (r := 2 * Real.pi) (s := 0)
     simpa only [c, Function.comp_def, mul_zero, mul_one, add_zero,
       windingNumber_circleMap_center_eq_one hR.ne'] using hscale
   have hγwind : windingNumber γ 0 1 0 = 1 := hwind.trans hcwind

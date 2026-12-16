@@ -5,6 +5,7 @@ public import ExoticS4.Paper.PageQuotientFaithfulness
 public import Mathlib.Algebra.Module.LocalizedModule.Exact
 public import Mathlib.Algebra.Module.Shrink
 public import Mathlib.RingTheory.Localization.BaseChange
+public import TauCeti.CategoryTheory.Triangulated.HomExact
 import all ExoticS4.Lib.Annular.PerverseDG
 
 /-! # Page localization and `DetectionPageSewing` fraction assembly

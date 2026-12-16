@@ -6,6 +6,7 @@ module
 public import ExoticS4.Paper.Manifold.AEndMotions
 public import TauCeti.Geometry.Manifold.ContMDiff.Prod
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent
+public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 
 /-!
 # Integrating in the comparison parameter while holding the braid time fixed
