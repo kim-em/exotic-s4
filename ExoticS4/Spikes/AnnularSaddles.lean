@@ -637,7 +637,7 @@ private theorem Path.weight_eq_length_split {a b c : (D₄).Obj} {g : Arrow D₄
     {hg : 0 < g.weight} {p : Path D₄ b c} (he : (Path.cons g hg p).weight = (Path.cons g hg p).length) :
     g.weight = 1 ∧ p.weight = p.length := by
   have hle := p.length_le_weight
-  simp only [Path.weight, Path.length] at he
+  simp only [Path.weight, Hochschild.Path.length] at he
   omega
 
 omit [Fintype E] [DecidableEq E] [CommRing k] [Algebra k R] in
@@ -698,7 +698,7 @@ private theorem closed_alternating_span (s : Bool) (p : Path D₄ (side s) (side
       · exact weight_one_scalar P h true u hu1
       · exact weight_one_scalar P h false u hu1
     obtain ⟨cu, hcu⟩ := hcu
-    have hover : (q.length : ℕ) < n := by simp only [Path.length] at hn; omega
+    have hover : (q.length : ℕ) < n := by simp only [Hochschild.Path.length] at hn; omega
     have hr := ih q.length hover q hq (pre.append (alternatingPairs P h s 1)) rfl
     have hf0 : 0 < (flipLetter P h s).weight := Nat.zero_lt_succ 0
     have hu0 : 0 < (oppositeLetter P h s).weight := by cases s <;> exact Nat.zero_lt_succ 0
@@ -730,7 +730,7 @@ private theorem closed_alternating_span (s : Bool) (p : Path D₄ (side s) (side
     rcases hr with hr | ⟨c, m, hm, hc⟩
     · exact Or.inl (by rw [hr, smul_zero])
     · refine Or.inr ⟨cf * cu * c, m + 1, ?_, ?_⟩
-      · simp only [Path.length] at hn
+      · simp only [Hochschild.Path.length] at hn
         omega
       · rw [hc, smul_smul]
         exact congrArg (fun p => (cf * cu * c) • tensor D₄ (cyclic D₄ g p))

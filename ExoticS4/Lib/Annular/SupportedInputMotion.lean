@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 public import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 public import TauCeti.Geometry.Manifold.SmoothIsotopy.Velocity.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Scalar
+public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 
 /-!
 # Supported extension of jointly smooth input motions

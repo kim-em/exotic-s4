@@ -5,6 +5,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Generic.Relative
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+public import TauCeti.Geometry.Manifold.Morse.CriticalPoints.Band
 
 /-!
 # The scalar-height part of an adapted movie

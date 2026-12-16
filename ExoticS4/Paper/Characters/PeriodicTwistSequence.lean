@@ -78,6 +78,7 @@ theorem HasCommonDegree36Reduction.exists_periodic_twist_sequence {K : Type} [Fi
   let := Ideal.Quotient.field I
   let ℓ := ringChar (A ⧸ I)
   have hl : max (max 6 B) (max r s) < ℓ := hbound
+  have : CharP (A ⧸ I) ℓ := ringChar.charP (A ⧸ I)
   have hℓ : ℓ.Prime := CharP.char_prime_of_ne_zero (A ⧸ I) (by omega : ℓ ≠ 0)
   have hℓr : ¬ ℓ ∣ r := fun hd ↦ (by omega : r < ℓ).not_ge (Nat.le_of_dvd hr.pos hd)
   have hℓs : ¬ ℓ ∣ s := fun hd ↦ (by omega : s < ℓ).not_ge (Nat.le_of_dvd hs.pos hd)

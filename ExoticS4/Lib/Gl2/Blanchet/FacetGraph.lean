@@ -94,7 +94,7 @@ private theorem circleEdge_surjective (K : Component f g) :
     Function.Surjective (circleEdge f g K) := by
   rintro ⟨e, he⟩
   induction e using Sym2.inductionOn with
-  | hf x y =>
+  | mk x y =>
     rcases he.2 with ⟨e, hx, hy⟩ | ⟨e, hy, hx⟩
     · exact ⟨⟨e, hx ▸ x.property⟩, Subtype.ext
         (Sym2.eq_iff.mpr (Or.inl ⟨Subtype.ext hx.symm, Subtype.ext hy.symm⟩))⟩

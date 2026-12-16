@@ -107,7 +107,7 @@ theorem jetWeightRelativeToTangent_injective (n : ℕ) :
 
 /-- Underlying finite Hochschild cochain of a stabilized invariant weight. -/
 abbrev fixedJetWeightToCochains :
-    F ⟶ Comodule.Cohomology.cochainComplex k A k :=
+    F ⟶ Comodule.hochschildComplex k A k :=
   pullback.snd (rotationWeightInclusion (fixedArcKernelCochainRescale k H 2) w ≫
     fixedArcKernelInclusion k H) (trivialCochainComplexMap (kernelJetPullback k H N))
 

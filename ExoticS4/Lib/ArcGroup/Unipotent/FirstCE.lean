@@ -6,6 +6,7 @@ module
 public import ExoticS4.Lib.ArcGroup.Unipotent.VectorFirst
 public import TauCeti.Algebra.Lie.Cohomology.ChevalleyEilenberg
 public import TauCeti.Algebra.Homology.ModuleCat.Basic
+public import TauCeti.Algebra.Homology.ModuleCat.HomologyOfDEqZero
 
 /-!
 # First cohomology in the all-degree Chevalley–Eilenberg complex

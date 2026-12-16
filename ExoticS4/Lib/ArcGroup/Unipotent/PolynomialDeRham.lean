@@ -22,6 +22,7 @@ noncomputable section
 
 open scoped DirectSum
 open CliffordAlgebra TauCeti.KaehlerDeRham
+open TauCeti.ExteriorAlgebra (algebraMap_mem_restrictScalarsIntegerGrading_zero restrictScalarsIntegerGrading restrictScalarsIntegerGrading_of_neg)
 
 namespace ExoticS4.ArcGroup.Unipotent
 
@@ -280,83 +281,83 @@ omit [CharZero k] in
 /-- Form-degree projection preserves every radial piece. -/
 private theorem formComponent_mem_radialPiece (p : ℤ) (n : ℕ) {x : A}
     (hx : x ∈ radialPiece k σ n) :
-    (DirectSum.decompose (grading k P) x p : A) ∈ radialPiece k σ n := by
+    (DirectSum.decompose (restrictScalarsIntegerGrading k P Ω[P⁄k]) x p : A) ∈ radialPiece k σ n := by
   cases n with
   | zero =>
     obtain ⟨c, rfl⟩ := hx
     rw [Algebra.linearMap_apply]
-    have hc0 : algebraMap k A c ∈ grading k P 0 := by
+    have hc0 : algebraMap k A c ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] 0 := by
       rw [IsScalarTower.algebraMap_apply k P A]
-      exact algebraMap_mem_grading_zero _
+      exact algebraMap_mem_restrictScalarsIntegerGrading_zero _
     by_cases hp : p = 0
     · subst hp
-      rw [DirectSum.decompose_of_mem_same (grading k P) hc0]
+      rw [DirectSum.decompose_of_mem_same (restrictScalarsIntegerGrading k P Ω[P⁄k]) hc0]
       exact ⟨c, rfl⟩
-    · rw [DirectSum.decompose_of_mem_ne (grading k P) hc0 (Ne.symm hp)]
+    · rw [DirectSum.decompose_of_mem_ne (restrictScalarsIntegerGrading k P Ω[P⁄k]) hc0 (Ne.symm hp)]
       exact (radialPiece k σ 0).zero_mem
   | succ n =>
     rw [radialPiece, Module.End.mem_eigenspace_iff] at hx ⊢
     have hcomm : ∀ y : A,
-        (DirectSum.decompose (grading k P) (radialLieDeriv k σ y) p : A) =
-          radialLieDeriv k σ (DirectSum.decompose (grading k P) y p : A) := by
+        (DirectSum.decompose (restrictScalarsIntegerGrading k P Ω[P⁄k]) (radialLieDeriv k σ y) p : A) =
+          radialLieDeriv k σ (DirectSum.decompose (restrictScalarsIntegerGrading k P Ω[P⁄k]) y p : A) := by
       intro y
-      induction y using DirectSum.Decomposition.inductionOn (grading k P) with
+      induction y using DirectSum.Decomposition.inductionOn (restrictScalarsIntegerGrading k P Ω[P⁄k]) with
       | zero => simp
       | @homogeneous q z =>
-        have hzL : radialLieDeriv k σ z.val ∈ grading k P q :=
+        have hzL : radialLieDeriv k σ z.val ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] q :=
           (radialDerivation k σ).deRhamLieDeriv_mem_grading (fun r ↦ by simp) z.property
         by_cases hpz : q = p
         · subst hpz
-          rw [DirectSum.decompose_of_mem_same (grading k P) hzL,
-            DirectSum.decompose_of_mem_same (grading k P) z.property]
-        · rw [DirectSum.decompose_of_mem_ne (grading k P) hzL hpz,
-            DirectSum.decompose_of_mem_ne (grading k P) z.property hpz, map_zero]
+          rw [DirectSum.decompose_of_mem_same (restrictScalarsIntegerGrading k P Ω[P⁄k]) hzL,
+            DirectSum.decompose_of_mem_same (restrictScalarsIntegerGrading k P Ω[P⁄k]) z.property]
+        · rw [DirectSum.decompose_of_mem_ne (restrictScalarsIntegerGrading k P Ω[P⁄k]) hzL hpz,
+            DirectSum.decompose_of_mem_ne (restrictScalarsIntegerGrading k P Ω[P⁄k]) z.property hpz, map_zero]
       | add y₁ y₂ ih₁ ih₂ => simp [ih₁, ih₂]
     rw [← hcomm, hx]
-    change (DirectSum.decomposeLinearEquiv (grading k P)
+    change (DirectSum.decomposeLinearEquiv (restrictScalarsIntegerGrading k P Ω[P⁄k])
       (((n + 1 : ℕ) : k) • x) p : A) = _
     rw [_root_.map_smul, DFinsupp.smul_apply, SetLike.val_smul]
     rfl
 
 /-- `radialHomotopy` lowers integer form degree by one. -/
-theorem radialHomotopy_mem_grading {p : ℤ} {x : A} (hx : x ∈ grading k P p) :
-    radialHomotopy k σ x ∈ grading k P (p - 1) := by
+theorem radialHomotopy_mem_grading {p : ℤ} {x : A} (hx : x ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] p) :
+    radialHomotopy k σ x ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] (p - 1) := by
   let projP : A →ₗ[k] A :=
-    (grading k P p).subtype.comp
-      (((DirectSum.component k ℤ (fun q ↦ ↥(grading k P q)) p :
-          (⨁ q : ℤ, grading k P q) →ₗ[k] grading k P p)).comp
-        (DirectSum.decomposeLinearEquiv (grading k P)).toLinearMap)
+    (restrictScalarsIntegerGrading k P Ω[P⁄k] p).subtype.comp
+      (((DirectSum.component k ℤ (fun q ↦ ↥(restrictScalarsIntegerGrading k P Ω[P⁄k] q)) p :
+          (⨁ q : ℤ, restrictScalarsIntegerGrading k P Ω[P⁄k] q) →ₗ[k] restrictScalarsIntegerGrading k P Ω[P⁄k] p)).comp
+        (DirectSum.decomposeLinearEquiv (restrictScalarsIntegerGrading k P Ω[P⁄k])).toLinearMap)
   have hproj_eq : projP x = x := by
-    change ↑(DirectSum.decompose (grading k P) x p) = x
-    exact DirectSum.decompose_of_mem_same (grading k P) hx
+    change ↑(DirectSum.decompose (restrictScalarsIntegerGrading k P Ω[P⁄k]) x p) = x
+    exact DirectSum.decompose_of_mem_same (restrictScalarsIntegerGrading k P Ω[P⁄k]) hx
   rw [← hproj_eq]
   have htop : x ∈ ⨆ n, radialPiece k σ n := by
     rw [iSup_radialPiece_eq_top k σ]
     trivial
   refine Submodule.iSup_induction (radialPiece k σ)
-    (motive := fun y ↦ radialHomotopy k σ (projP y) ∈ grading k P (p - 1)) htop
+    (motive := fun y ↦ radialHomotopy k σ (projP y) ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] (p - 1)) htop
     (fun n y hy ↦ ?_) (by simp)
     (fun y₁ y₂ hy₁ hy₂ ↦ by simpa only [map_add] using add_mem hy₁ hy₂)
   have hyP : projP y ∈ radialPiece k σ n := by
-    change ↑(DirectSum.decompose (grading k P) y p) ∈ radialPiece k σ n
+    change ↑(DirectSum.decompose (restrictScalarsIntegerGrading k P Ω[P⁄k]) y p) ∈ radialPiece k σ n
     exact formComponent_mem_radialPiece k σ p n hy
-  have hyG : projP y ∈ grading k P p :=
-    ((DirectSum.component k ℤ (fun q ↦ ↥(grading k P q)) p :
-        (⨁ q : ℤ, grading k P q) →ₗ[k] grading k P p)
-      (DirectSum.decomposeLinearEquiv (grading k P) y)).property
+  have hyG : projP y ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] p :=
+    ((DirectSum.component k ℤ (fun q ↦ ↥(restrictScalarsIntegerGrading k P Ω[P⁄k] q)) p :
+        (⨁ q : ℤ, restrictScalarsIntegerGrading k P Ω[P⁄k] q) →ₗ[k] restrictScalarsIntegerGrading k P Ω[P⁄k] p)
+      (DirectSum.decomposeLinearEquiv (restrictScalarsIntegerGrading k P Ω[P⁄k]) y)).property
   cases n with
   | zero =>
     rw [radialHomotopy_of_mem_zero k σ hyP]
-    exact (grading k P (p - 1)).zero_mem
+    exact (restrictScalarsIntegerGrading k P Ω[P⁄k] (p - 1)).zero_mem
   | succ n =>
     rw [radialHomotopy_of_mem_succ k σ hyP]
     exact Submodule.smul_mem _ _ (deRhamContraction_mem_grading _ hyG)
 
 /-- `radialHomotopy` annihilates degree-zero forms. -/
-theorem radialHomotopy_eq_zero_of_mem_grading_zero {x : A} (hx : x ∈ grading k P 0) :
+theorem radialHomotopy_eq_zero_of_mem_grading_zero {x : A} (hx : x ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] 0) :
     radialHomotopy k σ x = 0 := by
   have h := radialHomotopy_mem_grading k σ hx
-  rw [zero_sub, grading_of_neg (by omega), Submodule.mem_bot] at h
+  rw [zero_sub, restrictScalarsIntegerGrading_of_neg (by omega), Submodule.mem_bot] at h
   exact h
 
 /-- Global homotopy identity on all polynomial differential forms. -/
@@ -389,31 +390,31 @@ theorem extDeriv_radialHomotopy_add_radialHomotopy_extDeriv (x : A) :
 
 /-- Every polynomial form of positive degree is homotopic to zero via `radialHomotopy`. -/
 theorem extDeriv_radialHomotopy_add_radialHomotopy_extDeriv_of_pos (m : ℕ) {x : A}
-    (hx : x ∈ grading k P (m + 1 : ℕ)) :
+    (hx : x ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] (m + 1 : ℕ)) :
     extDeriv k P (radialHomotopy k σ x) + radialHomotopy k σ (extDeriv k P x) = x := by
   have hid := extDeriv_radialHomotopy_add_radialHomotopy_extDeriv k σ x
-  have h1 : extDeriv k P (radialHomotopy k σ x) ∈ grading k P (m + 1 : ℕ) := by
+  have h1 : extDeriv k P (radialHomotopy k σ x) ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] (m + 1 : ℕ) := by
     have hm := radialHomotopy_mem_grading k σ hx
     rw [Nat.cast_add_one, add_sub_cancel_right] at hm
     simpa only [Nat.cast_add_one] using extDeriv_mem_grading hm
-  have h2 : radialHomotopy k σ (extDeriv k P x) ∈ grading k P (m + 1 : ℕ) := by
+  have h2 : radialHomotopy k σ (extDeriv k P x) ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] (m + 1 : ℕ) := by
     have hd := extDeriv_mem_grading hx
     have hm := radialHomotopy_mem_grading k σ hd
     simpa only [add_sub_cancel_right] using hm
-  have hdiff : radialConstantProj k σ x ∈ grading k P (m + 1 : ℕ) := by
+  have hdiff : radialConstantProj k σ x ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] (m + 1 : ℕ) := by
     have hsub : x - (extDeriv k P (radialHomotopy k σ x) +
         radialHomotopy k σ (extDeriv k P x)) = radialConstantProj k σ x := by
       rw [hid, sub_sub_cancel]
     rw [← hsub]
     exact sub_mem hx (add_mem h1 h2)
   obtain ⟨c, hc⟩ := radialConstantProj_mem_zero k σ x
-  have hc0 : radialConstantProj k σ x ∈ grading k P 0 := by
+  have hc0 : radialConstantProj k σ x ∈ restrictScalarsIntegerGrading k P Ω[P⁄k] 0 := by
     rw [← hc, Algebra.linearMap_apply, IsScalarTower.algebraMap_apply k P A]
-    exact algebraMap_mem_grading_zero _
+    exact algebraMap_mem_restrictScalarsIntegerGrading_zero _
   have hzero : radialConstantProj k σ x = 0 := by
-    have h0 := DirectSum.decompose_of_mem_ne (grading k P) hc0
+    have h0 := DirectSum.decompose_of_mem_ne (restrictScalarsIntegerGrading k P Ω[P⁄k]) hc0
       (by positivity : (0 : ℤ) ≠ (m + 1 : ℕ))
-    have hself := DirectSum.decompose_of_mem_same (grading k P) hdiff
+    have hself := DirectSum.decompose_of_mem_same (restrictScalarsIntegerGrading k P Ω[P⁄k]) hdiff
     exact hself.symm.trans h0
   rw [hid, hzero, sub_zero]
 
@@ -444,7 +445,7 @@ theorem radialHomotopy_extDeriv_algebraMap (p : P) :
     radialHomotopy k σ (extDeriv k P (algebraMap P A p)) =
       algebraMap P A p - algebraMap k A (MvPolynomial.constantCoeff p) := by
   have hid := extDeriv_radialHomotopy_add_radialHomotopy_extDeriv k σ (algebraMap P A p)
-  rw [radialHomotopy_eq_zero_of_mem_grading_zero k σ (algebraMap_mem_grading_zero p),
+  rw [radialHomotopy_eq_zero_of_mem_grading_zero k σ (algebraMap_mem_restrictScalarsIntegerGrading_zero p),
     map_zero, zero_add, radialConstantProj_algebraMap] at hid
   exact hid
 

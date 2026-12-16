@@ -577,7 +577,7 @@ def fixedHochschildComparison {k H : Type u} [Field k] [CommRing H] [HopfAlgebra
     letI : Comodule k (HopfAlgebra.positiveLoopHopfAlgebra k H) k := Comodule.trivial
     HomotopyEquiv
       (fixedComplex k (HopfAlgebra.positiveLoopHopfAlgebra k H) (arcKernelComplex k H))
-      (Comodule.Cohomology.cochainComplex k (HopfAlgebra.positiveLoopHopfAlgebra k H) k) :=
+      (Comodule.hochschildComplex k (HopfAlgebra.positiveLoopHopfAlgebra k H) k) :=
   arcFixedHochschildComparison k H P.linearlyReductive
 
 /-- Degree-`n` cohomology isomorphism extracted from `ArcKernelResolutionPackage`. -/
@@ -727,14 +727,14 @@ theorem trivialCochainsMap_id (n : ℕ) :
 @[simp]
 theorem trivialCochainComplexMap_id :
     trivialCochainComplexMap (BialgHom.id k A) =
-      𝟙 (Comodule.Cohomology.cochainComplex k A k) := by
+      𝟙 (Comodule.hochschildComplex k A k) := by
   apply HomologicalComplex.Hom.ext
   funext n
   exact ModuleCat.hom_ext (trivialCochainsMap_id (k := k) (A := A) n)
 
 /-- A bialgebra equivalence induces a linear isomorphism on degree-`n` Hochschild cochains. -/
 def trivialCochainsEquiv (e : A ≃ₐc[k] B) (n : ℕ) :
-    Comodule.Cohomology.cochains k A k n ≃ₗ[k] Comodule.Cohomology.cochains k B k n :=
+    Comodule.hochschildCochains k A k n ≃ₗ[k] Comodule.hochschildCochains k B k n :=
   LinearEquiv.ofLinearMap (trivialCochainsMap e.toBialgHom n)
     (trivialCochainsMap e.symm.toBialgHom n)
     (by
@@ -744,7 +744,7 @@ def trivialCochainsEquiv (e : A ≃ₐc[k] B) (n : ℕ) :
 
 /-- A bialgebra equivalence induces an isomorphism of trivial-coefficient Hochschild complexes. -/
 def trivialCochainComplexIso (e : A ≃ₐc[k] B) :
-    Comodule.Cohomology.cochainComplex k A k ≅ Comodule.Cohomology.cochainComplex k B k where
+    Comodule.hochschildComplex k A k ≅ Comodule.hochschildComplex k B k where
   hom := trivialCochainComplexMap e.toBialgHom
   inv := trivialCochainComplexMap e.symm.toBialgHom
   hom_inv_id := by
@@ -1979,7 +1979,7 @@ theorem hochschildToTangentCE_conjugation_naturality (N : ℕ) (g : WithConv (H 
 `hochschildToTangentCE` is fixed by the tangent pullback of every rational constant conjugation. -/
 theorem jetTangentCE_conjugation_pullback_eq_of_fixed [Algebra.FormallySmooth k H]
     (N : ℕ) (g : WithConv (H →ₐ[k] k)) (n : ℕ)
-    (z : Comodule.Cohomology.cochains k (jetKernelHopfAlgebra k H N) k n)
+    (z : Comodule.hochschildCochains k (jetKernelHopfAlgebra k H N) k n)
     (hz : JetCochainArcFixed k N z) :
     (tangentCEPullbackMap (jetKernelConjugation k H N g)).f n
         ((hochschildToTangentCE k (jetKernelHopfAlgebra k H N)).f n z) =
@@ -2037,7 +2037,7 @@ theorem pgl2ConstantInvariantComparison (N w : ℕ) :
 cochain along `currentJetRelativeProjection k N` yields a relative cochain of `CurrentJet k (N+1)`
 whose jet pullback is relative for `constCurrents k`. -/
 theorem sl2_extendedPositiveCochain_mem_relative (N n : ℕ)
-    (z : Comodule.Cohomology.cochains k (SL2JetKernel k N) k n)
+    (z : Comodule.hochschildCochains k (SL2JetKernel k N) k n)
     (hz : JetCochainArcFixed k N z) :
     let ω : LieModule.maxTrivSubmodule k (currentJetConstantSection k N).range
         (PositiveCurrentJet k N [⋀^Fin n]→ₗ[k] CurrCoeff) :=
@@ -2063,7 +2063,7 @@ theorem sl2_extendedPositiveCochain_mem_relative (N n : ℕ)
 cochain along `currentJetRelativeProjection k N` yields a relative cochain of `CurrentJet k (N+1)`
 whose jet pullback is relative for `constCurrents k`. -/
 theorem pgl2_extendedPositiveCochain_mem_relative (N n : ℕ)
-    (z : Comodule.Cohomology.cochains k (PGL2JetKernel k N) k n)
+    (z : Comodule.hochschildCochains k (PGL2JetKernel k N) k n)
     (hz : JetCochainArcFixed k N z) :
     let ω : LieModule.maxTrivSubmodule k (currentJetConstantSection k N).range
         (PositiveCurrentJet k N [⋀^Fin n]→ₗ[k] CurrCoeff) :=

@@ -47,8 +47,8 @@ def pointRep : Fin 3 → (F₂ →* SL₂ ℚ) :=
 theorem pointRep_matched : PolygonMatched barGroups (fun i g => (pointRep i g).val.trace)
     ![257 / 16, 17 / 4, 5 / 2, 17 / 4] := by
   refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
-    simp [pointRep, barGroups, val_commutator, Matrix.trace_fin_two,
-      Matrix.adjugate_fin_two_of] <;> norm_num
+    simp [pointRep, barGroups, val_commutator, Matrix.trace_fin_two, Matrix.one_fin_two,
+      Matrix.smul_of, Matrix.of_sub_of] <;> norm_num
 
 theorem pointRep_nondegenerate : Nondegenerate pointRep := by
   simp [Nondegenerate, pointRep, n₁, Matrix.trace_fin_two]

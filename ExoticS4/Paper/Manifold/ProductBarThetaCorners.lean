@@ -94,7 +94,7 @@ theorem cornerCoordinates_local (u r : Bool) :
   let S := signedSheet (sheetSign u)
   let x : S := ⟨corner u r, corner_sheet u r⟩
   let D := signedSheetDiffeomorph _ (sheetSign_sq u)
-  let L := D.toPartialDiffeomorph.liftOpens ⟨x⟩ ⟨D x⟩
+  let L := D.toPartialDiffeomorph.liftOpens ⟨x⟩
   have hs : L.source = S := by
     rw [PartialDiffeomorph.liftOpens_source]
     exact Subtype.coe_image_univ _
@@ -103,7 +103,7 @@ theorem cornerCoordinates_local (u r : Bool) :
   apply hloc.congr_of_eventuallyEq
   filter_upwards [S.isOpen.mem_nhds x.property] with q hq
   exact congrArg ((selfAxes u).trans torusShear)
-    ((D.toPartialDiffeomorph.liftOpens_apply_coe ⟨x⟩ ⟨D x⟩ ⟨q,hq⟩).symm)
+    ((D.toPartialDiffeomorph.liftOpens_apply_coe ⟨q,hq⟩).symm)
 
 private theorem corner_mem_outer (u r : Bool) : corner u r ∈ range outerCuff := by
   rw [outerCuff_range]
@@ -196,7 +196,7 @@ theorem exists_corner_chart (u r : Bool) (U : TopologicalSpace.Opens RoundedBoun
       (0,0) ∈ e.source ∧ e (0,0) = corner u r ∧ e.target ⊆ U ∧
       ∀ z ∈ e.source, cornerCoordinates u (e z) = cornerAngles u r z := by
   obtain ⟨d, hd, hsub, he⟩ := (cornerCoordinates_local u r).exists_partialDiffeomorph_eqOn
-    U.isOpen hU
+    (U.isOpen.mem_nhds hU)
   obtain ⟨a, ha, haf⟩ := angles_local u r
   have h0 : a (0,0) = d (corner u r) := (haf ha).symm.trans ((cornerAngles_zero u r).trans (he hd))
   let e := a.trans d.symm

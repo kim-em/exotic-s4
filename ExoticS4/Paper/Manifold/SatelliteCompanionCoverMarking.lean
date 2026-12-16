@@ -46,7 +46,7 @@ namespace TorusCover
 variable {X : Type} [TopologicalSpace X] (S : TorusCover X)
 
 private abbrev insertZero : C(Torus, Torus × ℝ) :=
-  (ContinuousMap.id Torus).prodMk (ContinuousMap.const Torus 0)
+  ⟨fun q ↦ (q, 0), continuous_id.prodMk continuous_const⟩
 
 /-- Include the marked central torus in the overlap of a satellite cover. -/
 abbrev zeroSlice : C(Torus, ↥((S.linkRegion : Set X) ∩ (S.companionRegion : Set X))) :=

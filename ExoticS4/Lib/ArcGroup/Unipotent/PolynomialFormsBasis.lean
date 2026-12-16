@@ -30,6 +30,7 @@ noncomputable section
 
 open scoped TensorProduct
 open CategoryTheory CliffordAlgebra TensorProduct TauCeti TauCeti.KaehlerDeRham
+open TauCeti.ExteriorAlgebra (algebraMap_mem_restrictScalarsIntegerGrading_zero mem_restrictScalarsIntegerGrading_natCast restrictScalarsIntegerGrading)
 
 namespace ExoticS4.ArcGroup.Unipotent
 
@@ -152,13 +153,13 @@ theorem deRhamCofreeLinearEquiv_lTensor_mulLeft (n : ℕ) (a : A)
     (z : ↥(invariantForms k A n) ⊗[k] A) :
     deRhamCofreeLinearEquiv k A n ((LinearMap.mulLeft k a).lTensor _ z) =
       a • deRhamCofreeLinearEquiv k A n z := by
-  let smulA : ↥(grading k A (n : ℕ)) →ₗ[k] ↥(grading k A (n : ℕ)) :=
+  let smulA : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) →ₗ[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) :=
     { toFun x := a • x
       map_add' x y := smul_add a x y
       map_smul' c x := smul_comm a c x }
-  let lhs : ↥(invariantForms k A n) ⊗[k] A →ₗ[k] ↥(grading k A (n : ℕ)) :=
+  let lhs : ↥(invariantForms k A n) ⊗[k] A →ₗ[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) :=
     (deRhamCofreeLinearEquiv k A n).toLinearMap ∘ₗ (LinearMap.mulLeft k a).lTensor _
-  let rhs : ↥(invariantForms k A n) ⊗[k] A →ₗ[k] ↥(grading k A (n : ℕ)) :=
+  let rhs : ↥(invariantForms k A n) ⊗[k] A →ₗ[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) :=
     smulA ∘ₗ (deRhamCofreeLinearEquiv k A n).toLinearMap
   have hlin : lhs = rhs :=
     TensorProduct.ext' fun ω b ↦ by
@@ -166,13 +167,13 @@ theorem deRhamCofreeLinearEquiv_lTensor_mulLeft (n : ℕ) (a : A)
   simpa only [lhs, rhs, smulA, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.coe_mk, AddHom.coe_mk] using LinearMap.congr_fun hlin z
 
-/-- Retraction `grading k A n →ₗ[k] invariantForms k A n` evaluating coefficients at `ε`. -/
-def evalAtIdentity (n : ℕ) : ↥(grading k A (n : ℕ)) →ₗ[k] ↥(invariantForms k A n) :=
+/-- Retraction `restrictScalarsIntegerGrading k A Ω[A⁄k] n →ₗ[k] invariantForms k A n` evaluating coefficients at `ε`. -/
+def evalAtIdentity (n : ℕ) : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)) →ₗ[k] ↥(invariantForms k A n) :=
   (TensorProduct.rid k ↥(invariantForms k A n)).toLinearMap ∘ₗ
     ((Coalgebra.counit (R := k) (A := A)).lTensor _ ∘ₗ
       (deRhamCofreeLinearEquiv k A n).symm.toLinearMap)
 
-theorem evalAtIdentity_smul_A (n : ℕ) (a : A) (y : ↥(grading k A (n : ℕ))) :
+theorem evalAtIdentity_smul_A (n : ℕ) (a : A) (y : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))) :
     evalAtIdentity k A n (a • y) =
       Coalgebra.counit (R := k) a • evalAtIdentity k A n y := by
   obtain ⟨z, rfl⟩ := (deRhamCofreeLinearEquiv k A n).surjective y
@@ -209,7 +210,7 @@ theorem evalAtIdentity_invariant (n : ℕ) (ω : ↥(invariantForms k A n)) :
 
 /-- Evaluating `invariantFormToCE` on `evalAtIdentity n y` computes the counit of the iterated
 contraction of `y` itself. -/
-theorem equiv_invariantFormToCE_evalAtIdentity (n : ℕ) (y : ↥(grading k A (n : ℕ)))
+theorem equiv_invariantFormToCE_evalAtIdentity (n : ℕ) (y : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ)))
     (v : Fin n → TangentLie k A) :
     TrivialLieModule.equiv k (TangentLie k A) k
         (invariantFormToCE k A n (evalAtIdentity k A n y) v) =
@@ -347,10 +348,10 @@ def negCoordOneForm (i : Fin r) : Ω :=
   -ExteriorAlgebra.ι A (KaehlerDifferential.D k A (polyCoord e i))
 
 theorem negCoordOneForm_mem_grading (i : Fin r) :
-    negCoordOneForm e i ∈ grading k A (1 : ℕ) :=
+    negCoordOneForm e i ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (1 : ℕ) :=
   neg_mem (by
     rw [← extDeriv_algebraMap]
-    simpa using extDeriv_mem_grading (algebraMap_mem_grading_zero (R := k) (polyCoord e i)))
+    simpa using extDeriv_mem_grading (algebraMap_mem_restrictScalarsIntegerGrading_zero (S := k) (polyCoord e i)))
 
 theorem negCoordOneForm_mul_self (i : Fin r) :
     negCoordOneForm e i * negCoordOneForm e i = 0 := by
@@ -376,9 +377,9 @@ def coordFormProd : {n : ℕ} → (Fin n → Fin r) → Ω
   | _ + 1, f => negCoordOneForm e (f 0) * coordFormProd (Fin.tail f)
 
 theorem coordFormProd_mem_grading {n : ℕ} (f : Fin n → Fin r) :
-    coordFormProd e f ∈ grading k A (n : ℕ) := by
+    coordFormProd e f ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ) := by
   induction n with
-  | zero => exact SetLike.one_mem_graded (grading k A)
+  | zero => exact SetLike.one_mem_graded (restrictScalarsIntegerGrading k A Ω[A⁄k])
   | succ m ih =>
     simpa only [coordFormProd, Nat.cast_add, Nat.cast_one, add_comm (m : ℤ) 1] using
       SetLike.mul_mem_graded (negCoordOneForm_mem_grading e (f 0)) (ih (Fin.tail f))
@@ -732,12 +733,12 @@ theorem invariantFormToCE_bijective_of_finPoly (n : ℕ) :
       ω = ∑ I : StrictTuple n r, c I • η I := by
     intro ω
     obtain ⟨a, ha⟩ := hspan_A ω.val
-      (exteriorPower_le_strictCoordSpan e n (mem_grading_natCast.mp ω.property.1))
+      (exteriorPower_le_strictCoordSpan e n (mem_restrictScalarsIntegerGrading_natCast.mp ω.property.1))
     refine ⟨fun I ↦ Coalgebra.counit (R := k) (a I), ?_⟩
-    have hy : (⟨ω.val, ω.property.1⟩ : ↥(grading k A (n : ℕ))) =
+    have hy : (⟨ω.val, ω.property.1⟩ : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))) =
         ∑ I : StrictTuple n r,
           a I • (⟨coordFormProd e I.val, coordFormProd_mem_grading e I.val⟩ :
-            ↥(grading k A (n : ℕ))) := by
+            ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))) := by
       apply Subtype.ext
       rw [Submodule.coe_sum]
       exact ha

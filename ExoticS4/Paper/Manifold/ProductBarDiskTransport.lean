@@ -165,7 +165,9 @@ private theorem compact_eq_roundedCore {K : Set Ambient} (hc : IsCompact K)
     (disjoint_left.mpr fun q (hq : coreEquation q < 0) hfr => hq.ne (hf hfr))
     ⟨x, hInt ▸ interior_mono hsub hx, interior_subset hx⟩
   have hcl : closure (roundedInterior : Set Ambient) = roundedCore :=
-    coreEquation_regular.closure_setOfPred_lt coreEquation_contMDiff.continuous
+    coreEquation_regular.closure_setOfPred_lt
+      (isClosed_le coreEquation_contMDiff.continuous continuous_const)
+      fun _ _ ↦ BoundarylessManifold.isInteriorPoint
   exact hsub.antisymm (hcl ▸ closure_minimal hle hc.isClosed)
 
 private abbrev chartModel := 𝓘(ℝ, ℂ × ℝ)

@@ -405,9 +405,7 @@ theorem slide_leg_comm (a : M.Af) (i j : Fin 2) (x : (M.Rcab.obj ()).H) :
       ((M.Rcab.act () ()).mapH₂ (leg (M := M) j) x)) =
     insertCable (M := M) a ((M.Rcab.act () ()).mapH₂ (leg (M := M) j)
       ((M.Rcab.act () ()).mapH₂ (leg (M := M) i) x)) := by
-  rw [slide_leg, slide_leg, slide_leg, slide_leg]
-  congr 1
-  ring
+  rw [slide_leg, slide_leg, slide_leg, slide_leg, mul_right_comm]
 
 /-- The right-hand scalar reading of `s.block 6` equals multiplication by `blockCoeff M 6`. -/
 theorem placement_block_last {s : Sheets M} (P : Placement s) (a : M.Af) :
@@ -1078,7 +1076,7 @@ theorem geometricModules_polygonPair_iter {D : PolygonSectorData S}
     have hstep : A.polygon.polygonPair (D.toPolygonData.scal (D.toPolygonData.t 0 ^ j * a)) =
         D.toPolygonData.scal (D.toPolygonData.t 0 * (D.toPolygonData.t 0 ^ j * a)) :=
       A.polygon.scalar_pair (D.toPolygonData.t 0 ^ j * a)
-    exact hstep.trans (congrArg D.toPolygonData.scal (by ring))
+    exact hstep.trans (congrArg D.toPolygonData.scal (by rw [pow_succ', mul_assoc]))
 
 /-- On any `GeometricModules D`, the localized cap map `A.loc` intertwines `j` iterations
 of `S.polygonCap.pair` with `j` iterations of `A.polygon.polygonPair`. -/

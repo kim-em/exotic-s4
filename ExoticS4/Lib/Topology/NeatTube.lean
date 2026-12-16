@@ -2173,11 +2173,7 @@ private theorem normalBundleMap_doubleSwap_fix_on_boundary (b : (𝓡∂ 2).boun
         mfderiv (𝓡 1) (𝓡 1) (Neg.neg : EuclideanSpace ℝ (Fin 1) → _)
           (doubleIntervalZero : EuclideanSpace ℝ (Fin 1)) x = -x := by
       intro x
-      have hhas : HasMFDerivAt (𝓡 1) (𝓡 1) (Neg.neg : EuclideanSpace ℝ (Fin 1) → _)
-          (doubleIntervalZero : EuclideanSpace ℝ (Fin 1))
-          (-ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))) :=
-        (hasFDerivAt_id (doubleIntervalZero : EuclideanSpace ℝ (Fin 1))).neg.hasMFDerivAt
-      rw [hhas.mfderiv]
+      rw [show (Neg.neg : EuclideanSpace ℝ (Fin 1) → _) = -id from rfl, mfderiv_neg, mfderiv_id]
       rfl
     have hval_cast : ∀ {t₁ t₂ : doubleInterval} (_ : t₁ = t₂) (u : TangentSpace (𝓡 1) t₁),
         mfderiv (𝓡 1) (𝓡 1) (Subtype.val : doubleInterval → EuclideanSpace ℝ (Fin 1)) t₁ u =

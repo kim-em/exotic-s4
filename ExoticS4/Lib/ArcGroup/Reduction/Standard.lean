@@ -15,7 +15,7 @@ import Mathlib.Tactic.Module
 For the algebraic route to X Lemma 7.9 (lines 4830–4913), this file constructs
 the standard cofree injective resolution of an arbitrary rational comodule over a
 field, and identifies its fixed complex (including the differential) with the
-actual Hochschild cochains `Comodule.Cohomology.cochainComplex` used by
+actual Hochschild cochains `Comodule.hochschildComplex` used by
 `ArcGroup.rationalCohomology`.
 -/
 
@@ -35,17 +35,17 @@ attribute [local instance] Comodule.cofree
 
 /-- Underlying linear maps of the augmented cofree resolution: degree zero is the
 coaction `M → M ⊗ H`, and higher degrees alternate tensoring with `H` and the
-cofree coaction. Because `Cohomology.cochains k H M (n + 1)` is definitionally
-`Cohomology.cochains k H M n ⊗[k] H`, both summands have the same target. -/
+cofree coaction. Because `hochschildCochains k H M (n + 1)` is definitionally
+`hochschildCochains k H M n ⊗[k] H`, both summands have the same target. -/
 def augLinear : (n : ℕ) →
-    Comodule.Cohomology.cochains k H M n →ₗ[k] Comodule.Cohomology.cochains k H M (n + 1)
+    Comodule.hochschildCochains k H M n →ₗ[k] Comodule.hochschildCochains k H M (n + 1)
   | 0 => Comodule.coact (R := k) (C := H) (M := M)
   | n + 1 => (augLinear n).rTensor H +
-      (-1 : k) ^ (n + 1) • Comodule.cofreeCoact k H (Comodule.Cohomology.cochains k H M n)
+      (-1 : k) ^ (n + 1) • Comodule.cofreeCoact k H (Comodule.hochschildCochains k H M n)
 
 /-- Terms of the unaugmented standard cofree resolution: `Cⁿ(H, M) ⊗ H`. -/
 @[implicit_reducible] def term (n : ℕ) : ComoduleCat.{u, u, u} k H :=
-  ComoduleCat.cofree k H (Comodule.Cohomology.cochains k H M n)
+  ComoduleCat.cofree k H (Comodule.hochschildCochains k H M n)
 
 /-- Every vector space over a field is injective in `ModuleCat k`. -/
 lemma moduleCat_injective (N : ModuleCat.{u} k) : Injective N where
@@ -58,9 +58,9 @@ lemma moduleCat_injective (N : ModuleCat.{u} k) : Injective N where
 
 /-- Every term of the standard cofree resolution over a field is injective. -/
 instance term_injective (n : ℕ) : Injective (term k H M n) :=
-  letI := moduleCat_injective k (Comodule.Cohomology.cochains k H M n)
+  letI := moduleCat_injective k (Comodule.hochschildCochains k H M n)
   Injective.injective_of_adjoint (ComoduleCat.cofreeAdjunction.{u, u, u} k H)
-    (Comodule.Cohomology.cochains k H M n)
+    (Comodule.hochschildCochains k H M n)
 
 /-- Equivariant augmentation `M ⟶ M ⊗ H` of the standard cofree resolution. -/
 def augmentationMap : ComoduleCat.of k H M ⟶ term k H M 0 :=
@@ -71,7 +71,7 @@ cofree resolution. -/
 def differential (n : ℕ) : term k H M n ⟶ term k H M (n + 1) :=
   Comodule.Hom.cofreeMap (augLinear k H M n) +
     (-1 : k) ^ (n + 1) •
-      Comodule.Hom.cofreeUnit (Comodule.Cohomology.cochains k H M n ⊗[k] H)
+      Comodule.Hom.cofreeUnit (Comodule.hochschildCochains k H M n ⊗[k] H)
 
 /-- Underlying linear map of the cofree augmentation. -/
 @[simp]
@@ -98,18 +98,18 @@ theorem cofreeCounit_comp_augLinear_zero :
 
 /-- Counit projections form a contracting homotopy for `augLinear`. -/
 theorem cofreeCounit_comp_augLinear_succ (n : ℕ) :
-    Comodule.cofreeCounit k H (Comodule.Cohomology.cochains k H M (n + 1)) ∘ₗ
+    Comodule.cofreeCounit k H (Comodule.hochschildCochains k H M (n + 1)) ∘ₗ
         augLinear k H M (n + 1) =
-      augLinear k H M n ∘ₗ Comodule.cofreeCounit k H (Comodule.Cohomology.cochains k H M n) +
+      augLinear k H M n ∘ₗ Comodule.cofreeCounit k H (Comodule.hochschildCochains k H M n) +
         (-1 : k) ^ (n + 1) • LinearMap.id := by
   have hcounit :
-      Comodule.cofreeCounit k H (Comodule.Cohomology.cochains k H M n ⊗[k] H) ∘ₗ
-        Comodule.cofreeCoact k H (Comodule.Cohomology.cochains k H M n) = LinearMap.id := by
+      Comodule.cofreeCounit k H (Comodule.hochschildCochains k H M n ⊗[k] H) ∘ₗ
+        Comodule.cofreeCoact k H (Comodule.hochschildCochains k H M n) = LinearMap.id := by
     simpa only [Comodule.Hom.cofreeLift_toLinearMap, LinearMap.rTensor_id, LinearMap.id_comp,
       Comodule.cofree_coact, ← Comodule.cofreeCoact_def] using
       (Comodule.Hom.cofreeCounit_comp_cofreeLift (R := k) (C := H)
-        (g := (LinearMap.id : Comodule.Cohomology.cochains k H M n ⊗[k] H →ₗ[k]
-          Comodule.Cohomology.cochains k H M n ⊗[k] H)))
+        (g := (LinearMap.id : Comodule.hochschildCochains k H M n ⊗[k] H →ₗ[k]
+          Comodule.hochschildCochains k H M n ⊗[k] H)))
   dsimp only [augLinear]
   rw [LinearMap.comp_add, LinearMap.comp_smul, Comodule.cofreeCounit_comp_rTensor]
   congr 2
@@ -119,19 +119,20 @@ theorem augLinear_comp_augLinear (n : ℕ) :
     augLinear k H M (n + 1) ∘ₗ augLinear k H M n = 0 := by
   induction n with
   | zero =>
-    let compHom : Comodule.Hom k H M (Comodule.Cohomology.cochains k H M 1 ⊗[k] H) :=
+    let compHom : Comodule.Hom k H M (Comodule.hochschildCochains k H M 1 ⊗[k] H) :=
       (differential k H M 0 : Comodule.Hom k H _ _).comp (augmentationMap k H M)
     have hlin : compHom.toLinearMap = augLinear k H M 1 ∘ₗ augLinear k H M 0 := by
       rw [Comodule.Hom.comp_toLinearMap, differential_toLinearMap, augmentationMap_toLinearMap]
     have hhom : compHom = 0 := by
       rw [Comodule.Hom.eq_zero_iff_counit, hlin, ← LinearMap.comp_assoc,
         cofreeCounit_comp_augLinear_succ, LinearMap.add_comp, LinearMap.comp_assoc,
-        cofreeCounit_comp_augLinear_zero, pow_one, neg_one_smul, LinearMap.neg_comp,
-        LinearMap.id_comp, LinearMap.comp_id, add_neg_cancel]
+        cofreeCounit_comp_augLinear_zero, pow_one]
+      refine LinearMap.ext fun m => ?_
+      simp
     exact hlin.symm.trans (congrArg Comodule.Hom.toLinearMap hhom)
   | succ n ih =>
     let compHom : Comodule.Hom k H (term k H M n)
-        (Comodule.Cohomology.cochains k H M (n + 2) ⊗[k] H) :=
+        (Comodule.hochschildCochains k H M (n + 2) ⊗[k] H) :=
       (differential k H M (n + 1) : Comodule.Hom k H _ _).comp (differential k H M n)
     have hlin : compHom.toLinearMap = augLinear k H M (n + 2) ∘ₗ augLinear k H M (n + 1) := by
       rw [Comodule.Hom.comp_toLinearMap, differential_toLinearMap, differential_toLinearMap]
@@ -150,7 +151,7 @@ theorem exact_augLinear (n : ℕ) :
     Function.Exact (augLinear k H M n) (augLinear k H M (n + 1)) := by
   refine LinearMap.exact_of_comp_of_mem_range (augLinear_comp_augLinear k H M n) fun y hy => ?_
   refine ⟨(-1 : k) ^ n •
-    Comodule.cofreeCounit k H (Comodule.Cohomology.cochains k H M n) y, ?_⟩
+    Comodule.cofreeCounit k H (Comodule.hochschildCochains k H M n) y, ?_⟩
   have h := LinearMap.congr_fun (cofreeCounit_comp_augLinear_succ k H M n) y
   simp only [LinearMap.comp_apply, hy, map_zero, LinearMap.add_apply, LinearMap.smul_apply,
     LinearMap.id_apply] at h
@@ -262,16 +263,18 @@ def injectiveResolution : InjectiveResolution (ComoduleCat.of k H M) where
 /-- The Hochschild differential differs from `augLinear` only by the final
 unit-appending coface `(-1)^(n+1) • (· ⊗ 1)`. -/
 theorem d_eq_augLinear_add (n : ℕ) :
-    Comodule.Cohomology.d k H M n =
+    Comodule.hochschildDifferential k H M n =
       augLinear k H M n +
         (-1 : k) ^ (n + 1) •
-          (TensorProduct.mk k (Comodule.Cohomology.cochains k H M n) H).flip 1 := by
+          (TensorProduct.mk k (Comodule.hochschildCochains k H M n) H).flip 1 := by
   induction n with
   | zero =>
-    rw [Comodule.Cohomology.d_zero, augLinear, pow_one, neg_one_smul, sub_eq_add_neg]
+    refine LinearMap.ext fun m => ?_
+    rw [Comodule.hochschildDifferential_zero_apply]
+    simp [augLinear, sub_eq_add_neg]
   | succ n ih =>
     refine TensorProduct.ext' fun x h => ?_
-    have hd := Comodule.Cohomology.d_succ_tmul k H M n x h
+    have hd := Comodule.hochschildDifferential_succ_tmul k H M n x h
     rw [ih] at hd
     rw [hd]
     dsimp only [augLinear]
@@ -282,9 +285,9 @@ theorem d_eq_augLinear_add (n : ℕ) :
     abel
 
 /-- Evaluating `augLinear (n + 1)` on a fixed vector `x ⊗ 1` produces `(d n x) ⊗ 1`. -/
-theorem augLinear_succ_tmul_one (n : ℕ) (x : Comodule.Cohomology.cochains k H M n) :
+theorem augLinear_succ_tmul_one (n : ℕ) (x : Comodule.hochschildCochains k H M n) :
     augLinear k H M (n + 1) (x ⊗ₜ[k] (1 : H)) =
-      Comodule.Cohomology.d k H M n x ⊗ₜ[k] (1 : H) := by
+      Comodule.hochschildDifferential k H M n x ⊗ₜ[k] (1 : H) := by
   rw [d_eq_augLinear_add]
   simp only [augLinear, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.rTensor_tmul,
     LinearMap.flip_apply, TensorProduct.mk_apply, Comodule.cofreeCoact_tmul,
@@ -292,26 +295,26 @@ theorem augLinear_succ_tmul_one (n : ℕ) (x : Comodule.Cohomology.cochains k H 
     TensorProduct.add_tmul, TensorProduct.smul_tmul']
 
 /-- Explicit linear equivalence between fixed vectors of `term k H M n` (using
-its `ComoduleCat` carrier structure) and `Cohomology.cochains k H M n`. -/
+its `ComoduleCat` carrier structure) and `hochschildCochains k H M n`. -/
 def fixedTermEquiv (n : ℕ) :
     Comodule.fixedSubcomodule k H (term k H M n) ≃ₗ[k]
-      Comodule.Cohomology.cochains k H M n where
-  toFun z := Comodule.cofreeCounit k H (Comodule.Cohomology.cochains k H M n) z.val
-  map_add' z₁ z₂ := map_add (Comodule.cofreeCounit k H (Comodule.Cohomology.cochains k H M n))
-    (z₁.val : Comodule.Cohomology.cochains k H M n ⊗[k] H)
-    (z₂.val : Comodule.Cohomology.cochains k H M n ⊗[k] H)
-  map_smul' r z := map_smul (Comodule.cofreeCounit k H (Comodule.Cohomology.cochains k H M n))
-    r (z.val : Comodule.Cohomology.cochains k H M n ⊗[k] H)
+      Comodule.hochschildCochains k H M n where
+  toFun z := Comodule.cofreeCounit k H (Comodule.hochschildCochains k H M n) z.val
+  map_add' z₁ z₂ := map_add (Comodule.cofreeCounit k H (Comodule.hochschildCochains k H M n))
+    (z₁.val : Comodule.hochschildCochains k H M n ⊗[k] H)
+    (z₂.val : Comodule.hochschildCochains k H M n ⊗[k] H)
+  map_smul' r z := map_smul (Comodule.cofreeCounit k H (Comodule.hochschildCochains k H M n))
+    r (z.val : Comodule.hochschildCochains k H M n ⊗[k] H)
   invFun x := ⟨x ⊗ₜ[k] (1 : H), by
     rw [Comodule.mem_fixedSubcomodule]
-    change Comodule.cofreeCoact k H (Comodule.Cohomology.cochains k H M n) (x ⊗ₜ[k] (1 : H)) =
+    change Comodule.cofreeCoact k H (Comodule.hochschildCochains k H M n) (x ⊗ₜ[k] (1 : H)) =
       (x ⊗ₜ[k] (1 : H)) ⊗ₜ[k] (1 : H)
     rw [Comodule.cofreeCoact_tmul, Bialgebra.comul_one, Algebra.TensorProduct.one_def,
       TensorProduct.assoc_symm_tmul]⟩
   left_inv z := Subtype.ext <| by
-    let zv : Comodule.Cohomology.cochains k H M n ⊗[k] H := z.val
+    let zv : Comodule.hochschildCochains k H M n ⊗[k] H := z.val
     have hz : zv ∈ Comodule.fixedSubcomodule k H
-        (Comodule.Cohomology.cochains k H M n ⊗[k] H) := by
+        (Comodule.hochschildCochains k H M n ⊗[k] H) := by
       rw [Comodule.mem_fixedSubcomodule]
       exact Comodule.mem_fixedSubcomodule.mp z.property
     simpa only [zv, Comodule.cofreeCounit_def, LinearMap.comp_apply,
@@ -324,41 +327,41 @@ omit [Comodule k H M] in
 @[simp]
 theorem fixedTermEquiv_apply (n : ℕ) (z : Comodule.fixedSubcomodule k H (term k H M n)) :
     fixedTermEquiv k H M n z =
-      Comodule.cofreeCounit k H (Comodule.Cohomology.cochains k H M n) z.val :=
+      Comodule.cofreeCounit k H (Comodule.hochschildCochains k H M n) z.val :=
   rfl
 
 /-- Degreewise module isomorphism between the fixed vectors of `term k H M n` and
 the Hochschild cochain object `(cochainComplex k H M).X n`. -/
 def fixedTermIso : (n : ℕ) →
-    (fixedComplex k H (complex k H M)).X n ≅ (Comodule.Cohomology.cochainComplex k H M).X n
+    (fixedComplex k H (complex k H M)).X n ≅ (Comodule.hochschildComplex k H M).X n
   | 0 => (fixedTermEquiv k H M 0).toModuleIso
   | n + 1 => (fixedTermEquiv k H M (n + 1)).toModuleIso
 
 /-- The fixed complex of the standard cofree resolution is isomorphic (with its
-differential) to the actual Hochschild complex `Comodule.Cohomology.cochainComplex`. -/
+differential) to the actual Hochschild complex `Comodule.hochschildComplex`. -/
 def fixedComplexIso :
-    fixedComplex k H (complex k H M) ≅ Comodule.Cohomology.cochainComplex k H M :=
+    fixedComplex k H (complex k H M) ≅ Comodule.hochschildComplex k H M :=
   HomologicalComplex.Hom.isoOfComponents (fixedTermIso k H M)
     (by
       rintro n _ rfl
       dsimp only [fixedComplex, Functor.mapHomologicalComplex_obj_d, fixedFunctor]
-      rw [complex_d, Comodule.Cohomology.cochainComplex_d_succ]
+      rw [complex_d, Comodule.hochschildComplex_d]
       have hcomm :
           (fixedTermEquiv k H M n).toModuleIso.hom ≫
-            ModuleCat.ofHom (Comodule.Cohomology.d k H M n) =
+            ModuleCat.ofHom (Comodule.hochschildDifferential k H M n) =
           ModuleCat.ofHom ((differential k H M n : Comodule.Hom k H _ _).fixedMap) ≫
             (fixedTermEquiv k H M (n + 1)).toModuleIso.hom := by
         apply ModuleCat.hom_ext
         ext z
-        have hz : Comodule.cofreeCounit k H (Comodule.Cohomology.cochains k H M n) z.val ⊗ₜ[k]
+        have hz : Comodule.cofreeCounit k H (Comodule.hochschildCochains k H M n) z.val ⊗ₜ[k]
             (1 : H) = z.val :=
           congrArg Subtype.val ((fixedTermEquiv k H M n).left_inv z)
         simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearEquiv.toModuleIso_hom,
           LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, fixedTermEquiv_apply]
         rw [fixedTermEquiv_apply, Comodule.Hom.fixedMap_apply]
-        change Comodule.Cohomology.d k H M n
-            (Comodule.cofreeCounit k H (Comodule.Cohomology.cochains k H M n) z.val) =
-          Comodule.cofreeCounit k H (Comodule.Cohomology.cochains k H M (n + 1))
+        change Comodule.hochschildDifferential k H M n
+            (Comodule.cofreeCounit k H (Comodule.hochschildCochains k H M n) z.val) =
+          Comodule.cofreeCounit k H (Comodule.hochschildCochains k H M (n + 1))
             ((differential k H M n : Comodule.Hom k H _ _).toLinearMap z.val)
         rw [differential_toLinearMap, ← hz, augLinear_succ_tmul_one]
         simp
@@ -367,9 +370,9 @@ def fixedComplexIso :
       | succ n => exact hcomm)
 
 /-- Any genuine injective resolution of `M` has fixed complex homotopy equivalent
-to the actual Hochschild complex `Comodule.Cohomology.cochainComplex k H M`. -/
+to the actual Hochschild complex `Comodule.hochschildComplex k H M`. -/
 def fixedResolutionHochschildHomotopyEquiv (I : InjectiveResolution (ComoduleCat.of k H M)) :
-    HomotopyEquiv (fixedComplex k H I.cocomplex) (Comodule.Cohomology.cochainComplex k H M) :=
+    HomotopyEquiv (fixedComplex k H I.cocomplex) (Comodule.hochschildComplex k H M) :=
   (fixedResolutionHomotopyEquiv k H I (injectiveResolution k H M)).trans
     (HomotopyEquiv.ofIso (fixedComplexIso k H M))
 

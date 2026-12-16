@@ -99,9 +99,17 @@ private theorem core_sign {Φ : SolidTorus → CompanionSphere} (h : SmoothParam
     rw [hbase]
     exact IsLocalExtr.inner_fderiv_eq_zero (ψ := g) (w := 0)
       (isLocalExtr_const.congr (.of_forall fun x ↦ (norm_eq_of_mem_sphere (G x)).symm)) _
+  have hli : LinearIndependent ℝ ![(Φ (0,1) : E),L (1,0),L (I,0),L (0,1)] := by
+    refine linearIndependent_finCons.2 ⟨hframe, fun hx ↦ ?_⟩
+    have h0 : ⟪(Φ (0,1) : E), (Φ (0,1) : E)⟫ = 0 := by
+      refine Submodule.span_induction (p := fun y _ ↦ ⟪(Φ (0,1) : E), y⟫ = 0) ?_ (by simp)
+        (fun _ _ _ _ h₁ h₂ ↦ by rw [inner_add_right, h₁, h₂, add_zero])
+        (fun a _ _ h ↦ by rw [real_inner_smul_right, h, mul_zero]) hx
+      rintro _ ⟨i, rfl⟩
+      fin_cases i <;> exact horth _
+    exact ne_zero_of_mem_unit_sphere _ (inner_self_eq_zero.1 h0)
   have hn : o.volumeForm ![(Φ (0,1) : E),L (1,0),L (I,0),L (0,1)] ≠ 0 :=
-    Orientation.volumeForm_apply_ne_zero_iff.2 (hframe.finCons_of_inner_eq_zero
-      (ne_zero_of_mem_unit_sphere _) fun i ↦ by fin_cases i <;> exact horth _)
+    Orientation.volumeForm_apply_ne_zero_iff.2 hli
   have hread := hL.congr_of_eventuallyEq hr
   rcases hn.lt_or_gt with hneg | hpos
   · exact Or.inr (isOrientationPreservingAtCore_comp_conjDisc_iff.2

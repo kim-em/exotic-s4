@@ -527,7 +527,7 @@ def laurentPullbackQuotientEquiv {A : Matrix (Fin r) (Fin r) ℤ} (hA : A.det �
     | single q c =>
       refine ⟨AddMonoidAlgebra.single (Quotient.out q) c, ?_⟩
       simp [π, hout]
-  have hker : RingHom.ker π.toRingHom =
+  have hker : RingHom.ker (π : LaurentAlgebra k r →+* AddMonoidAlgebra k Q) =
       Ideal.map (laurentPullback k A).toRingHom (laurentAugIdeal k r) := by
     apply le_antisymm
     · intro x hx

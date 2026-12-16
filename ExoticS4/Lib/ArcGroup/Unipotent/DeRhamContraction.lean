@@ -19,6 +19,7 @@ This file does not assume or assert the rational/CE comparison.
 noncomputable section
 
 open CliffordAlgebra TauCeti.KaehlerDeRham
+open TauCeti.ExteriorAlgebra (algebraMap_mem_restrictScalarsIntegerGrading_zero involute_of_mem_restrictScalarsIntegerGrading mem_restrictScalarsIntegerGrading_iff restrictScalarsIntegerGrading restrictScalarsIntegerGrading_of_neg)
 
 namespace ExoticS4.ArcGroup.Unipotent
 
@@ -68,25 +69,25 @@ theorem deRhamContraction_mul (δ : Derivation k S S)
 
 /-- Interior multiplication lowers integer form degree by one. -/
 theorem deRhamContraction_mem_grading (δ : Derivation k S S) {p : ℤ}
-    {x : ExteriorAlgebra S Ω[S⁄k]} (hx : x ∈ grading k S p) :
-    deRhamContraction δ x ∈ grading k S (p - 1) := by
-  simpa only [deRhamContraction, sub_eq_add_neg] using mem_grading_iff.mpr <|
+    {x : ExteriorAlgebra S Ω[S⁄k]} (hx : x ∈ restrictScalarsIntegerGrading k S Ω[S⁄k] p) :
+    deRhamContraction δ x ∈ restrictScalarsIntegerGrading k S Ω[S⁄k] (p - 1) := by
+  simpa only [deRhamContraction, sub_eq_add_neg] using mem_restrictScalarsIntegerGrading_iff.mpr <|
     ExteriorAlgebra.liftTwistedDerivation_mem_integerGrading _ _ _ _ _ _ (r := -1)
       (fun ω ↦ by
         rw [involute_ι]
         exact neg_mem (TauCeti.ExteriorAlgebra.ι_mem_integerGrading_one ω))
       (fun _ ↦ by simp)
       (fun ω ↦ by
-        simpa using mem_grading_iff.mp
-          (algebraMap_mem_grading_zero (R := k) (δ.liftKaehlerDifferential ω)))
-      (mem_grading_iff.mp hx)
+        simpa using mem_restrictScalarsIntegerGrading_iff.mp
+          (algebraMap_mem_restrictScalarsIntegerGrading_zero (S := k) (δ.liftKaehlerDifferential ω)))
+      (mem_restrictScalarsIntegerGrading_iff.mp hx)
 
 /-- Interior multiplication annihilates degree-zero forms. -/
 theorem deRhamContraction_eq_zero_of_mem_grading_zero (δ : Derivation k S S)
-    {x : ExteriorAlgebra S Ω[S⁄k]} (hx : x ∈ grading k S 0) :
+    {x : ExteriorAlgebra S Ω[S⁄k]} (hx : x ∈ restrictScalarsIntegerGrading k S Ω[S⁄k] 0) :
     deRhamContraction δ x = 0 := by
   have hmem := deRhamContraction_mem_grading δ hx
-  rw [zero_sub, grading_of_neg (by omega), Submodule.mem_bot] at hmem
+  rw [zero_sub, restrictScalarsIntegerGrading_of_neg (by omega), Submodule.mem_bot] at hmem
   exact hmem
 
 /-- Interior multiplication reverses parity. -/
@@ -176,12 +177,12 @@ theorem map_deRhamContraction {T : Type*} [CommRing T] [Algebra k T]
       deRhamContraction δT (TauCeti.KaehlerDeRham.map f x) := by
   have hinv (z : ExteriorAlgebra S Ω[S⁄k]) :
       TauCeti.KaehlerDeRham.map f (involute z) = involute (TauCeti.KaehlerDeRham.map f z) := by
-    induction z using DirectSum.Decomposition.inductionOn (grading k S) with
+    induction z using DirectSum.Decomposition.inductionOn (restrictScalarsIntegerGrading k S Ω[S⁄k]) with
     | zero => simp
     | homogeneous z =>
-      have hfz : TauCeti.KaehlerDeRham.map f z.val ∈ grading k T _ :=
+      have hfz : TauCeti.KaehlerDeRham.map f z.val ∈ restrictScalarsIntegerGrading k T Ω[T⁄k] _ :=
         (TauCeti.KaehlerDeRham.map f).map_mem z.property
-      rw [involute_of_mem_grading z.property, involute_of_mem_grading hfz,
+      rw [involute_of_mem_restrictScalarsIntegerGrading z.property, involute_of_mem_restrictScalarsIntegerGrading hfz,
         Units.smul_def, Units.smul_def, map_zsmul]
     | add z₁ z₂ ih₁ ih₂ => simp [ih₁, ih₂]
   induction x using TauCeti.KaehlerDeRham.inductionOn with

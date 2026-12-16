@@ -223,12 +223,12 @@ variable (φ : A →ₐ[k] A') (σ : B ≃ₐ[k] B') (εA : A →ₐ[k] k) (εB 
 /-- The ideal `⟨(φ ⊗ σ)(ker (ε_A ⊗ ε_B))⟩` of `A' ⊗ B'`, whose quotient is the length-zero
 term `(A' ⊗ B')_{φ ⊗ σ} ⊗_{A ⊗ B} k`. -/
 abbrev tensorRelationIdeal : Ideal (A' ⊗[k] B') :=
-  (RingHom.ker (Algebra.TensorProduct.productMap εA εB)).map
-    (Algebra.TensorProduct.map φ (σ : B →ₐ[k] B'))
+  (RingHom.ker (Algebra.TensorProduct.productMap εA εB : A ⊗[k] B →+* k)).map
+    (Algebra.TensorProduct.map φ (σ : B →ₐ[k] B') : A ⊗[k] B →+* A' ⊗[k] B')
 
 /-- The ideal `⟨φ(ker ε_A)⟩` of `A'`. -/
 abbrev restrictedRelationIdeal : Ideal A' :=
-  (RingHom.ker εA).map φ
+  (RingHom.ker (εA : A →+* k)).map (φ : A →+* A')
 
 /-- Modulo `⟨φ(ker ε_A)⟩`, the map `φ` factors through the augmentation. -/
 theorem mk_apply_eq_algebraMap (a : A) :
@@ -236,8 +236,8 @@ theorem mk_apply_eq_algebraMap (a : A) :
       algebraMap k (A' ⧸ restrictedRelationIdeal φ εA) (εA a) := by
   rw [← Ideal.Quotient.mk_algebraMap, Ideal.Quotient.eq, ← AlgHom.commutes φ, ← map_sub]
   refine Ideal.mem_map_of_mem _ ?_
-  rw [RingHom.mem_ker, map_sub, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply,
-    sub_self]
+  rw [RingHom.mem_ker, RingHom.coe_coe, map_sub, AlgHom.commutes, Algebra.algebraMap_self,
+    RingHom.id_apply, sub_self]
 
 /-- The map `A' ⊗ B' → A' ⧸ ⟨φ(ker ε_A)⟩`, `a ⊗ b ↦ [a] ε_{B'}(b)`. -/
 def lengthZeroToFun : A' ⊗[k] B' →ₐ[k] A' ⧸ restrictedRelationIdeal φ εA :=
@@ -255,7 +255,8 @@ include hσ
 
 /-- `lengthZeroToFun` vanishes on `⟨(φ ⊗ σ)(ker (ε_A ⊗ ε_B))⟩`. -/
 theorem tensorRelationIdeal_le_ker :
-    tensorRelationIdeal φ σ εA εB ≤ RingHom.ker (lengthZeroToFun φ εA εB') := by
+    tensorRelationIdeal φ σ εA εB ≤
+      RingHom.ker (lengthZeroToFun φ εA εB' : A' ⊗[k] B' →+* A' ⧸ restrictedRelationIdeal φ εA) := by
   have hcomp : (lengthZeroToFun φ εA εB').comp (Algebra.TensorProduct.map φ (σ : B →ₐ[k] B')) =
       (Algebra.ofId k _).comp (Algebra.TensorProduct.productMap εA εB) := by
     refine Algebra.TensorProduct.ext' fun a y ↦ ?_
@@ -263,21 +264,25 @@ theorem tensorRelationIdeal_le_ker :
       mk_apply_eq_algebraMap, AlgEquiv.coe_toAlgHom, hσ, AlgHom.comp_apply,
       Algebra.TensorProduct.productMap_apply_tmul, Algebra.ofId_apply, map_mul]
   refine Ideal.map_le_iff_le_comap.2 fun x hx ↦ ?_
-  rw [Ideal.mem_comap, RingHom.mem_ker, ← AlgHom.comp_apply, hcomp, AlgHom.comp_apply,
-    RingHom.mem_ker.1 hx, map_zero]
+  have hx' : Algebra.TensorProduct.productMap εA εB x = 0 := RingHom.mem_ker.1 hx
+  rw [Ideal.mem_comap, RingHom.mem_ker, RingHom.coe_coe, RingHom.coe_coe, ← AlgHom.comp_apply,
+    hcomp, AlgHom.comp_apply, hx', map_zero]
 
 omit hσ in
 /-- The inclusion `a ↦ a ⊗ 1` vanishes on `⟨φ(ker ε_A)⟩` modulo
 `⟨(φ ⊗ σ)(ker (ε_A ⊗ ε_B))⟩`. -/
 theorem restrictedRelationIdeal_le_ker :
     restrictedRelationIdeal φ εA ≤
-      RingHom.ker ((Ideal.Quotient.mkₐ k (tensorRelationIdeal φ σ εA εB)).comp
-        (Algebra.TensorProduct.includeLeft : A' →ₐ[k] A' ⊗[k] B')) := by
+      RingHom.ker (((Ideal.Quotient.mkₐ k (tensorRelationIdeal φ σ εA εB)).comp
+        (Algebra.TensorProduct.includeLeft : A' →ₐ[k] A' ⊗[k] B')) :
+          A' →+* A' ⊗[k] B' ⧸ tensorRelationIdeal φ σ εA εB) := by
   refine Ideal.map_le_iff_le_comap.2 fun a ha ↦ ?_
-  rw [Ideal.mem_comap, RingHom.mem_ker, AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk,
+  rw [Ideal.mem_comap, RingHom.mem_ker, RingHom.coe_coe, RingHom.coe_coe, AlgHom.comp_apply,
+    Ideal.Quotient.mkₐ_eq_mk,
     Ideal.Quotient.eq_zero_iff_mem, Algebra.TensorProduct.includeLeft_apply, ← map_one σ]
   refine Ideal.mem_map_of_mem _ (x := a ⊗ₜ 1) ?_
-  rw [RingHom.mem_ker, Algebra.TensorProduct.productMap_apply_tmul, RingHom.mem_ker.1 ha,
+  have ha' : εA a = 0 := RingHom.mem_ker.1 ha
+  rw [RingHom.mem_ker, RingHom.coe_coe, Algebra.TensorProduct.productMap_apply_tmul, ha',
     zero_mul]
 
 /-- Modulo `⟨(φ ⊗ σ)(ker (ε_A ⊗ ε_B))⟩`, every `1 ⊗ b` is the scalar `ε_{B'}(b)`. -/
@@ -291,7 +296,8 @@ theorem mk_one_tmul (y : B') :
     rw [map_sub, AlgEquiv.commutes, AlgEquiv.apply_symm_apply, ← hσ, AlgEquiv.apply_symm_apply]
   rw [hy, ← map_one φ]
   refine Ideal.mem_map_of_mem _ (x := 1 ⊗ₜ (σ.symm y - algebraMap k B (εB (σ.symm y)))) ?_
-  rw [RingHom.mem_ker, Algebra.TensorProduct.productMap_apply_tmul, map_one, one_mul, map_sub,
+  rw [RingHom.mem_ker, RingHom.coe_coe, Algebra.TensorProduct.productMap_apply_tmul, map_one,
+    one_mul, map_sub,
     AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply, sub_self]
 
 /-- The map `(A' ⊗ B') ⧸ ⟨(φ ⊗ σ)(ker (ε_A ⊗ ε_B))⟩ → A' ⧸ ⟨φ(ker ε_A)⟩` induced by

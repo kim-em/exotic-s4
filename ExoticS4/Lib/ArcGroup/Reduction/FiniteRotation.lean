@@ -32,9 +32,9 @@ local notation "J" => PowerSeries.jet R (N + 1)
 
 /-- Substitution preserves the kernel of the finite jet map. -/
 theorem jet_ker_rescale (r : R) (x : R⟦X⟧)
-    (hx : x ∈ RingHom.ker J) : J (PowerSeries.rescaleAlgHom r x) = 0 := by
+    (hx : x ∈ RingHom.ker (J : R⟦X⟧ →+* Q)) : J (PowerSeries.rescaleAlgHom r x) = 0 := by
   apply PowerSeries.jet_eq_zero_iff.mpr
-  rw [RingHom.mem_ker, PowerSeries.jet_eq_zero_iff] at hx
+  rw [RingHom.mem_ker, RingHom.coe_coe, PowerSeries.jet_eq_zero_iff] at hx
   refine dvd_trans ?_ (map_dvd (PowerSeries.rescaleAlgHom r) hx)
   rw [map_pow]
   erw [DFunLike.congr_fun (PowerSeries.coe_rescaleAlgHom r) PowerSeries.X]
@@ -43,7 +43,7 @@ theorem jet_ker_rescale (r : R) (x : R⟦X⟧)
 
 /-- Rescaling the loop variable commutes with reduction to a finite quotient. -/
 def jetRescaleCoeff (r : R) : Q →ₐ[R] Q :=
-  (Ideal.Quotient.liftₐ (RingHom.ker J) ((J).comp (PowerSeries.rescaleAlgHom r))
+  (Ideal.Quotient.liftₐ (RingHom.ker (J : R⟦X⟧ →+* Q)) ((J).comp (PowerSeries.rescaleAlgHom r))
     (jet_ker_rescale R N r)).comp
     (Ideal.quotientKerAlgEquivOfSurjective (PowerSeries.jet_surjective (R := R))).symm.toAlgHom
 
@@ -257,14 +257,14 @@ genuine finite Hopf rotation. This applies at any cutoff at which the cochain is
 theorem fixedJetWeight_rotation (N w n : ℕ) (x : (fixedJetWeightComplex k H N w).X n) :
     let i := rotationWeightInclusion ArcRotation w ≫ fixedArcKernelInclusion k H
     let j := trivialCochainComplexMap (kernelJetPullback k H N)
-    let z : Comodule.Cohomology.cochains k (jetKernelHopfAlgebra k H N) k n :=
+    let z : Comodule.hochschildCochains k (jetKernelHopfAlgebra k H N) k n :=
       (pullback.snd i j).f n x
     z ∈ rotationWeight (trivialCochainsMap (jetKernelRescale k H 2 N) n) w := by
   dsimp only
   let i := rotationWeightInclusion ArcRotation w ≫ fixedArcKernelInclusion k H
   let j := trivialCochainComplexMap (kernelJetPullback k H N)
   let y := (pullback.fst i j).f n x
-  let z : Comodule.Cohomology.cochains k (jetKernelHopfAlgebra k H N) k n :=
+  let z : Comodule.hochschildCochains k (jetKernelHopfAlgebra k H N) k n :=
       (pullback.snd i j).f n x
   let p := trivialCochainsMap (kernelJetPullback k H N) n
   let a := trivialCochainsMap (kernelRescale k H 2) n

@@ -95,7 +95,7 @@ variable (k H : Type) [Field k] [CommRing H] [HopfAlgebra k H]
 attribute [local instance] Comodule.trivial
 
 local notation "K" => arcKernelHopfAlgebra k H
-local notation "C" => Comodule.Cohomology.cochainComplex k K k
+local notation "C" => Comodule.hochschildComplex k K k
 local notation "F" => fixedComplex k H (arcKernelCochainComplex k H)
 local notation "T" => fixedArcKernelCochainRescale k H 2
 
@@ -104,7 +104,7 @@ def fixedArcKernelInclusion : F ⟶ C :=
   CochainComplex.ofHom (fun n => ModuleCat.ofHom
     (Comodule.fixedSubcomodule k H ((arcKernelCochainComplex k H).X n)).toSubmodule.subtype)
     fun n => by
-      rw [Comodule.Cohomology.cochainComplex_d_succ]
+      rw [Comodule.hochschildComplex_d]
       apply ModuleCat.hom_ext
       apply LinearMap.ext
       intro x
@@ -115,7 +115,7 @@ Hochschild cochains are also finite sums of their weight components. -/
 theorem fixedArcKernelRotationWeights_span
     (hH : Coalgebra.IsLinearlyReductive.{0, 0, 0} k H) (n : ℕ) :
     ⨆ w, rotationWeight ((T).f n).hom w = ⊤ := by
-  let V : Type := Comodule.Cohomology.cochains k K k n
+  let V : Type := Comodule.hochschildCochains k K k n
   let := SplitInduced.kernelCochainCoaction (arcEvaluationHom k H) (constantArcHom k H)
     (arcSplitting k H) n
   let r := kernelCochainRescaleHom k H 2 n

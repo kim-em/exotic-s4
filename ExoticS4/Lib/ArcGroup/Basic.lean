@@ -28,7 +28,7 @@ Tau Ceti provides everything needed to state this without new foundations:
 * `TauCeti.ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k` is the coordinate Hopf algebra of
   the group *scheme* `PGL₂`, whose `A`-points are the `A`-algebra automorphisms of `M₂(A)`
   (not the naive quotient `GL₂(A) / Aˣ`).
-* `TauCeti.Comodule.Cohomology.cochainComplex k H M` is the Hochschild complex
+* `TauCeti.Comodule.hochschildComplex k H M` is the Hochschild complex
   `M → M ⊗ H → M ⊗ H ⊗ H → ⋯` of a comodule (Jantzen, *Representations of algebraic groups*,
   I.4.14-4.16). Over a field every Hopf algebra is flat, so its cohomology is the rational
   cohomology `H^*(G, M)`.

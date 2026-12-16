@@ -208,7 +208,7 @@ homotopy equivalent to the actual trivial-coefficient Hochschild complex used by
 `ArcGroup.rationalCohomology`. -/
 def fixedHochschildComparison (hInjective : ∀ n, Injective (term k H A n)) :
     HomotopyEquiv (fixedComplex k H (complex k H A hOne))
-      (Comodule.Cohomology.cochainComplex k H k) :=
+      (Comodule.hochschildComplex k H k) :=
   (fixedComparison k H A hOne hInjective
     (Standard.injectiveResolution k H k)).trans
     (HomotopyEquiv.ofIso (Standard.fixedComplexIso k H k))

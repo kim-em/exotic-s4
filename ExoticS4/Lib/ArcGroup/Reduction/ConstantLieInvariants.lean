@@ -240,12 +240,12 @@ local notation "Values" => TangentScalarModule k JetKernel
 
 /-- Transport the canonical finite comparison through the positive-current equivalence. -/
 def jetTangentCEPositiveCochain (e : Tangent ≃ₗ⁅k⁆ I) (n : ℕ)
-    (z : Comodule.Cohomology.cochains k JetKernel k n) : I [⋀^Fin n]→ₗ[k] Coeff k :=
+    (z : Comodule.hochschildCochains k JetKernel k n) : I [⋀^Fin n]→ₗ[k] Coeff k :=
   cochainMap (show Values →ₗ[k] Coeff k from LinearMap.id) e.symm.toLieHom n
     ((hochschildToTangentCE k JetKernel).f n z)
 
 /-- Ordinary invariance of the original cochain after arc pullback. -/
-abbrev JetCochainArcFixed {n : ℕ} (z : Comodule.Cohomology.cochains k JetKernel k n) : Prop :=
+abbrev JetCochainArcFixed {n : ℕ} (z : Comodule.hochschildCochains k JetKernel k n) : Prop :=
   trivialCochainsMap (kernelJetPullback k H N) n z ∈ Comodule.fixedSubcomodule k H
     (SplitInduced.kernelCochainTerm (arcEvaluationHom k H) (constantArcHom k H)
       (arcSplitting k H) n)
@@ -280,7 +280,7 @@ private theorem positiveCE_lie_invariant (e : Tangent ≃ₗ⁅k⁆ I)
         (e (derivationCompLieHom (B := k) (jetKernelConjugation k H N (a g)) d)) =
         ((m⁻¹ : Matrix.SpecialLinearGroup (Fin 2) Q) : Matrices) *
           positiveMatrix k N (e d) * m)
-    {n : ℕ} (z : Comodule.Cohomology.cochains k JetKernel k n)
+    {n : ℕ} (z : Comodule.hochschildCochains k JetKernel k n)
     (hz : JetCochainArcFixed k N z) :
     jetTangentCEPositiveCochain k N e n z ∈
       LieModule.maxTrivSubmodule k G (I [⋀^Fin n]→ₗ[k] Coeff k) := by
@@ -323,7 +323,7 @@ private theorem positiveCE_lie_invariant (e : Tangent ≃ₗ⁅k⁆ I)
 /-- The all-degree SL₂ comparison takes arc-invariant cochains to
 positive-current cochains annihilated by the constant Lie algebra. -/
 theorem sl2JetTangentCE_lie_invariant {n : ℕ}
-    (z : Comodule.Cohomology.cochains k (SL2JetKernel k N) k n)
+    (z : Comodule.hochschildCochains k (SL2JetKernel k N) k n)
     (hz : JetCochainArcFixed k N z) :
     jetTangentCEPositiveCochain k N (sl2JetKernelLieEquivPositiveCurrent k N) n z ∈
       LieModule.maxTrivSubmodule k G (I [⋀^Fin n]→ₗ[k] Coeff k) := by
@@ -336,7 +336,7 @@ theorem sl2JetTangentCE_lie_invariant {n : ℕ}
 /-- The all-degree PGL₂ comparison takes arc-invariant cochains to
 positive-current cochains annihilated by the constant Lie algebra. -/
 theorem pgl2JetTangentCE_lie_invariant {n : ℕ}
-    (z : Comodule.Cohomology.cochains k (PGL2JetKernel k N) k n)
+    (z : Comodule.hochschildCochains k (PGL2JetKernel k N) k n)
     (hz : JetCochainArcFixed k N z) :
     jetTangentCEPositiveCochain k N (pgl2JetKernelLieEquivPositiveCurrent k N) n z ∈
       LieModule.maxTrivSubmodule k G (I [⋀^Fin n]→ₗ[k] Coeff k) := by

@@ -1010,7 +1010,7 @@ private theorem cocenterWordVal_of_length_pos {m : ℕ} (r : Matching m) (e : Ma
     cocenterWordVal hT r e w = 0 := by
   rcases w with ⟨a, b, g, p⟩
   cases p with
-  | nil => simp [Path.length] at hw
+  | nil => simp [Hochschild.Path.length] at hw
   | cons _ _ _ => rfl
 
 theorem cocenterTraceRaw_relation {m : ℕ} (r : Matching m) (e : Matching.Evens m)
@@ -1027,18 +1027,18 @@ theorem cocenterTraceRaw_relation {m : ℕ} (r : Matching m) (e : Matching.Evens
     | cons _ _ _ => simp [cyclic, cocenterWordVal]
   | bar_add g p f f' hq hf hf' s =>
     have h1 : 0 < (barSlot (matchingDisk hT r) g p (f.add f' hq) hf s).2.path.length := by
-      simp [barSlot, cyclic, Path.length]
+      simp [barSlot, cyclic, Hochschild.Path.length]
     have h2 : 0 < (barSlot (matchingDisk hT r) g p f hf s).2.path.length := by
-      simp [barSlot, cyclic, Path.length]
+      simp [barSlot, cyclic, Hochschild.Path.length]
     have h3 : 0 < (barSlot (matchingDisk hT r) g p f' hf' s).2.path.length := by
-      simp [barSlot, cyclic, Path.length]
+      simp [barSlot, cyclic, Hochschild.Path.length]
     simp [cocenterWordVal_of_length_pos hT r e h1, cocenterWordVal_of_length_pos hT r e h2,
       cocenterWordVal_of_length_pos hT r e h3]
   | bar_smul c g p f hf s =>
     have h1 : 0 < (barSlot (matchingDisk hT r) g p (f.smul c) hf s).2.path.length := by
-      simp [barSlot, cyclic, Path.length]
+      simp [barSlot, cyclic, Hochschild.Path.length]
     have h2 : 0 < (barSlot (matchingDisk hT r) g p f hf s).2.path.length := by
-      simp [barSlot, cyclic, Path.length]
+      simp [barSlot, cyclic, Hochschild.Path.length]
     simp [cocenterWordVal_of_length_pos hT r e h1, cocenterWordVal_of_length_pos hT r e h2]
 
 /-- The cyclic `HH₀` trace functional on `Hochschild.Chains (matchingDisk hT r)` at foot `e`,
@@ -1068,7 +1068,7 @@ private theorem linearCombination_tailBoundary_eq_zero_pos {C : DGCat k} {a b c 
     | cons f' hf' p' =>
       simp only [OpenWord.tailBoundary, map_sub, Finsupp.linearCombination_single, one_smul]
       have h1 : φ ⟨_, g, .cons (f.comp f') (Nat.add_pos_left hf _) p'⟩ = 0 :=
-        hφ _ (by simp [Path.length])
+        hφ _ (by simp [Hochschild.Path.length])
       have h2 : Finsupp.linearCombination k φ
           (Finsupp.lmapDomain k k (OpenWord.prepend f hf)
             (OpenWord.tailBoundary g (.cons f' hf' p'))) =
@@ -1077,7 +1077,7 @@ private theorem linearCombination_tailBoundary_eq_zero_pos {C : DGCat k} {a b c 
         rw [← LinearMap.comp_apply, Finsupp.linearCombination_comp_lmapDomain]
       rw [h1, zero_sub, neg_eq_zero, h2]
       exact ih g (φ ∘ OpenWord.prepend f hf) fun u hu => hφ (OpenWord.prepend f hf u) (by
-        simp only [OpenWord.prepend, Path.length] at hu ⊢
+        simp only [OpenWord.prepend, Hochschild.Path.length] at hu ⊢
         omega)
 
 private theorem cocenterTraceRaw_boundary_word {m : ℕ} (r : Matching m) (e : Matching.Evens m)
@@ -1105,7 +1105,7 @@ private theorem cocenterTraceRaw_boundary_word {m : ℕ} (r : Matching m) (e : M
       exact linearCombination_tailBoundary_eq_zero_pos g (.cons f₁ hf₁ (.cons f₂ hf₂ p₂)) _
         fun u hu => cocenterWordVal_of_length_pos hT r e (by
           change 0 < u.path.length
-          simp only [Path.length] at hu
+          simp only [Hochschild.Path.length] at hu
           omega)
 
 /-- The cyclic `HH₀` trace functional vanishes on all Hochschild boundaries of
@@ -1158,7 +1158,7 @@ theorem unbarredClass_mem_Hdeg {m : ℕ} (r : Matching m) (a : Matching m)
   change tensor (matchingDisk hT r)
       (cyclic (matchingDisk hT r) ⟨2, x.val, x.property⟩ (Path.nil (C := matchingDisk hT r) a)) ∈
     Hochschild.degree (matchingDisk hT r) 0 2
-  simpa [cyclic, Word.degree, OpenWord.hdeg, OpenWord.weight, Path.length, Path.weight] using
+  simpa [cyclic, Word.degree, OpenWord.hdeg, OpenWord.weight, Hochschild.Path.length, Path.weight] using
     tensor_mem_degree (C := matchingDisk hT r)
       (cyclic (matchingDisk hT r) ⟨2, x.val, x.property⟩ (Path.nil (C := matchingDisk hT r) a))
 

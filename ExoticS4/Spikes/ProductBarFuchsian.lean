@@ -90,7 +90,7 @@ theorem fuchsianRep_matched :
       ![-77 / 20, -5 / 2, 5 / 2, 28 / 5] := by
   refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
     simp [fuchsianRep, barGroups, val_commutator, Matrix.trace_fin_two,
-      Matrix.adjugate_fin_two_of] <;> norm_num
+      Matrix.adjugate_fin_two_of, Matrix.one_fin_two, Matrix.smul_of, Matrix.of_sub_of] <;> norm_num
 
 theorem fuchsianRep_nondegenerate : Nondegenerate fuchsianRep := by
   simp [Nondegenerate, fuchsianRep, n₁, Matrix.trace_fin_two]

@@ -24,7 +24,7 @@ attribute [local instance] Comodule.trivial
 /-- The rational and tangent CE complexes of the finite `SL₂` congruence kernel
 are homotopy equivalent in characteristic zero. -/
 def sl2JetCochainHomotopyEquiv :
-    HomotopyEquiv (Comodule.Cohomology.cochainComplex k (SL2JetKernel k N) k)
+    HomotopyEquiv (Comodule.hochschildComplex k (SL2JetKernel k N) k)
       (TauCeti.LieModule.Cohomology.cochainComplex k (TangentLie k (SL2JetKernel k N))
         (TangentScalarModule k (SL2JetKernel k N))) :=
   polynomialHopfCochainHomotopyEquiv k _ (sl2JetKernelPolynomialEquiv k N)

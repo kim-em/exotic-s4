@@ -390,7 +390,7 @@ Hochschild coboundary on underlying cochains. -/
 theorem fixedArcKernel_d_mem_rotationWeight (n w : ℕ) {x : (F).X n}
     (hx : x ∈ rotationWeight ((fixedArcKernelCochainRescale k H 2).f n).hom w) :
     (F).d n (n + 1) x ∈ rotationWeight ((fixedArcKernelCochainRescale k H 2).f (n + 1)).hom w ∧
-      ((F).d n (n + 1) x).val = Comodule.Cohomology.d k 𝒦 k n x.val :=
+      ((F).d n (n + 1) x).val = Comodule.hochschildDifferential k 𝒦 k n x.val :=
   ⟨d_mem_rotationWeight (fixedArcKernelCochainRescale k H 2) w n hx,
     fixedArcKernel_d_val k H n x⟩
 
@@ -427,7 +427,7 @@ structure KernelRotationWeightPackage (k H : Type) [Field k] [CharZero k]
   /-- The Step A fixed complex differential agrees with the ambient Hochschild differential. -/
   fixed_d_val : ∀ (n : ℕ) (x : (fixedComplex k H (arcKernelCochainComplex k H)).X n),
     ((fixedComplex k H (arcKernelCochainComplex k H)).d n (n + 1) x).val =
-      Comodule.Cohomology.d k (arcKernelHopfAlgebra k H) k n x.val
+      Comodule.hochschildDifferential k (arcKernelHopfAlgebra k H) k n x.val
 
 namespace KernelRotationWeightPackage
 
@@ -564,7 +564,7 @@ variable (hH : Coalgebra.IsLinearlyReductive.{0, 0, 0} k H)
 attribute [local instance] Comodule.trivial
 
 local notation "𝒦" => arcKernelHopfAlgebra k H
-local notation "A" => Comodule.Cohomology.cochainComplex k 𝒦 k
+local notation "A" => Comodule.hochschildComplex k 𝒦 k
 local notation "E" => arcKernelCochainComplex k H
 local notation "F" => fixedComplex k H E
 
@@ -768,7 +768,7 @@ theorem finiteJetWeightComparison_of_comparison
     (hH : Coalgebra.IsLinearlyReductive.{0, 0, 0} k H)
     (N : ℕ → ℕ) (hN : ∀ w, w ≤ N w)
     (D : ℕ → CochainComplex (ModuleCat k) ℕ)
-    (f : ∀ w, Comodule.Cohomology.cochainComplex k (jetKernelHopfAlgebra k H (N w)) k ⟶ D w)
+    (f : ∀ w, Comodule.hochschildComplex k (jetKernelHopfAlgebra k H (N w)) k ⟶ D w)
     [∀ w, QuasiIso (f w)]
     (g : ∀ w, fixedJetWeightComplex k H (N w) w ⟶ jetWeightRelativeComplex k (N w + 1) w)
     (j : ∀ w, jetWeightRelativeComplex k (N w + 1) w ⟶ D w)
@@ -786,7 +786,7 @@ from a commuting absolute quasi-isomorphism (no degree-0 check required). -/
 theorem isZero_fixedJetWeight_pos_homology_of_comparison
     (hH : Coalgebra.IsLinearlyReductive.{0, 0, 0} k H) (N w m : ℕ) (hw : w ≤ N)
     {D : CochainComplex (ModuleCat k) ℕ}
-    (f : Comodule.Cohomology.cochainComplex k (jetKernelHopfAlgebra k H N) k ⟶ D)
+    (f : Comodule.hochschildComplex k (jetKernelHopfAlgebra k H N) k ⟶ D)
     [QuasiIsoAt f (m + 1)]
     (g : fixedJetWeightComplex k H N w ⟶ jetWeightRelativeComplex k (N + 1) w)
     (j : jetWeightRelativeComplex k (N + 1) w ⟶ D)
@@ -809,7 +809,7 @@ structure JetWeightStabilizationRetractionPackage (k H : Type) [Field k] [CharZe
     rotationWeight (trivialCochainsMap (kernelRescale k H 2) n) w ≤
       LinearMap.range (trivialCochainsMap (kernelJetPullback k H N) n)
   /-- Every regular kernel cochain lifts to a finite jet level. -/
-  exists_jetLift : ∀ (n : ℕ) (x : Comodule.Cohomology.cochains k (arcKernelHopfAlgebra k H) k n),
+  exists_jetLift : ∀ (n : ℕ) (x : Comodule.hochschildCochains k (arcKernelHopfAlgebra k H) k n),
     ∃ N, x ∈ LinearMap.range (trivialCochainsMap (kernelJetPullback k H N) n)
   /-- Rotation weights span the Step A fixed complex in every degree. -/
   fixedWeights_span : ∀ n,
@@ -861,7 +861,7 @@ def stabilizationIso (k H : Type) [Field k] [CharZero k] [CommRing H] [HopfAlgeb
 
 /-- The Reynolds-weight retraction from finite jet cochains to the stabilized invariant weight. -/
 def retraction (P : JetWeightStabilizationRetractionPackage k H) (N w : ℕ) (hw : w ≤ N) :
-    Comodule.Cohomology.cochainComplex k (jetKernelHopfAlgebra k H N) k ⟶
+    Comodule.hochschildComplex k (jetKernelHopfAlgebra k H N) k ⟶
       fixedJetWeightComplex k H N w :=
   finiteJetWeightRetraction k H P.linearlyReductive N w hw
 
@@ -876,7 +876,7 @@ theorem retraction_section (P : JetWeightStabilizationRetractionPackage k H)
 /-- Criterion promoting a commuting finite comparison with degree-0 check to a quasi-isomorphism. -/
 theorem quasiIso_of_comparison (P : JetWeightStabilizationRetractionPackage k H)
     (N w : ℕ) (hw : w ≤ N) {D : CochainComplex (ModuleCat k) ℕ}
-    (f : Comodule.Cohomology.cochainComplex k (jetKernelHopfAlgebra k H N) k ⟶ D) [QuasiIso f]
+    (f : Comodule.hochschildComplex k (jetKernelHopfAlgebra k H N) k ⟶ D) [QuasiIso f]
     (g : fixedJetWeightComplex k H N w ⟶ jetWeightRelativeComplex k (N + 1) w)
     (j : jetWeightRelativeComplex k (N + 1) w ⟶ D)
     (h : pullback.snd (rotationWeightInclusion (fixedArcKernelCochainRescale k H 2) w ≫

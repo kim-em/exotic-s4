@@ -10,7 +10,7 @@ public import ExoticS4.Paper.Manifold.ProductBarSmoothRadius
 import all Mathlib.Geometry.Manifold.LocalDiffeomorph
 import ExoticS4.Paper.Manifold.OpensGlue
 import all TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
+import all TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import ExoticS4.Paper.Manifold.OpenGlueMap
 import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic

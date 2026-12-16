@@ -71,6 +71,7 @@ namespace ExoticS4.ArcGroup.Unipotent.UnipotentDeRhamJetAssembly
 open CategoryTheory CategoryTheory.Limits TauCeti
 open ExoticS4.ArcGroup ExoticS4.ArcGroup.Unipotent
 open scoped TensorProduct DirectSum Polynomial
+open TauCeti.ExteriorAlgebra (restrictScalarsIntegerGrading restrictScalarsIntegerGrading_of_neg)
 
 /-! ## Section 1: Weight-Stabilized Current Jet Truncation & Vanishing -/
 
@@ -1483,11 +1484,11 @@ theorem deRhamContraction_extDeriv_of_horizontal (δ : Derivation k S S)
 theorem iterDeRhamContraction_mem_grading {k A : Type u} [CommRing k] [CommRing A]
     [HopfAlgebra k A] :
     ∀ (n : ℕ) (δ : Fin n → Derivation k A A) {p : ℤ} {x : ExteriorAlgebra A Ω[A⁄k]},
-      x ∈ grading k A p → iterDeRhamContraction k A n δ x ∈ grading k A (p - n)
+      x ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] p → iterDeRhamContraction k A n δ x ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (p - n)
   | 0, _, p, x, hx => by simpa using hx
   | m + 1, δ, p, x, hx => by
     rw [iterDeRhamContraction_succ]
-    have h1 : deRhamContraction (δ 0) x ∈ grading k A (p - 1) :=
+    have h1 : deRhamContraction (δ 0) x ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (p - 1) :=
       deRhamContraction_mem_grading (δ 0) hx
     have h2 := iterDeRhamContraction_mem_grading m (Fin.tail δ) h1
     simpa only [Nat.cast_add, Nat.cast_one, sub_sub, add_comm (m : ℤ) 1] using h2
@@ -1495,11 +1496,11 @@ theorem iterDeRhamContraction_mem_grading {k A : Type u} [CommRing k] [CommRing 
 /-- Contracting a homogeneous `m`-form more than `m` times yields zero. -/
 theorem iterDeRhamContraction_eq_zero_of_lt {k A : Type u} [CommRing k] [CommRing A]
     [HopfAlgebra k A] {m n : ℕ} (hmn : m < n) (δ : Fin n → Derivation k A A)
-    {x : ExteriorAlgebra A Ω[A⁄k]} (hx : x ∈ grading k A (m : ℕ)) :
+    {x : ExteriorAlgebra A Ω[A⁄k]} (hx : x ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (m : ℕ)) :
     iterDeRhamContraction k A n δ x = 0 := by
   have hmem := iterDeRhamContraction_mem_grading n δ hx
   have hneg : (m : ℤ) - (n : ℤ) < 0 := by omega
-  rw [grading_of_neg hneg, Submodule.mem_bot] at hmem
+  rw [restrictScalarsIntegerGrading_of_neg hneg, Submodule.mem_bot] at hmem
   exact hmem
 
 end CartanCalculus
@@ -1559,13 +1560,13 @@ theorem radialHomotopy_radialHomotopy (x : PolyForms) :
 /-- Every closed homogeneous polynomial form of positive degree is explicitly exact via
 `radialHomotopy`. -/
 theorem extDeriv_radialHomotopy_of_closed_pos (m : ℕ) {x : PolyForms}
-    (hx : x ∈ grading k Poly (m + 1 : ℕ)) (hclosed : extDeriv k Poly x = 0) :
+    (hx : x ∈ restrictScalarsIntegerGrading k Poly Ω[Poly⁄k] (m + 1 : ℕ)) (hclosed : extDeriv k Poly x = 0) :
     extDeriv k Poly (radialHomotopy k σ x) = x := by
   have hid := extDeriv_radialHomotopy_add_radialHomotopy_extDeriv_of_pos k σ m hx
   rwa [hclosed, map_zero, add_zero] at hid
 
 /-- A degree-zero polynomial form is closed if and only if it is a constant scalar. -/
-theorem closed_zero_iff_mem_constants {x : PolyForms} (hx : x ∈ grading k Poly 0) :
+theorem closed_zero_iff_mem_constants {x : PolyForms} (hx : x ∈ restrictScalarsIntegerGrading k Poly Ω[Poly⁄k] 0) :
     extDeriv k Poly x = 0 ↔ x ∈ LinearMap.range (Algebra.linearMap k PolyForms) := by
   constructor
   · intro hclosed
@@ -1592,7 +1593,7 @@ structure PolynomialPoincareContraction (k σ : Type*) [Field k] [CharZero k] wh
   homotopy_eq : ∀ x, extDeriv k (MvPolynomial σ k) (homotopy x) +
       homotopy (extDeriv k (MvPolynomial σ k) x) = x - constProj x
   /-- Positive-degree contraction `d ∘ H + H ∘ d = id`. -/
-  homotopy_pos : ∀ (m : ℕ) {x}, x ∈ grading k (MvPolynomial σ k) (m + 1 : ℕ) →
+  homotopy_pos : ∀ (m : ℕ) {x}, x ∈ restrictScalarsIntegerGrading k (MvPolynomial σ k) Ω[(MvPolynomial σ k)⁄k] (m + 1 : ℕ) →
     extDeriv k (MvPolynomial σ k) (homotopy x) + homotopy (extDeriv k (MvPolynomial σ k) x) = x
   /-- Side conditions: `H ∘ H = 0`, `H ∘ constProj = 0`, `constProj ∘ d = 0`. -/
   homotopy_sq : ∀ x, homotopy (homotopy x) = 0
@@ -1727,7 +1728,7 @@ structure PolynomialDeRhamResolutionPackage (k A : Type) (σ : Type*) [Field k] 
       TauCeti.LieModule.Cohomology.cochainComplex k (TangentLie k A) (TangentScalarModule k A)
   /-- Cochain homotopy equivalence between Hochschild and tangent CE complexes. -/
   cochainHomotopyEquiv :
-    HomotopyEquiv (Comodule.Cohomology.cochainComplex k A k)
+    HomotopyEquiv (Comodule.hochschildComplex k A k)
       (TauCeti.LieModule.Cohomology.cochainComplex k (TangentLie k A) (TangentScalarModule k A))
   /-- Degree-one differentiation bijectivity package. -/
   degreeOne : DegreeOneBijectivePackage k A

@@ -33,6 +33,14 @@ namespace ExoticS4.Movie
 open Set Filter Metric TauCeti Topology Function
 open scoped Manifold ContDiff Topology
 
+/-- The vector-valued derivative of a real function agrees with its manifold derivative. -/
+private theorem mvfderiv_apply_eq_mfderiv_apply {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] (g : M → ℝ) (x : M)
+    (v : TangentSpace I x) : mvfderiv I g x v = mfderiv I 𝓘(ℝ, ℝ) g x v := by
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply]
+
+
 /-- F l.601–605, 709–713: a vertically transverse defining equation is a
 smooth graph locally. The inverse-function construction keeps all the base
 coordinates, including the framing coordinates, fixed. -/

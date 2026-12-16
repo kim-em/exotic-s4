@@ -29,7 +29,7 @@ variable {k A B : Type} [Field k] [CommRing A] [CommRing B]
 
 attribute [local instance] Comodule.trivial
 
-local notation "Cochains" => Comodule.Cohomology.cochains
+local notation "Cochains" => Comodule.hochschildCochains
 
 private theorem revEquiv_pullback (f : A →ₐc[k] B) (n : ℕ)
     (x : Amitsur.cochain (R := k) A k n) :

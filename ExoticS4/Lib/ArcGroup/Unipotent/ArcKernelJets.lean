@@ -54,9 +54,13 @@ theorem jetProjection_surjective [Algebra.FormallySmooth k H] (N : ℕ) :
   let φ : R⟦X⟧ →ₐ[k] AdjoinRoot (Polynomial.X ^ (N + 1) : R[X]) :=
     (PowerSeries.jet R (N + 1)).restrictScalars k
   have hφ : Function.Surjective φ := PowerSeries.jet_surjective
-  have : IsAdicComplete (RingHom.ker φ) R⟦X⟧ := by
-    change IsAdicComplete (RingHom.ker (PowerSeries.jet R (N + 1))) R⟦X⟧
-    rw [PowerSeries.ker_jet, ← Ideal.span_singleton_pow]
+  have hker : RingHom.ker (φ : R⟦X⟧ →+* AdjoinRoot (Polynomial.X ^ (N + 1) : R[X])) =
+      Ideal.span {(PowerSeries.X : R⟦X⟧)} ^ (N + 1) := by
+    rw [Ideal.span_singleton_pow]
+    exact PowerSeries.ker_jet
+  have : IsAdicComplete (RingHom.ker (φ : R⟦X⟧ →+* AdjoinRoot (Polynomial.X ^ (N + 1) : R[X])))
+      R⟦X⟧ := by
+    rw [hker]
     exact IsAdicComplete.pow (Nat.succ_ne_zero N)
   let e := Ideal.quotientKerAlgEquivOfSurjective hφ
   obtain ⟨g, hg⟩ := Algebra.FormallySmooth.exists_mkₐ_comp_eq_of_isAdicComplete
@@ -65,7 +69,11 @@ theorem jetProjection_surjective [Algebra.FormallySmooth k H] (N : ℕ) :
   rw [HopfAlgebra.jetPointsMulEquiv_jetProjection]
   apply ofConv_injective
   ext x
-  simpa [e, φ, AlgHom.mapValue_apply] using congrArg e (AlgHom.congr_fun hg x)
+  have h := congrArg e (AlgHom.congr_fun hg x)
+  simp only [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk, e,
+    Ideal.quotientKerAlgEquivOfSurjective_mk, AlgEquiv.coe_toAlgHom,
+    AlgEquiv.apply_symm_apply] at h
+  simpa [φ, AlgHom.mapValue_apply] using h
 
 /-- The first projection kernel is the usual kernel of evaluation at zero. -/
 theorem firstJetProjection_ker :
