@@ -27,12 +27,12 @@ abbrev CornerModel := ((𝓡 1).prod 𝓘(ℝ)).prod (𝓡∂ 1)
 def smoothCornerCoordinates : Model ≃ₜ CornerSpace where
   toFun x := ((x.1,x.2.1),EuclideanHalfSpace.normalRay x.2.2)
   invFun y := (y.1.1,y.1.2,⟨y.2.val 0,y.2.property⟩)
-  left_inv x := Prod.ext rfl (Prod.ext rfl (Subtype.ext (EuclideanHalfSpace.normalRay_coe_apply_of_nonneg x.2.2.property)))
+  left_inv x := Prod.ext rfl (Prod.ext rfl (NNReal.eq (EuclideanHalfSpace.normalRay_coe_apply_of_nonneg x.2.2.coe_nonneg)))
   right_inv y := Prod.ext rfl (EuclideanHalfSpace.normalRay_normalCoord y.2)
   continuous_toFun := (continuous_fst.prodMk (continuous_fst.comp continuous_snd)).prodMk
-    (EuclideanHalfSpace.continuous_normalRay.comp (continuous_subtypeVal.comp (continuous_snd.comp continuous_snd)))
+    (EuclideanHalfSpace.continuous_normalRay.comp (NNReal.continuous_coe.comp (continuous_snd.comp continuous_snd)))
   continuous_invFun := (continuous_fst.comp continuous_fst).prodMk ((continuous_snd.comp continuous_fst).prodMk
-    (((EuclideanHalfSpace.contMDiff_val_zero (k := ∞)).continuous.comp continuous_snd).subtype_mk _))
+    (((EuclideanHalfSpace.contMDiff_val_zero (k := ∞)).continuous.comp continuous_snd).nonnegMk _))
 
 end AnnulusEndpoint
 

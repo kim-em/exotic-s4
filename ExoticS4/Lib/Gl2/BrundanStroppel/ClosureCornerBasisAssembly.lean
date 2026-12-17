@@ -937,7 +937,9 @@ theorem cornerBasis_end_comp_repr (a : Matching m)
   by_cases hd : Disjoint S U
   · rw [ite_eq_left hd, Module.Basis.repr_self, Finsupp.single_apply,
       (cornerDiagramEquiv (P := P) (k := k) r a a).injective.eq_iff]
-    by_cases heq : S ∪ U = W <;> simp [hd, heq]
+    by_cases heq : S ∪ U = W
+    · simp [hd, heq]
+    · simp [hd, heq, Ne.symm heq]
   · rw [ite_eq_right hd, map_zero, Finsupp.zero_apply, ite_eq_right (fun h => hd h.1)]
 
 /-- Diagonal corner basis elements have even combinatorial degree `2 * |S|`. -/
@@ -1008,7 +1010,7 @@ theorem cornerBasis_comp_degree {a b c : Matching m}
             Arc₀.dotted₀Basis hT (Matching.toArc P k r a) (Matching.toArc P k r c) W := by
           simp [Arc₀.dotted₀Basis]
         dsimp only
-        rw [hb, Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right hWne]
+        rw [hb, Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right (Ne.symm hWne)]
       | zero => simp
       | add _ _ _ _ h1 h2 => simp [h1, h2]
       | smul _ _ _ h1 => simp [h1]
