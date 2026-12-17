@@ -121,7 +121,8 @@ private theorem model_eq :
     planarSurface 2 = (puncturedDisk \ ball (-1) 2⁻¹) \ ball 1 2⁻¹ := by
   ext z
   rw [mem_planarSurface, Fin.forall_fin_two]
-  norm_num [puncturedDisk, mem_closedBall, mem_ball, dist_eq_norm, sub_neg_eq_add]
+  norm_num [puncturedDisk, mem_closedBall, mem_ball, dist_eq_norm, sub_neg_eq_add,
+    planarSurface.holeCenter_def]
   constructor
   · rintro ⟨hR, hL, hU⟩
     refine ⟨⟨⟨hR, ?_⟩, hL⟩, hU⟩

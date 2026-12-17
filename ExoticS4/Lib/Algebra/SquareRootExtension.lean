@@ -57,7 +57,7 @@ noncomputable def coeff (i : Fin 2) : S ⊗[A] M →ₗ[A] M :=
 
 theorem coeff_tmul (i : Fin 2) (s : S) (m : M) :
     R.coeff i (s ⊗ₜ[A] m) = R.basis.repr s i • m := by
-  simp [coeff]
+  simp [coeff, Finsupp.lapply_apply, Finsupp.mapRange_apply]
 
 @[simp] theorem coeff_zero_one_tmul (m : M) : R.coeff 0 ((1 : S) ⊗ₜ[A] m) = m := by
   rw [coeff_tmul, ← R.basis_zero, Module.Basis.repr_self, Finsupp.single_eq_same, one_smul]

@@ -872,7 +872,7 @@ def groupAlgebraFrob (G : Type*) [Group G] [Fintype G] [DecidableEq G] :
       · simp
       · intro g _ hne
         have hne' : g⁻¹ ≠ h := fun heq => hne (by rw [← heq, inv_inv])
-        simp [hne']
+        simp [Ne.symm hne']
       · intro hh; exact absurd (Finset.mem_univ h⁻¹) hh)
     (fun f => by
       simp only [groupAlgebraCounit_apply]
@@ -901,7 +901,7 @@ def groupAlgebraFrob (G : Type*) [Group G] [Fintype G] [DecidableEq G] :
         Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply]
       rw [Finset.sum_eq_single h]
       · simp
-      · intro g _ hgh; simp [hgh]
+      · intro g _ hgh; simp [Ne.symm hgh]
       · intro hh; exact absurd (Finset.mem_univ h) hh)
 
 @[simp]

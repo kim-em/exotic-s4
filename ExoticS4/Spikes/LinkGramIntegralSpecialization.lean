@@ -56,7 +56,7 @@ private theorem expansion_injective (b : Basis (Fin m) K (Matrix (Fin n) (Fin n)
   apply hinj
   simpa only [expansion, map_sum, Finsupp.finsetSum_apply, map_smul,
     Finsupp.smul_apply, smul_eq_mul, Basis.repr_self, Finsupp.single_apply,
-    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     using congrArg (fun X ↦ b.repr X i) huv
 
 private theorem expansion_one :

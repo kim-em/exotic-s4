@@ -96,7 +96,7 @@ theorem insertion_apply_add_single_of_le (f : (J →₀ ℕ) →₀ M) (c : J �
     rw [insertion_single, Finset.sum_apply']
     refine Finset.sum_eq_zero fun j _ => ?_
     rw [single_apply, ite_eq_right_iff]
-    exact fun h => absurd (key c' j h hc').1 hne
+    exact fun h => absurd (key c' j h.symm hc').1 hne
   · intro hc
     simp [Finsupp.notMem_support_iff.mp hc]
 

@@ -40,7 +40,7 @@ private def linkCollar : (Circle × Circle) × ℝ≥0 → FourPlat.Exterior :=
 
 private theorem linkCollar_open : IsOpenEmbedding linkCollar := by
   have h : IsEmbedding (fun x : (Circle × Circle) × ℝ≥0 ↦ raw (x.1, (x.2 : ℝ))) :=
-    emb.isOpenEmbedding.isEmbedding.comp (IsEmbedding.id.prodMap IsEmbedding.subtypeVal)
+    emb.isOpenEmbedding.isEmbedding.comp (IsEmbedding.id.prodMap NNReal.isEmbedding_coe)
   refine ⟨h.codRestrict _ _, ?_⟩
   have he : range linkCollar = Subtype.val ⁻¹' range raw := by
     ext x

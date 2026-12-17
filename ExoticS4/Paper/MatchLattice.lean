@@ -429,10 +429,10 @@ theorem matchSum_filter_apply (f : (ι × (ℤ × ℤ)) →₀ ℤ) (s : ι) (m 
     by_cases h : matchN s = m
     · rw [ite_eq_left h]
       show (f p • Finsupp.single (matchN s) p.2) m = f p • p.2
-      rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_left h]
+      rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_left h.symm]
     · rw [ite_eq_right h]
       show (f p • Finsupp.single (matchN s) p.2) m = 0
-      rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right h, smul_zero]
+      rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right (Ne.symm h), smul_zero]
   have e2 : ∀ p ∈ f.support.filter (fun p => p.1 = s),
       (f p • (Finsupp.single (matchP s) p.2 : Match →₀ (ℤ × ℤ))) m =
         if matchP s = m then f p • p.2 else 0 := by
@@ -440,10 +440,10 @@ theorem matchSum_filter_apply (f : (ι × (ℤ × ℤ)) →₀ ℤ) (s : ι) (m 
     by_cases h : matchP s = m
     · rw [ite_eq_left h]
       show (f p • Finsupp.single (matchP s) p.2) m = f p • p.2
-      rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_left h]
+      rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_left h.symm]
     · rw [ite_eq_right h]
       show (f p • Finsupp.single (matchP s) p.2) m = 0
-      rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right h, smul_zero]
+      rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right (Ne.symm h), smul_zero]
   have e3 : (∑ p ∈ f.support.filter (fun p => p.1 = s),
         (f p • (Finsupp.single (matchN s) p.2 : Match →₀ (ℤ × ℤ))) m) =
       if matchN s = m then fiberCharge f s else 0 := by
@@ -478,9 +478,9 @@ theorem matchSum_filter_apply (f : (ι × (ℤ × ℤ)) →₀ ℤ) (s : ι) (m 
     change (f p • (Finsupp.single (matchN s) p.2 - Finsupp.single (matchP s) p.2)) m = _
     have : (f p • (Finsupp.single (matchN s) p.2 - Finsupp.single (matchP s) p.2)) m
         = f p • ((Finsupp.single (matchN s) p.2 - Finsupp.single (matchP s) p.2) m) := rfl
-    rw [this, Finsupp.sub_apply, Finsupp.single_apply, Finsupp.single_apply]
-    by_cases h1 : matchN s = m <;> by_cases h2 : matchP s = m <;>
-      simp [h1, h2]
+    rw [this]
+    simp only [Finsupp.sub_apply, Finsupp.smul_apply, Finsupp.single_apply]
+    split_ifs <;> simp
   rw [show (∑ p ∈ f.support.filter (fun p => p.1 = s), (f p • matchRel (matchN s) (matchP s) p.2) m)
       = ∑ p ∈ f.support.filter (fun p => p.1 = s),
         ((f p • (Finsupp.single (matchN s) p.2 : Match →₀ (ℤ × ℤ))) m -

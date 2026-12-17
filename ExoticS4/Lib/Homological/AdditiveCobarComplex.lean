@@ -657,9 +657,9 @@ theorem cobarPermExp_inj {p : ℕ} {f g : Fin p → Fin n}
     unfold cobarPermExp
     change (Finsupp.applyAddHom (r', i')) (∑ r : Fin p, Finsupp.single (r, h' r) 1) = _
     rw [map_sum, Finset.sum_eq_single r']
-    · simp [Finsupp.single_apply, Prod.ext_iff, eq_comm]
+    · simp [Finsupp.applyAddHom_apply, Finsupp.single_apply, Prod.ext_iff, eq_comm]
     · intro r'' _ hne
-      simp [Prod.ext_iff, hne.symm]
+      simp [Finsupp.applyAddHom_apply, Finsupp.single_apply, Prod.ext_iff, hne.symm]
     · intro hr'
       exact absurd (Finset.mem_univ r') hr'
   rw [hval f (r, f r), hval g (r, f r)] at hr
@@ -700,7 +700,7 @@ theorem cobarAntisymLeftInv_comp (k : Type*) [CommRing k] (n p : ℕ) :
         have hf := cobarPermExp_inj heq
         exact Equiv.Perm.ext fun r =>
           (s.val.orderEmbOfFin s.property).injective (congrFun hf r)
-      simp [hne]
+      simp [Ne.symm hne]
     · intro h1
       exact absurd (Finset.mem_univ _) h1
   · intro t _ hts
@@ -730,7 +730,7 @@ theorem cobarAntisymLeftInv_comp (k : Type*) [CommRing k] (n p : ℕ) :
           exact ⟨σ.symm r, by have := congrFun hf (σ.symm r); simpa using this.symm⟩
         · rintro ⟨r, rfl⟩
           exact ⟨σ r, congrFun hf r⟩
-      simp [hne]
+      simp [Ne.symm hne]
     rw [hzero, smul_zero]
   · intro hs
     exact absurd (Finset.mem_univ s) hs

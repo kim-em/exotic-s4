@@ -383,7 +383,7 @@ theorem unitClass_notMem_range (h2 : (2 : R) ≠ 0) :
   rw [LinearMap.comp_apply, hx, LinearMap.zero_apply] at h
   apply h2
   rw [← h]
-  simp [unitClass, CircleCube.diffFunctional]
+  simp [unitClass, CircleCube.diffFunctional, Finsupp.lapply_apply]
   norm_num
 
 end ExoticS4.PageTrace.Cube

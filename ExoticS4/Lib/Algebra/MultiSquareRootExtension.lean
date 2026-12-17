@@ -130,12 +130,14 @@ noncomputable def coeff (I : Finset ι) : S ⊗[A] M →ₗ[A] M :=
 
 theorem coeff_tmul (I : Finset ι) (s : S) (m : M) :
     R.coeff I (s ⊗ₜ[A] m) = R.basis.repr s I • m := by
-  simp [coeff]
+  simp [coeff, Finsupp.lapply_apply, Finsupp.mapRange_apply]
 
 @[simp] theorem coeff_mono_tmul (K I : Finset ι) (m : M) :
     R.coeff K (R.mono I ⊗ₜ[A] m) = if I = K then m else 0 := by
   rw [coeff_tmul, ← R.basis_apply, Module.Basis.repr_self, Finsupp.single_apply]
-  split_ifs <;> simp
+  by_cases h : I = K
+  · subst h; simp
+  · simp [h, Ne.symm h]
 
 @[simp] theorem coeff_one_tmul (K : Finset ι) (m : M) :
     R.coeff K ((1 : S) ⊗ₜ[A] m) = if ∅ = K then m else 0 := by

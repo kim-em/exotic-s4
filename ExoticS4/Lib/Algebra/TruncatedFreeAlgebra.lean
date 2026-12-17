@@ -71,10 +71,6 @@ theorem coeff_single [DecidableEq α] (w u : List α) (c : R) :
   by_cases hu : u.length < d
   · by_cases hw : w.length < d
     · simp only [hu, hw, ↓reduceDIte, Finsupp.single_apply, Subtype.mk.injEq, and_true]
-      by_cases h : w = u
-      · subst h; simp
-      · have h' : u ≠ w := Ne.symm h
-        simp [h, h']
     · simp [hu, hw]
   · have hnot : ¬ (u = w ∧ w.length < d) := by
       rintro ⟨rfl, hw⟩
