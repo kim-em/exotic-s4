@@ -112,7 +112,9 @@ def meridianProjection (ε r u t : ℝ) : ℝ × ℝ :=
   let q := meridianReadingShear ε (meridianArc r u t)
   (q.1, q.2.1)
 
-private theorem meridianProjection_eq_coords (ε r u t : ℝ) :
+/-- The planar coordinates in terms of the inversion denominator
+(MWW (3.1), l.433–437). -/
+theorem meridianProjection_eq_coords (ε r u t : ℝ) :
     meridianProjection ε r u t =
       (r * (Real.cos (2 * Real.pi * t) +
         ε * (u / (u ^ 2 + r ^ 2)) * Real.sin (2 * Real.pi * t)) / (u ^ 2 + r ^ 2),
@@ -120,7 +122,9 @@ private theorem meridianProjection_eq_coords (ε r u t : ℝ) :
   unfold meridianProjection meridianReadingShear meridianArc
   exact Prod.ext (by dsimp; ring) rfl
 
-private theorem height_eq_iff {r u v : ℝ} (hr : 0 < r) :
+/-- Equality of second coordinates on two meridional core parameters
+(MWW (3.1), l.433–437). -/
+theorem meridianProjection_snd_eq_iff {r u v : ℝ} (hr : 0 < r) :
     u / (u ^ 2 + r ^ 2) = v / (v ^ 2 + r ^ 2) ↔ u = v ∨ u * v = r ^ 2 := by
   rw [div_eq_div_iff (by positivity) (by positivity), ← sub_eq_zero]
   have h : u * (v ^ 2 + r ^ 2) - v * (u ^ 2 + r ^ 2) =
@@ -147,7 +151,7 @@ theorem meridianProjection_eq_iff {ε r u v t : ℝ} (hr : 0 < r) (huv : u ≠ v
   let d (x : ℝ) := x ^ 2 + r ^ 2
   have hd (x : ℝ) : d x ≠ 0 := by dsimp [d]; positivity
   have hh : u / d u = v / d v ↔ u * v = r ^ 2 := by
-    simpa only [huv, false_or] using (height_eq_iff (u := u) (v := v) hr)
+    simpa only [huv, false_or] using (meridianProjection_snd_eq_iff (u := u) (v := v) hr)
   rw [meridianProjection_eq_coords, meridianProjection_eq_coords, Prod.mk.injEq]
   change (r * (Real.cos θ + ε * (u / d u) * Real.sin θ) / d u =
     r * (Real.cos θ + ε * (v / d v) * Real.sin θ) / d v ∧ u / d u = v / d v) ↔ _
@@ -186,13 +190,15 @@ theorem meridianProjection_double_depth_ne {ε r u v t : ℝ} (hr : 0 < r) (huv 
     ((v ^ 2 + r ^ 2) - (u ^ 2 + r ^ 2)) = 0)).resolve_left (mul_ne_zero hr.ne' hsin)
   linear_combination hcross
 
-private theorem hasDerivAt_meridianProjection_at_zero {ε r u t : ℝ} (hr : 0 < r)
-    (hz : Real.cos (2 * Real.pi * t) +
-      ε * (u / (u ^ 2 + r ^ 2)) * Real.sin (2 * Real.pi * t) = 0) :
+/-- Tangent of the projected meridional strand at a fixed height
+(MWW (3.1), l.433–437). -/
+theorem hasDerivAt_meridianProjection {ε r u t : ℝ} (hr : 0 < r) :
     let d := u ^ 2 + r ^ 2
     let dh := (r ^ 2 - u ^ 2) / d ^ 2
+    let c := Real.cos (2 * Real.pi * t) + ε * (u / d) * Real.sin (2 * Real.pi * t)
     HasDerivAt (fun x => meridianProjection ε r x t)
-      (r * (ε * dh * Real.sin (2 * Real.pi * t)) / d, dh) u := by
+      ((r * (ε * dh * Real.sin (2 * Real.pi * t)) * d - r * c * (2 * u)) / d ^ 2, dh)
+      u := by
   let D (x : ℝ) := x ^ 2 + r ^ 2
   let dh := (r ^ 2 - u ^ 2) / D u ^ 2
   have hD : HasDerivAt D (2 * u) u := by
@@ -206,12 +212,22 @@ private theorem hasDerivAt_meridianProjection_at_zero {ε r u t : ℝ} (hr : 0 <
       ring
   have hf := (((hh.const_mul ε).mul_const (Real.sin (2 * Real.pi * t))).const_add
     (Real.cos (2 * Real.pi * t))).const_mul r
-  have hp := (hf.div hD hDu).prodMk hh
-  have hzD : Real.cos (2 * Real.pi * t) +
-      ε * (u / D u) * Real.sin (2 * Real.pi * t) = 0 := hz
-  simp only [hzD, mul_zero, zero_mul, sub_zero] at hp
-  have hcancel (a : ℝ) : a * D u / D u ^ 2 = a / D u := by field_simp
-  simpa only [meridianProjection_eq_coords, hcancel, Pi.div_apply, D, dh] using hp
+  simpa only [meridianProjection_eq_coords, Pi.div_apply, D, dh] using (hf.div hD hDu).prodMk hh
+
+/-- The tangent simplifies when the first planar coordinate is zero
+(MWW (3.1), l.433–437). -/
+theorem hasDerivAt_meridianProjection_at_zero {ε r u t : ℝ} (hr : 0 < r)
+    (hz : Real.cos (2 * Real.pi * t) +
+      ε * (u / (u ^ 2 + r ^ 2)) * Real.sin (2 * Real.pi * t) = 0) :
+    let d := u ^ 2 + r ^ 2
+    let dh := (r ^ 2 - u ^ 2) / d ^ 2
+    HasDerivAt (fun x => meridianProjection ε r x t)
+      (r * (ε * dh * Real.sin (2 * Real.pi * t)) / d, dh) u := by
+  dsimp only
+  have hcancel (a : ℝ) : a * (u ^ 2 + r ^ 2) / (u ^ 2 + r ^ 2) ^ 2 =
+      a / (u ^ 2 + r ^ 2) := by field_simp
+  simpa only [hz, mul_zero, zero_mul, sub_zero, hcancel] using
+    (hasDerivAt_meridianProjection (ε := ε) (u := u) (t := t) hr)
 
 /-- Every distinct pair in a still with nonzero shear coefficient gives
 transverse projected tangents (MWW (3.1), l.433–437). -/
@@ -290,7 +306,7 @@ theorem meridianProjection_unique_double {ε r t u v w z : ℝ} (hr : 0 < r)
   have hw : w ≠ 0 := by
     intro h
     exact (pow_ne_zero 2 hr.ne') (by simpa [h] using hq.symm)
-  rcases (height_eq_iff hr).mp hHeight with heq | heq
+  rcases (meridianProjection_snd_eq_iff hr).mp hHeight with heq | heq
   · left
     exact ⟨heq, mul_left_cancel₀ hw (by simpa only [heq, hq] using hp)⟩
   · right
