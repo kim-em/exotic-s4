@@ -36,3 +36,4 @@
 4043	TwoKacMoodyAlgebras: Rouquier and Khovanov-Lauda 2-Kac-Moody algebras for all symmetrizable data (Brundan isomorphism), nondegeneracy and K0 = U-dot_A, Chuang-Rouquier sl2-categorifications, Rickard complexes and braid actions, Cautis-Lauda biadjointness, cyclotomic universality (Kang-Kashiwara, Rouquier), foamation by skew Howe duality, traces as current algebras (BHLW, BGHL)
 4719	SingularRicciFlows: Kleiner-Lott existence, Bamler-Kleiner uniqueness and stability, kappa-solution classification, long-time behaviour and extinction, continuous families of 3D singular Ricci flows
 7139	HilbertModularSurfaces refactor: birational invariants of surfaces from EllipticSurfacesAndUniruledness (Tier B6)
+7144	ArithmeticLocallySymmetricSpaces refactor: Kostant theorem from Garland-Lepowsky in CohomologyOfGroupSchemesAndCurrentAlgebras (Tier B8)

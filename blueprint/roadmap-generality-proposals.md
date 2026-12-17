@@ -113,3 +113,6 @@ Found in B6: Castelnuovo-Zariski and Hodge-degree-one rationality are buried in 
 (the F_2 model list); split them into their own PartII section and retarget EllipticSurfaces §§1.5, 4.2,
 HilbertModularSurfaces, K3Surfaces, LogCalabiYauPairs. Wait for PR 4629 (PartII layer split) to settle.
 B6's PartII §6.1 half dropped: it would be a supplier cycle (EllipticSurfaces consumes PartII §6.1).
+Found in B8 (7144): ALS.4.14 in CBirkbeck's draft PR 4856 (Kostant for split reductive groups) should become the
+same corollary; CohomologyOfGroupSchemesAndCurrentAlgebras -> RationalHomotopyModels -> ALS.F.5 loop can switch to
+TauCeti.LieModule.Cohomology; that README's Convention 10 still says relative cochains are missing at the pin.
