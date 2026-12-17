@@ -182,32 +182,52 @@ theorem exists_endMap_ne_endFace (w : S.Word) (P : E × Bool) (h : 2 ≤ (w.bar 
   rw [endMap_of_endAt? (x := ⟨P, i⟩) hm₀, endMap_of_endAt? (x := ⟨P, i⟩) hm₁']
   simpa using hi
 
-/-- **An end face is not a word with only digons** (paper lines 4076-4077, 4083): the end face
-of a degree-zero word has a vertex circle that is not a digon.  Internal bar faces do not change
-the end matchings, hence keep all vertex circles digons; so an end face is never equal to a basis
-word occurring in an internal face, and the end faces computed by `Spine.endFace` are the only
-contributions to their coefficient in the differential. -/
+/-- Deleting the outermost letter replaces the endpoint matching by its flip
+(X l.4057–4058, 4072–4078). -/
+theorem endFace_isFlip (w : S.Word) (P : E × Bool) {m m' : Matching (S.k P.1)}
+    (hm : endAt? P.2 (w.bar P.1) = some m)
+    (hm' : endAt? P.2 (S.endFace w.bar P P.1) = some m') : m.IsFlip m' :=
+  rel_endAt?_dropEnd (fun _ _ h => h.symm) (w.chain P.1) hm (by simpa [endFace] using hm')
+
+/-- At an outermost flip, walking twice along a closure arc and then a strand
+interval exchanges two distinct feet at the port. Walking once from either
+foot leaves the edge, so they lie on a circle with four strand intervals
+(X l.4072–4078). -/
+theorem endFace_quadrilateral (w : S.Word) (P : E × Bool) (h : 2 ≤ (w.bar P.1).length) :
+    let next (x : S.PFoot) := S.ι (S.endMap (S.endFace w.bar P) x)
+    ∃ i j : Fin (S.k P.1), i ≠ j ∧
+      next (next ⟨P, i⟩) = ⟨P, j⟩ ∧ next (next ⟨P, j⟩) = ⟨P, i⟩ := by
+  obtain ⟨m, hm, _⟩ := endAt?_isSome (s := P.2) (w.ne_nil P.1)
+  have hne : dropEnd P.2 (w.bar P.1) ≠ [] :=
+    List.ne_nil_of_length_pos (by rw [length_dropEnd]; omega)
+  obtain ⟨m', hm', _⟩ := endAt?_isSome (s := P.2) hne
+  have hface : endAt? P.2 (S.endFace w.bar P P.1) = some m' := by
+    simpa only [endFace, Function.update_self] using hm'
+  have hflip := w.endFace_isFlip P hm hface
+  obtain ⟨a, c, _, hc, ha, hac, _⟩ := hflip
+  have hoff (x : S.PFoot) (hx : x.1.1 ≠ P.1) :
+      S.endMap (S.endFace w.bar P) x = S.endMap w.bar x :=
+    endMap_congr (Function.update_of_ne hx ..)
+  let next (x : S.PFoot) := S.ι (S.endMap (S.endFace w.bar P) x)
+  have hnext (i : Fin (S.k P.1)) :
+      next (next ⟨P, i⟩) = ⟨P, m (m' i)⟩ := by
+    dsimp only [next]
+    rw [endMap_of_endAt? (x := ⟨P, i⟩) hface, hoff _ (S.ι_edge ⟨P, m' i⟩),
+      w.endMap_ι, S.ι_ι, endMap_of_endAt? (x := ⟨P, m' i⟩) hm]
+  have hreverse : m' (m c) = m a := by rw [← hac, m'.invol]
+  refine ⟨a, m c, ?_, ?_, ?_⟩
+  · intro he
+    apply hc
+    simpa only [m.invol] using (congrArg m he).symm
+  · simpa only [next, ha] using hnext a
+  · simpa only [next, hreverse, m.invol] using hnext (m c)
+
+/-- An end face contains a four-interval circle and hence differs from any
+internal face with unchanged vertex digons (X l.4076–4077, 4083). -/
 theorem not_digon_endFace (w : S.Word) (P : E × Bool) (h : 2 ≤ (w.bar P.1).length) :
     ¬ ∀ x, S.ι (S.endMap (S.endFace w.bar P) (S.ι (S.endMap (S.endFace w.bar P) x))) = x := by
-  intro hd
-  obtain ⟨i, hi⟩ := w.exists_endMap_ne_endFace P h
-  apply hi
-  have hne : ∀ e, S.endFace w.bar P e ≠ [] := by
-    intro e
-    by_cases he : e = P.1
-    · subst he
-      have : dropEnd P.2 (w.bar P.1) ≠ [] :=
-        List.ne_nil_of_length_pos (by rw [length_dropEnd]; omega)
-      simpa [endFace] using this
-    · simpa [endFace, Function.update_of_ne he] using w.ne_nil e
-  have h1 := w.endMap_ι (S.ι ⟨P, i⟩)
-  have h2 := endMap_ι_of_digon hne hd (S.ι ⟨P, i⟩)
-  rw [S.ι_ι] at h1 h2
-  rw [h1, h2]
-  congr 1
-  apply endMap_congr
-  have hedge : (S.ι ⟨P, i⟩).1.1 ≠ P.1 := S.ι_edge _
-  simp [endFace, Function.update_of_ne hedge]
+  obtain ⟨i, j, hne, hij, _⟩ := w.endFace_quadrilateral P h
+  exact fun hd => hne (by simpa using (hij.symm.trans (hd ⟨P, i⟩)).symm)
 
 /-- **Classification of the words with a given end face** (paper lines 4083-4094): besides
 `(w, P)` itself there is at most one pair of a degree-zero word and a port with the same end
