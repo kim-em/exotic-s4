@@ -771,10 +771,10 @@ theorem dotted₀Basis_repr_comp (hT : Transcendental k P.teeVal) (a b c : Arc P
       else 0 := by
   rw [dotted₀_comp_eq, map_smul, map_sum, Finsupp.smul_apply, finsupp_sum_apply]
   have hsingle (W : Finset (Quotient (Perm.SameCycle.setoid (c.perm⁻¹ * a.perm)))) :
-      (dotted₀Basis hT a c).repr (dotted₀ hT a c W) U = if W = U then 1 else 0 := by
+      (dotted₀Basis hT a c).repr (dotted₀ hT a c W) U = if U = W then 1 else 0 := by
     have h : dotted₀ hT a c W = dotted₀Basis hT a c W := by simp [dotted₀Basis]
     rw [h, Module.Basis.repr_self, Finsupp.single_apply]
-  simp only [hsingle, Finset.sum_ite_eq', smul_eq_mul, mul_ite, mul_one, mul_zero]
+  simp only [hsingle, Finset.sum_ite_eq, smul_eq_mul, mul_ite, mul_one, mul_zero]
 
 end Arc₀
 
@@ -1620,7 +1620,7 @@ theorem projectedClosureComp_single_degree {a b c : Weight m}
               (Matching.toArc P k r c.closure) W := by
           simp [Arc₀.dotted₀Basis]
         dsimp only
-        rw [hb, Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right hWne]
+        rw [hb, Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right (Ne.symm hWne)]
       | zero => simp
       | add _ _ _ _ h1 h2 => simp [h1, h2]
       | smul _ _ _ h1 => simp [h1]
@@ -2154,14 +2154,14 @@ theorem survivingProj_projectedClosureComp_maximumBasisEquiv {m : ℕ} {R k : Ty
         (maximumBasisEquiv hμ maximum p).property.symm ▸ hμ⟩ :
         SurvivingDiagram remaining a b) = z :=
       Subtype.ext (Subtype.ext ((maximumBasisEquiv hμ maximum p).property.trans hz.symm))
-    rw [ite_eq_left hzeq]
+    rw [ite_eq_left hzeq.symm]
     exact projectedClosureComp_same_middle_coeff_one hT r p.1.val p.2.val z.val hp1 hp2 hz
   · have hzne : (⟨(maximumBasisEquiv hμ maximum p).val,
         (maximumBasisEquiv hμ maximum p).property.symm ▸ hμ⟩ :
         SurvivingDiagram remaining a b) ≠ z := fun h =>
       hz ((congrArg (fun d : SurvivingDiagram remaining a b => d.val.val) h).symm.trans
         (maximumBasisEquiv hμ maximum p).property)
-    rw [ite_eq_right hzne]
+    rw [ite_eq_right (Ne.symm hzne)]
     by_contra hne
     have hle := (projectedClosureComp_single_prefixLE hT r p.1.val p.2.val z.val hne).1
     rw [hp1] at hle

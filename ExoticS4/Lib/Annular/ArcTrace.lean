@@ -225,7 +225,8 @@ theorem arcTrace_dotted₀ (e : O) (a : Arc P k O)
   have hS : dotted₀ hT a a S = dotted₀Basis hT a a S := (Module.Basis.mk_apply _ _ S).symm
   rw [hS]
   change (dotted₀Basis hT a a).repr (dotted₀Basis hT a a S) {Quotient.mk _ e} = _
-  rw [Module.Basis.repr_self, Finsupp.single_apply, eq_comm]
+  rw [Module.Basis.repr_self, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 omit [Fintype O] [Invertible (2 : R)] [CommRing k] [Algebra k R] in
 private theorem mk_eq_mk_self_iff (a : Arc P k O) (p e : O) :

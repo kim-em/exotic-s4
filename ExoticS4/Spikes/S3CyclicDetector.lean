@@ -41,6 +41,7 @@ private theorem topCoeff_dotted (a : Arc pigments k O) (S : Finset _) :
     Module.Basis.mk_apply _ _ _
   rw [← h]
   simp [topCoeff, Module.Basis.coord_apply, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 open Classical in
 private theorem topCoeff_reduce (a : Arc pigments k O) (f : a ⟶ a) :
@@ -54,6 +55,7 @@ private theorem topCoeff_reduce (a : Arc pigments k O) (f : a ⟶ a) :
   | zero =>
     change topCoeff hT a (Arc₀.dotted₀ hT a a S) = _
     simp [topCoeff_dotted, Module.Basis.coord_apply, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   | succ n =>
     rw [LinearMap.comp_apply, ← Arc₀.teeMul_homBasis hT a a (n, S),
       Arc₀.reduceHom_teeMul, map_zero, Arc₀.coord_teeMul]
