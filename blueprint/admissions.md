@@ -260,6 +260,7 @@ These are textbook theorem statements with admitted proofs in [`ExoticS4.Externa
 | [`exists_neatSurfaceCollars`](../ExoticS4/External/DiffTop.lean) | F 589–598, 1294–1306 | Hirsch, Ch. 4 Theorem 6.2, and Kosinski, II (2.8.2) | GM.2 slab collars and S3-09 sheet boundary | proved |
 | [`exists_neatSurfaceTube`](../ExoticS4/External/DiffTop.lean) | F 589–598 | Hirsch, Ch. 4 Theorem 6.3 | GM.2 and S3-01 continued surface charts | proved |
 | [`exists_morseCriticalValueCrossings`](../ExoticS4/External/DiffTop.lean) | F 587–601 | Cerf (1970), I §§3.1–3.2, and Wall, Theorem 4.6.1 | Scalar heights in S3-01d | proved |
+| [`compactConnectedOrientableSurface_genus`](../ExoticS4/External/DiffTopSurfaceClassification.lean) | X 1489–1496 | Hirsch, *Differential Topology*, Ch. 9 §3, Theorems 3.7 and 3.11, pp. 205 and 207 | C7 task 46, compact cut components | standard, to be discharged |
 
 Regenerate with the [admission audit commands](../scripts/README.md#headline-admission-audit).
 
