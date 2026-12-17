@@ -109,3 +109,7 @@ Brundan-Kleshchev; MotivesAndAlgebraicCycles §5.2 <- 3786.
 Wave 3: C7 GeometricMotivicIntegration; C8 DG versus stable infinity-categories (new roadmap only);
 KacMoodyPartII canonical bases of tensor products; B7 (Schur-Weyl, Brauer, BMW); C9 items.
 Waiting on open PRs: B2 §7.8 (3771); B4 for 3774; B5 (3784); C8 rewrites of 3787 and 3788.
+Found in B6: Castelnuovo-Zariski and Hodge-degree-one rationality are buried in NeronModels PartII §6.1
+(the F_2 model list); split them into their own PartII section and retarget EllipticSurfaces §§1.5, 4.2,
+HilbertModularSurfaces, K3Surfaces, LogCalabiYauPairs. Wait for PR 4629 (PartII layer split) to settle.
+B6's PartII §6.1 half dropped: it would be a supplier cycle (EllipticSurfaces consumes PartII §6.1).
