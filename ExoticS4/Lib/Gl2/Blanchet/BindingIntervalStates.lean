@@ -194,7 +194,8 @@ than a class defined by its closed gluing tests (BHPW l.710–747). -/
     ThetaPrefoam.diskFacets_redState R
   have hb := ThetaPrefoam.diskFacets_blueState R i j
   rw [cutState_apply, hr, hb, one_mul]
-  simp only [Finsupp.single_apply]
+  rw [Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 open Classical in
 /-- Every independent cut state is the finite linear combination of

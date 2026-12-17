@@ -400,7 +400,7 @@ theorem parallelProductRibbon_nonregular :
       funext z
       simp [F, read, multisheetDifference, parallelProductRibbon]
     have hd := (read.hasFDerivAt.comp 0 hF.hasFDerivAt).fderiv
-    rw [Function.comp_def, hzero, fderiv_fun_const, Pi.zero_apply] at hd
+    rw [Function.comp_def, hzero, fderiv_fun_const] at hd
     intro hs
     obtain ⟨v, hv⟩ := hs (fun _ => (0, 1, 0))
     have h := congrArg (fun L : (ℝ × (Fin 2 → FlagSourcePlane)) →L[ℝ] ℝ => L v) hd

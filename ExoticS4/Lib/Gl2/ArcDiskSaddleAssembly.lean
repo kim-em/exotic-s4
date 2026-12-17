@@ -604,7 +604,7 @@ theorem homSubEquivPolyFun_eval_zero (hT : Transcendental k P.teeVal) (a b : Arc
       rw [hd, Module.Basis.repr_self, Finsupp.single_apply, pow_zero]
       by_cases hS : S = S₀
       · subst hS; simp [Pi.single_eq_same]
-      · simp [Ne.symm hS]
+      · simp [hS, Ne.symm hS]
     | succ j =>
       have h0 : Arc₀.reduceHom a b (Arc₀.homBasis hT a b (j + 1, S₀)) = 0 := by
         rw [← Arc₀.teeMul_homBasis hT a b (j, S₀), Arc₀.reduceHom_teeMul]

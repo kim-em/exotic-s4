@@ -340,9 +340,8 @@ theorem sl2JetPointCoordinates_naturality (φ : R →ₐ[k] S)
       ψ (sl2JetIndependentEntries (sl2JetMatrixEquiv k R N f).val.val i.1) := by
     rw [sl2JetMatrixEquiv_val_naturality]
     exact sl2JetIndependentEntries_map ψ.toRingHom _ _
-  change truncatedJetCoeffs S N _ i.2.succ = φ (truncatedJetCoeffs R N _ i.2.succ)
-  rw [he]
-  exact congrFun (truncatedJetCoeffs_naturality R N φ _) i.2.succ
+  exact (congrArg (fun x => truncatedJetCoeffs S N x i.2.succ) he).trans
+    (congrFun (truncatedJetCoeffs_naturality R N φ _) i.2.succ)
 
 /-- Truncation preserves each of the retained coefficient coordinates. -/
 theorem sl2JetPointCoordinates_truncation (f : SL2JetKernel k (N + 1) →ₐ[k] R)
@@ -355,10 +354,8 @@ theorem sl2JetPointCoordinates_truncation (f : SL2JetKernel k (N + 1) →ₐ[k] 
         (sl2JetMatrixEquiv k R (N + 1) f).val.val i.1) := by
     rw [sl2JetMatrixEquiv_val_truncation]
     exact sl2JetIndependentEntries_map (truncatedJetDropLast R N).toRingHom _ _
-  change truncatedJetCoeffs R N _ i.2.succ =
-    truncatedJetCoeffs R (N + 1) _ i.2.castSucc.succ
-  rw [he]
-  exact congrFun (truncatedJetCoeffs_dropLast R N _) i.2.succ
+  exact (congrArg (fun x => truncatedJetCoeffs R N x i.2.succ) he).trans
+    (congrFun (truncatedJetCoeffs_dropLast R N _) i.2.succ)
 
 /-- The coordinate algebra of the whole finite `SL₂` congruence kernel is polynomial
 in three variables at each positive mode. This holds over any commutative base ring. -/

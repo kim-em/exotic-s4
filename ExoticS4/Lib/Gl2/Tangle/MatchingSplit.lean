@@ -127,12 +127,16 @@ theorem splitPolynomialTensor_single (A : Type) [CommRing A] (π : Perm E) (ρ :
   intro i
   obtain ⟨s, t, he⟩ : ∃ s t, splitDotSets π ρ i = (s, t) :=
     ⟨_, _, Prod.mk.eta.symm⟩
-  have hi : (splitDotSets π ρ).symm (S, T) = i ↔ S = s ∧ T = t := by
-    rw [Equiv.symm_apply_eq, he, Prod.mk.injEq]
+  have hi : i = (splitDotSets π ρ).symm (S, T) ↔ S = s ∧ T = t := by
+    rw [eq_comm, Equiv.symm_apply_eq, he, Prod.mk.injEq]
   simp only [splitPolynomialTensor, LinearEquiv.trans_apply, Finsupp.lcongr_apply_apply,
     Equiv.symm_symm, LinearEquiv.refl_apply, he, Module.Basis.tensorProduct_repr_tmul_apply,
     Finsupp.basisSingleOne_repr, smul_eq_mul, Finsupp.single_apply, hi]
-  by_cases hS : S = s <;> by_cases hT : T = t <;> simp [hS, hT, mul_comm]
+  by_cases hS : S = s
+  · by_cases hT : T = t
+    · simp [hS, hT, mul_comm]
+    · simp [hS, hT, Ne.symm hT]
+  · simp [hS, Ne.symm hS]
 
 end Pigments
 

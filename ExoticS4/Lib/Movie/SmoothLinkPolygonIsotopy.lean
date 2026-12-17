@@ -32,8 +32,9 @@ private theorem simultaneous_of_supported {n : ℕ} (A B U : Fin n → Set V)
       ∀ t x, (∀ i, x ∉ U i) → Φ.toContinuousMap (t, x) = x := by
   have hB (i : Fin n) : B i ⊆ U i := by
     obtain ⟨Φ, hΦ, hfix⟩ := h i
-    exact hΦ ▸ (image_subset_iff.mpr ((AmbientIsotopy.mapsTo_final_of_forall_notMem
-      (Subset.refl (U i)) hfix).mono_left (hA i)))
+    exact hΦ ▸ (image_subset_iff.mpr ((AmbientIsotopy.mapsTo_final_of_forall_notMem (Φ := Φ)
+      (Subset.refl (U i))
+      fun x hx => by rw [AmbientIsotopy.final_apply]; exact hfix 1 x hx).mono_left (hA i)))
   have stage (k : ℕ) (hk : k ≤ n) : ∃ Φ : AmbientIsotopy V,
       (∀ i : Fin n, i.val < k → Φ.final '' A i = B i) ∧
       ∀ t x, (∀ i : Fin n, i.val < k → x ∉ U i) → Φ.toContinuousMap (t, x) = x := by

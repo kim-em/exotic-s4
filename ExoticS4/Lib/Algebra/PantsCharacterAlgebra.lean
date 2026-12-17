@@ -305,7 +305,7 @@ private theorem coeff_sqHom_eq_zero_of_odd {m : Fin 3 →₀ ℕ} {i : Fin 3} (h
       have := DFunLike.congr_fun h i
       simp only [Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul] at this
       omega
-    simp [hne]
+    simp [Ne.symm hne]
   | add p q hp hq =>
     rw [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq, add_zero]
 
@@ -331,7 +331,7 @@ private theorem coeff_bElem_mul_sqHom_eq_zero_of_even {m : Fin 3 →₀ ℕ} {i 
       simp only [Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
         oneMonom_apply] at this
       omega
-    simp [hne]
+    simp [Ne.symm hne]
   | add p q hp hq =>
     rw [map_add, mul_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq, add_zero]
 

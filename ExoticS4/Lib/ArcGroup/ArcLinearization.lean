@@ -152,7 +152,7 @@ theorem coeffLower_weight (P : ArcPresentation k σ) (f : MvPolynomial σ k) (m 
     intro c hc
     have hce : c = Finsupp.mapDomain (P.finToVar m) d := by
       by_contra hne
-      rw [coeff_monomial, ite_eq_right (Ne.symm hne)] at hc
+      rw [coeff_monomial, if_neg hne] at hc
       exact hc rfl
     rw [hce, Finsupp.weight_apply,
       Finsupp.sum_mapDomain_index (by simp) (by intros; simp [add_mul])]

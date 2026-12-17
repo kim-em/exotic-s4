@@ -238,7 +238,7 @@ private theorem boundaryBlock_chart (upper : Bool) (w : Circle) (v : Band) :
     · simp [min_eq_right h,max_eq_left h,abs_of_nonneg h]
   rw [hdiag, ← AnnulusCorner.chart_symm_boundary v.val, Homeomorph.apply_symm_apply] at he
   exact Prod.ext (congrArg (fun z : Circle × ℝ × ℝ ↦ z.1) he) (Prod.ext (congrArg (fun z : Circle × ℝ × ℝ ↦ z.2.1) he)
-    (Subtype.ext (congrArg (fun z : Circle × ℝ × ℝ ↦ z.2.2) he)))
+    (NNReal.eq (congrArg (fun z : Circle × ℝ × ℝ ↦ z.2.2) he)))
 
 /-- The actual local arc in the compact satellite bar, throughout its corner rounding. -/
 def arc (s : I) (upper plus : Bool) (n : ℤ) (x : ℝ) (v : Band) : Bar p hp :=
@@ -299,7 +299,7 @@ theorem outer_end (upper : Bool) (w : Circle) (v : Band) (hv : 0 ≤ v.val) :
   let b := boundaryBlock upper w v
   have hn : AnnulusEndpoint.normal b = 0 := min_eq_right hv
   rw [AnnulusEndpoint.toBar_exterior p hp b hn.ge]
-  have hzero : (⟨AnnulusEndpoint.normal b, hn.ge⟩ : ℝ≥0) = 0 := Subtype.ext hn
+  have hzero : (⟨AnnulusEndpoint.normal b, hn.ge⟩ : ℝ≥0) = 0 := NNReal.eq hn
   rw [hzero]
   change fromExterior p hp (knotBoundaryCollar p hp ((w,Circle.exp (nativeHeight upper v - 1/2)),0)) = _
   rw [knotBoundaryCollar_zero]

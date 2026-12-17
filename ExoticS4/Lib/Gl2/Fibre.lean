@@ -204,7 +204,7 @@ theorem linearIndependent_dotted₀ : LinearIndependent k (dotted₀ hT a b) := 
   rw [coord_teeMul, map_sum] at h
   simp only [map_smul, Module.Basis.coord_apply, Module.Basis.repr_self, smul_eq_mul,
     Finsupp.single_apply, Prod.mk.injEq, true_and, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', hS₀, if_true] at h
+    Finset.sum_ite_eq, hS₀, if_true] at h
   exact h.symm
 
 theorem span_dotted₀ : Submodule.span k (Set.range (dotted₀ hT a b)) = ⊤ := by
