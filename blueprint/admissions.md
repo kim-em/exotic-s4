@@ -268,3 +268,22 @@ Regenerate with the [admission audit commands](../scripts/README.md#headline-adm
 | Declaration | Textbook statement | Paper caller | Status |
 | --- | --- | --- | --- |
 | [`ExoticS4.External.DiffTop.exists_cappedSurface_withPunctureBijection`](../ExoticS4/External/DiffTopSurfaceCapping.lean#L28) | J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Theorem 9.29 (attaching smooth manifolds along their boundaries), applied to one disk per boundary circle | F 1294–1306, Euler weights in Ren–Willis Prop. 2.8(5) | proved |
+
+## Standard knot-bar relative Heegaard existence
+
+| Lean declaration | Paper lines | Numbered reference | Status |
+| --- | --- | --- | --- |
+| [`ExoticS4.External.DiffTop.exists_barHeegaardSplitting`](../ExoticS4/External/DiffTopKnotBar.lean) | X 1445–1461, 1477–1480 | T. Kobayashi, *Structures of full Haken manifolds*, Osaka J. Math. 24 (1987), [Theorem 2.1, p.175](https://ir.library.osaka-u.ac.jp/repo/ouka/all/10175/ojm24_01_12.pdf#page=4); smooth triangulation: B. Martelli, *An Introduction to Geometric Topology*, [Theorem 1.7.14, p.42](https://people.dm.unipi.it/martelli/Geometric_topology.pdf#page=50). Only existence at an unspecified genus and the complete co-core systems; no pants, group words, surgery framings, or upper genus bound. | standard, to be discharged |
+
+## Standard knot-bar smooth relative stabilization
+
+| Admission | Paper use | Source and scope | Status |
+| --- | --- | --- | --- |
+| [`ExoticS4.External.DiffTop.exists_barRelativeStabilization`](../ExoticS4/External/DiffTopKnotBar.lean) | X 976–978, 1445–1455, 1502–1504, 1513–1522 | M. Scharlemann, *Heegaard splittings of compact 3-manifolds*, arXiv:math/0007144 (2000), [§3.1, p.8 and Lemma 3.1, pp.8–9](https://arxiv.org/pdf/math/0007144#page=8); handle description §2.3, pp.4–5 and smooth Morse description §2.4, pp.6–7. Given an initial positive free basis and finitely many already placed framed ribbons: `n` elementary interior-ball stabilizations avoiding the basepoint and ribbons, both complete disk systems, preserved old images, trivial new images, surjective positive inclusion, and identical parametrized ribbons. No initial free-basis existence, planar-graph identification, pants, satellite words or surgery-ribbon placement is admitted. Kim decision 09 authorizes this together with relative existence, to land with their first consumers under coordinator review. | standard, to be discharged |
+
+
+## Standard based handlebody realization
+
+| Admission | Paper use | Source and scope | Status |
+| --- | --- | --- | --- |
+| [`ExoticS4.External.DiffTop.exists_planarPositiveDiffeomorph`](../ExoticS4/External/DiffTopKnotBar.lean) | X 1512–1522 | Equal-genus handlebody classification by handle decompositions; S. Hensel, *A primer on handlebody groups*, [Theorem 6.3, p.21](https://www.math.lmu.de/~hensel/papers/hno4.pdf#page=21), with Griffiths, Zieschang and Luft; S. Suzuki, *On homeomorphisms of a 3-dimensional handlebody* (1977), 111–124, for explicit handle slides; agreement of topological and smooth categories in dimension three. Kim decision 12 (14 December) approves the one combined cross-handlebody input with its first consumer. Narrow specialization from the existing smooth planar genus-g handlebody to the positive side of a supplied `BarHeegaardSplitting`, realizing an arbitrary based group isomorphism by an orientation-preserving map with local smooth ambient extensions, its exact boundary restriction, and a target basepoint path. No smooth rounding, exterior-to-planar comparison, pants, cuff homotopy or surgery placement is supplied. First consumer: [`exists_smooth_marked_positive_identification`](../ExoticS4/Paper/Manifold/KnotBarPositiveIdentification.lean). | standard, to be discharged |
