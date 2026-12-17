@@ -230,6 +230,66 @@ def reference (ℓ : FramedLink) :
     ⟨p, ⟨SmoothSphericalCrossings.referenceDiagram P k ℓ p,
       Or.inr (Or.inr (Or.inr (referenceDiagram_represents P k ℓ p)))⟩⟩
 
+section TargetNormalization
+
+open CategoryTheory
+
+variable [CommRing k] [Algebra k R] [Invertible (2 : R)]
+
+private def vacuumTargetNormalization (q : ℤ) :
+    (MorseModel.emptyDiagram (P := P) (k := k) q).diagram.complex ≅
+      (FoamCat.shiftCx q).obj (MorseModel.emptyDiagram 0).diagram.complex :=
+  eqToIso (congrArg (fun r => (MorseModel.emptyDiagram (P := P) (k := k) r).diagram.complex)
+    (zero_add q).symm)
+
+private def normalizedFlatTarget (D : FramedDiagram P k MorseModel.closedBoundary)
+    {X : FoamCat P k Empty} (h : D.diagram = .flat X) (q : ℤ) :
+    Σ D' : FramedDiagram P k MorseModel.closedBoundary,
+      D'.diagram.complex ≅ (FoamCat.shiftCx q).obj D.diagram.complex := by
+  obtain ⟨diagram, d⟩ := D
+  change diagram = .flat X at h
+  subst diagram
+  exact ⟨⟨.flat (FoamCat.shiftObj X q),
+    { components := d.components
+      boundaryComponent := d.boundaryComponent
+      boundary_shape := d.boundary_shape
+      overComponent := d.overComponent
+      underComponent := d.underComponent
+      correction := d.correction }⟩, Iso.refl _⟩
+
+open Classical in
+/-- Shift the selected reference at the same pole, retaining the prescribed flat
+web for a matching round and the original exterior for a general projection
+(F l.1272–1283, 1291–1298). -/
+private def normalizedTarget (ℓ : FramedLink) (q : ℤ) :
+    Σ D : FramedDiagram P k MorseModel.closedBoundary,
+      D.diagram.complex ≅
+        (FoamCat.shiftCx q).obj (reference (k := k) P ℓ).2.val.diagram.complex := by
+  by_cases hv : linkSupport ℓ = ∅
+  · rw [reference, dite_eq_left hv]
+    exact ⟨MorseModel.emptyDiagram q, vacuumTargetNormalization P q⟩
+  by_cases he : ℓ = equatorialUnknot
+  · rw [reference, dite_eq_right hv, dite_eq_left he]
+    exact normalizedFlatTarget P _ rfl q
+  by_cases hm : ∃ c : MatchingPair, ℓ = link c
+  · rw [reference, dite_eq_right hv, dite_eq_right he, dite_eq_left hm]
+    exact normalizedFlatTarget P _ rfl q
+  rw [reference, dite_eq_right hv, dite_eq_right he, dite_eq_right hm]
+  let p := Classical.choice (nonempty_linkPole ℓ)
+  exact ⟨referenceShiftedTarget P k ℓ p q, referenceTargetNormalization P k ℓ p q⟩
+
+/-- The chosen vacuum, rounded matching and global diagrams supply the
+endpoints and target normalization for spherical movies (F l.1272–1283). -/
+def referenceMovieEndpoints :
+    SphericalMovieEndpoints P k MorseModel.closedBoundary (realizesLink P) where
+  pole ℓ := (reference P ℓ).1
+  diagram ℓ := (reference P ℓ).2.val
+  diagram_represents ℓ := (reference P ℓ).2.property
+  shiftedTarget ℓ q := (normalizedTarget P ℓ q).1
+  targetNormalization ℓ q := (normalizedTarget P ℓ q).2
+
+end TargetNormalization
+
 /-- The reference at the canonical empty link has the literal vacuum complex
 (F l.1287–1298). -/
 theorem reference_empty [CommRing k] [Algebra k R] [Invertible (2 : R)] :

@@ -891,7 +891,7 @@ abbrev toBallReadings : KhovanovBallReadings T :=
 theorem toBallReadings_eval {ℓ : FramedLink} (B : BallFilling T.linkHomology ℓ) :
     G.toBallReadings.eval B =
       T.cobordismMap (G.exterior B.geometry)
-        ((G.pres B.link).states (PiTensorProduct.tprod k B.label)) :=
+        ((G.pres B.geometry.link).states (PiTensorProduct.tprod k B.label)) :=
   G.toSplitPresentationFamily.toBallReadings_eval B
 
 /-- Self-presentation of `splitInner links` via the radial collar
@@ -1974,7 +1974,7 @@ abbrev toLasagnaAlgebra : LasagnaAlgebra k :=
 theorem toLasagnaAlgebra_ev {ℓ : FramedLink} (B : BallFilling T.linkHomology ℓ) :
     D.toLasagnaAlgebra.ev B =
       T.cobordismMap (D.exterior B.geometry)
-        ((D.pres B.link).states (PiTensorProduct.tprod k B.label)) :=
+        ((D.pres B.geometry.link).states (PiTensorProduct.tprod k B.label)) :=
   khovanovLasagnaTheoryOfSplitPresentations_ev D.functoriality D.toSplitPresentationCoherence B
 
 /-- **Exact agreement with `MultiInputDiskMovies.splitInner_eval_lasagnaAlgebra`**: for every
@@ -1996,7 +1996,7 @@ theorem splitInner_eval_exterior_eq_states {ℓ : FramedLink} (B : BallFilling T
     T.cobordismMap (D.exterior B.geometry)
         (D.toLasagnaAlgebra.ev (splitInnerLabelled B.link B.label)) =
       T.cobordismMap (D.exterior B.geometry)
-        ((D.pres B.link).states (PiTensorProduct.tprod k B.label)) :=
+        ((D.pres B.geometry.link).states (PiTensorProduct.tprod k B.label)) :=
   (D.splitInner_eval_agreement B (D.exterior B.geometry) (D.presents B.geometry)).trans
     (D.toLasagnaAlgebra_ev B)
 

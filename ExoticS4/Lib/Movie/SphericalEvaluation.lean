@@ -97,25 +97,32 @@ theorem homotopic_of_chart {U V : Cx (FoamCat P k S.Port)}
 
 end SphericalLocalMove
 
-/-- Geometry of presentations on fixed source and target diagrams (GM.1–GM.4,
-F l.582–605). The GM realization is supplied independently of the signed evaluator. -/
-structure SphericalMovieData (T : LocalTemplates P k Label) (B : DiagramBoundary Empty)
+/-- Reference diagrams and their normalized targets, determined before
+constructing movie presentations (F l.1272–1283). -/
+structure SphericalMovieEndpoints (P : Gl2.Pigments R) (k : Type)
+    [CommRing k] [Algebra k R] (B : DiagramBoundary Empty)
     (realizesLink : SphericalLinkRealization P k B) where
   /-- An admissible pole for the reference projection of each link. -/
   pole : ∀ ℓ : FramedLink, LinkPole ℓ
   /-- The reference diagram of the given spherical link. -/
   diagram : FramedLink → FramedDiagram P k B
   diagram_represents : ∀ ℓ, realizesLink ℓ (pole ℓ) (diagram ℓ)
-  /-- The exterior degree `−χ` in the chosen framed normalization (F l.203–207, 1272–1283).
-  The identified data must come from the geometric surface. -/
-  quantumDegree : ∀ {ℓ ℓ'}, SphericalCobordism ℓ ℓ' → ℤ
-  quantumDegree_isotopic : ∀ {ℓ ℓ'} {S S' : SphericalCobordism ℓ ℓ'}, S.Isotopic S' →
-    quantumDegree S = quantumDegree S'
   /-- A framed movie stores its target with the outgoing quantum shift already inserted. -/
   shiftedTarget : FramedLink → ℤ → FramedDiagram P k B
   /-- Identify the stored target complex with the indicated shift of the reference complex. -/
   targetNormalization : ∀ ℓ q, (shiftedTarget ℓ q).diagram.complex ≅
     (FoamCat.shiftCx q).obj (diagram ℓ).diagram.complex
+
+/-- Geometry of presentations on fixed source and target diagrams (GM.1–GM.4,
+F l.582–605). The GM realization is supplied independently of the signed evaluator. -/
+structure SphericalMovieData (T : LocalTemplates P k Label) (B : DiagramBoundary Empty)
+    (realizesLink : SphericalLinkRealization P k B)
+    extends SphericalMovieEndpoints P k B realizesLink where
+  /-- The exterior degree `−χ` in the chosen framed normalization (F l.203–207, 1272–1283).
+  The identified data must come from the geometric surface. -/
+  quantumDegree : ∀ {ℓ ℓ'}, SphericalCobordism ℓ ℓ' → ℤ
+  quantumDegree_isotopic : ∀ {ℓ ℓ'} {S S' : SphericalCobordism ℓ ℓ'}, S.Isotopic S' →
+    quantumDegree S = quantumDegree S'
   /-- Geometric readings include their placement and trace data. -/
   Presentation : FramedLink → FramedLink → ℤ → Type 1
   /-- The exact framed word in the chosen presentation. -/

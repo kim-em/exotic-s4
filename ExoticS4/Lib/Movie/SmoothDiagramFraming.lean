@@ -25,11 +25,12 @@ The crossing complexes already include their own shifts (F l.1276–1283). -/
 def normalFramingShift (L : FramedLink) (p : LinkPole L) : ℤ :=
   ∑ i, framingCorrection L p i
 
-/-- Equip the actual projection with its positive component parameters, physical crossing
-sheets and transported normal-framing degree (F l.1272–1283). -/
-def globalFramedDiagram : FramedDiagram P k MorseModel.closedBoundary :=
-  let e := globalCrossingEquiv hK hdisj P k (normalFramingShift L p)
-  { diagram := globalDiagram hK hdisj P k (normalFramingShift L p)
+/-- Decorate the projection independently of the shift stored on its exterior
+(F l.1272–1283). -/
+def globalFramedDiagramWithShift (shift : ℤ) :
+    FramedDiagram P k MorseModel.closedBoundary :=
+  let e := globalCrossingEquiv hK hdisj P k shift
+  { diagram := globalDiagram hK hdisj P k shift
     decoration :=
       { components := SphericalLinkCircles.count L
         boundaryComponent := Sum.elim Empty.elim Empty.elim
@@ -37,6 +38,11 @@ def globalFramedDiagram : FramedDiagram P k MorseModel.closedBoundary :=
         overComponent := fun i => (overSheet (e i)).1
         underComponent := fun i => (underSheet (e i)).1
         correction := framingCorrection L p } }
+
+/-- Equip the actual projection with its positive component parameters, physical crossing
+sheets and transported normal-framing degree (F l.1272–1283). -/
+def globalFramedDiagram : FramedDiagram P k MorseModel.closedBoundary :=
+  globalFramedDiagramWithShift hK hdisj P k (normalFramingShift L p)
 
 /-- The actual normal phase on the same projected components gives the stored correction
 (F l.1276–1282). -/
@@ -57,6 +63,7 @@ theorem globalFramedDiagram_selfWrithe (i : Fin (SphericalLinkCircles.count L)) 
   apply Fintype.sum_equiv (globalCrossingEquiv hK hdisj P k (normalFramingShift L p))
   intro j
   simp only [DiagramDecoration.crossingContribution, globalFramedDiagram,
+    globalFramedDiagramWithShift,
     globalDiagram_crossingSign]
 
 open Classical in
@@ -125,5 +132,32 @@ theorem referenceDiagram_empty_complex [CommRing k] [Algebra k R] [Invertible (2
       Gl2.Tangle.Diagram.vacuum := by
   simp only [referenceDiagram, ite_true, Gl2.Tangle.Diagram.vacuum]
   rfl
+
+open Classical in
+/-- Store the outgoing shift on the vacuum or on the original flat exterior.
+The normal correction and the signed crossing leaves are retained
+(F l.1272–1283). -/
+def referenceShiftedTarget (L : FramedLink) (p : LinkPole L) (q : ℤ) :
+    FramedDiagram P k MorseModel.closedBoundary :=
+  if L = FramedLink.empty then MorseModel.emptyDiagram q else
+    let h := (exists_disjoint_vertex_squares L p).choose_spec
+    globalFramedDiagramWithShift h.1 h.2 P k (normalFramingShift L p + q)
+
+open Classical in
+/-- The spherical movie target uses one outgoing quantum shift of the framed
+reference complex (F l.1276–1283). -/
+def referenceTargetNormalization [CommRing k] [Algebra k R] [Invertible (2 : R)]
+    (L : FramedLink) (p : LinkPole L) (q : ℤ) :
+    (referenceShiftedTarget P k L p q).diagram.complex ≅
+      (Gl2.Tangle.FoamCat.shiftCx q).obj (referenceDiagram P k L p).diagram.complex := by
+  by_cases he : L = FramedLink.empty
+  · simp only [referenceShiftedTarget, referenceDiagram, he, ite_true]
+    exact eqToIso (congrArg (fun r => (MorseModel.emptyDiagram (P := P) (k := k) r).diagram.complex)
+      (zero_add q).symm)
+  · simp only [referenceShiftedTarget, referenceDiagram, he, ite_false]
+    let h := (exists_disjoint_vertex_squares L p).choose_spec
+    exact Gl2.Tangle.Diagram.composeFlatOffsetIso (physicalGluing h.1 h.2)
+      Function.Embedding.ofIsEmpty (indexedTensor (fun v => (vertexPiece h.1 v).diagram P k))
+      { exteriorObject P k with shift := normalFramingShift L p } q
 
 end ExoticS4.Movie.SmoothSphericalCrossings

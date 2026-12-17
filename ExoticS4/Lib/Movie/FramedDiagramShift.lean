@@ -2,6 +2,7 @@
 module
 
 public import ExoticS4.Lib.Gl2.Tangle.CxCoordinateIso
+public import ExoticS4.Lib.Gl2.Tangle.Movie.CutStrand
 public import ExoticS4.Lib.Gl2.Tangle.Movie.LinkHomology
 public import ExoticS4.Lib.Movie.MorseModelEndpoints
 
@@ -38,22 +39,28 @@ private theorem comp_eqToHom_val {A : Type} [Fintype A] [DecidableEq A]
   cases h
   exact congrArg Subtype.val (Category.comp_id f)
 
+/-- The two presentations of the shifted term have the same web and shift. -/
+private theorem composeFlatOffsetTerm (θ : Equiv.Perm (C ⊕ E)) (f : B ↪ C ⊕ E)
+    (D : Diagram P k C) (X : FoamCat P k E) (r : ℤ)
+    (i : (compose θ f D (.flat (FoamCat.shiftObj X r))).complex.X.ι) :
+    (compose θ f D (.flat (FoamCat.shiftObj X r))).complex.X.X i =
+      ((FoamCat.shiftCx r).obj (compose θ f D (.flat X)).complex).X.X i :=
+  congrArg (fun s => (⟨_, _, s⟩ : FoamCat P k B))
+    (add_assoc (D.complex.X.X i.1).shift X.shift r).symm
+
 set_option maxHeartbeats 1200000 in
 -- The matrix comparison reduces the dependent tensor, regluing and closure objects.
 set_option backward.isDefEq.respectTransparency false in
 /-- Adding a stored quantum shift on a flat exterior implements the same
 shift of the entire composed complex, including its differential (F l.1274–1283). -/
-def composeFlatShiftIso (θ : Equiv.Perm (C ⊕ E)) (f : B ↪ C ⊕ E)
+def composeFlatOffsetIso (θ : Equiv.Perm (C ⊕ E)) (f : B ↪ C ⊕ E)
     (D : Diagram P k C) (X : FoamCat P k E) (r : ℤ) :
-    (compose θ f D (.flat { X with shift := r })).complex ≅
-      (FoamCat.shiftCx r).obj (compose θ f D (.flat { X with shift := 0 })).complex := by
-  let Xr : FoamCat P k E := { X with shift := r }
-  let X₀ : FoamCat P k E := { X with shift := 0 }
+    (compose θ f D (.flat (FoamCat.shiftObj X r))).complex ≅
+      (FoamCat.shiftCx r).obj (compose θ f D (.flat X)).complex := by
+  let Xr := FoamCat.shiftObj X r
   let K := (compose θ f D (.flat Xr)).complex
-  let L := (FoamCat.shiftCx r).obj (compose θ f D (.flat X₀)).complex
-  have he (i : K.X.ι) : K.X.X i = L.X.X i := by
-    exact congrArg (fun s => (⟨_, _, s⟩ : FoamCat P k B))
-      (congrArg (· + r) (add_zero (D.complex.X.X i.1).shift).symm)
+  let L := (FoamCat.shiftCx r).obj (compose θ f D (.flat X)).complex
+  have he (i : K.X.ι) : K.X.X i = L.X.X i := composeFlatOffsetTerm θ f D X r i
   refine Cx.coordinateIso K L (Equiv.refl _) (fun i => eqToIso (he i)) (fun _ => rfl) ?_
   rintro ⟨i, ⟨⟩⟩ ⟨j, ⟨⟩⟩
   apply FoamCat.hom_ext
@@ -63,10 +70,74 @@ def composeFlatShiftIso (θ : Equiv.Perm (C ⊕ E)) (f : B ↪ C ⊕ E)
       FoamCat.reglue]
     simp only [Mat_.add_apply, Pairing.matMap, Mat_.id_apply_self,
       show (Cx.single Xr 0).d () () = 0 from rfl,
-      show (Cx.single X₀ 0).d () () = 0 from rfl, Pairing.map_zero_right, add_zero]
+      show (Cx.single X 0).d () () = 0 from rfl, Pairing.map_zero_right, add_zero]
     rfl
   exact (comp_eqToHom_val (K.d (i, ()) (j, ())) (he (j, ()))).trans
     (hd.trans (eqToHom_comp_val (he (i, ())) (L.d (i, ()) (j, ()))).symm)
+
+/-- Adding a stored quantum shift on a flat exterior implements the same
+shift of the entire composed complex, including its differential (F l.1274–1283). -/
+def composeFlatShiftIso (θ : Equiv.Perm (C ⊕ E)) (f : B ↪ C ⊕ E)
+    (D : Diagram P k C) (X : FoamCat P k E) (r : ℤ) :
+    (compose θ f D (.flat { X with shift := r })).complex ≅
+      (FoamCat.shiftCx r).obj (compose θ f D (.flat { X with shift := 0 })).complex :=
+  eqToIso (congrArg (fun n => (compose θ f D (.flat { X with shift := n })).complex)
+    (zero_add r).symm) ≪≫ composeFlatOffsetIso θ f D { X with shift := 0 } r
+
+/-- Planar composition of a chain map and a foam between flat exterior webs,
+using the same port permutation and closure (F l.1195–1196, 1274–1283). -/
+def composeFlatMap (θ : Equiv.Perm (C ⊕ E)) (f : B ↪ C ⊕ E)
+    {D D' : Diagram P k C} {X Y : FoamCat P k E}
+    (u : D.complex ⟶ D'.complex) (v : X ⟶ Y) :
+    (compose θ f D (.flat X)).complex ⟶ (compose θ f D' (.flat Y)).complex :=
+  (Cx.map (FoamCat.reindex f)).map
+    ((Cx.map (FoamCat.reglue θ)).map (FoamCat.tensor.tensorMap u (Cx.singleMap v 0)))
+
+set_option maxHeartbeats 1200000 in
+-- The comparison unfolds both dependent tensor matrices and the closure projection.
+set_option backward.isDefEq.respectTransparency false in
+/-- Moving a common exterior shift onto the composed cube commutes with
+the actual chain maps, including the port permutation and closure
+(F l.1195–1196, 1274–1283). -/
+theorem composeFlatOffsetIso_naturality (θ : Equiv.Perm (C ⊕ E)) (f : B ↪ C ⊕ E)
+    {D D' : Diagram P k C} {X Y : FoamCat P k E}
+    (u : D.complex ⟶ D'.complex) (v : X ⟶ Y) (r : ℤ) :
+    composeFlatMap θ f (D := D) (D' := D') u (FoamCat.shiftMap r v) ≫
+        (composeFlatOffsetIso θ f D' Y r).hom =
+      (composeFlatOffsetIso θ f D X r).hom ≫
+        (FoamCat.shiftCx r).map (composeFlatMap θ f (D := D) (D' := D') u v) := by
+  apply Cx.hom_ext
+  refine Mat_.hom_ext _ _ (fun i j => ?_)
+  simp only [Cx.comp_f, composeFlatOffsetIso, Cx.coordinateIso, MatIndex.coordinateHom_comp]
+  have h := MatIndex.comp_coordinateHom
+    (M := (compose θ f D' (.flat (FoamCat.shiftObj Y r))).complex.X)
+    (N := ((FoamCat.shiftCx r).obj (compose θ f D' (.flat Y)).complex).X)
+    (Equiv.refl _) (fun j => eqToIso (composeFlatOffsetTerm θ f D' Y r j))
+    (composeFlatMap θ f (D := D) (D' := D') u (FoamCat.shiftMap r v)).f i j
+  refine h.trans ?_
+  apply FoamCat.hom_ext
+  have hv : ((composeFlatMap θ f (D := D) (D' := D') u (FoamCat.shiftMap r v)).f i j).val =
+      (((FoamCat.shiftCx r).map (composeFlatMap θ f (D := D) (D' := D') u v)).f i j).val := rfl
+  exact (comp_eqToHom_val _ (composeFlatOffsetTerm θ f D' Y r j)).trans
+    (hv.trans (eqToHom_comp_val (composeFlatOffsetTerm θ f D X r i) _).symm)
+
+/-- Moving a subdivision across an exterior port commutes with normalization
+after regluing and closure, for every smoothing of the other factor
+(F l.1274–1283). -/
+theorem composeFlatOffsetIso_moveSubdivisionAcrossCut
+    (θ : Equiv.Perm (C ⊕ E)) (f : B ↪ C ⊕ E)
+    (D : Diagram P k C) (X : FoamCat P k E) (c : E) (r : ℤ) :
+    composeFlatMap θ f (D := D) (D' := D) (𝟙 D.complex)
+        ((FoamCat.shiftObj X r).moveSubdivisionAcrossCut c).iso.hom ≫
+        (composeFlatOffsetIso θ f D (X.cutStrand c true) r).hom =
+      (composeFlatOffsetIso θ f D (X.cutStrand c false) r).hom ≫
+        (FoamCat.shiftCx r).map
+          (composeFlatMap θ f (D := D) (D' := D) (𝟙 D.complex)
+            (X.moveSubdivisionAcrossCut c).iso.hom) :=
+  (congrArg (fun v => composeFlatMap θ f (D := D) (D' := D) (𝟙 D.complex) v ≫
+    (composeFlatOffsetIso θ f D (X.cutStrand c true) r).hom)
+    (FoamCat.moveSubdivisionAcrossCut_shift X c r)).trans
+    (composeFlatOffsetIso_naturality θ f (𝟙 D.complex) (X.moveSubdivisionAcrossCut c).iso.hom r)
 
 end ExoticS4.Gl2.Tangle.Diagram
 
