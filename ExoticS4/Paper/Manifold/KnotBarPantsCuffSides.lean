@@ -1,0 +1,72 @@
+import ExoticS4.Paper.Manifold.KnotBarPantsOrientedIncidence
+
+/-! # The two sides of each C7 cuff
+
+The oriented triangle incidence pairs all pants legs with the two sides
+of each edge (X 1489–1496). This finite bijection asserts no placement.
+-/
+
+open Set Topology Function
+
+namespace ExoticS4.KnotBar.Pants
+
+/-- Distinct sides of a triangle give distinct cuffs (X 1493–1496). -/
+theorem pants_injective {n : ℕ} (P : Face n) : Function.Injective (pants P) := by
+  obtain ⟨ha, hb, hc, h₀, h₁, h₂⟩ := face_incidence P
+  intro r s h
+  have he := congrArg (fun q => s((edge q).1, (edge q).2)) h
+  fin_cases r <;> fin_cases s <;> try rfl
+  all_goals simp_all only [Sym2.eq_iff]
+  all_goals aesop
+
+private theorem face_eq_of_cuffSide {n : ℕ} (P : Face n) (r : Fin 3) :
+    P = if xor (edgeReversed (pants P r)) (cuffSide P r) then
+      (incident (pants P r)).2 else (incident (pants P r)).1 := by
+  rw [cuffSide_eq_xor, ← Bool.xor_assoc, Bool.xor_self, Bool.false_xor]
+  have h := (mem_incident P (pants P r)).mp ⟨r, rfl⟩
+  by_cases hP : P = (incident (pants P r)).2
+  · change P = if decide (P = (incident (pants P r)).2) then _ else _
+    rw [ite_eq_left (by simpa using hP)]
+    exact hP
+  · change P = if decide (P = (incident (pants P r)).2) then _ else _
+    rw [ite_eq_right (by simpa using hP)]
+    exact h.resolve_right hP
+
+/-- All legs of the C7 triangulation, paired with the two sides of each edge
+(X 1490–1496). The first coordinate is exactly the given cuff incidence. -/
+noncomputable def cuffSideEquiv (n : ℕ) : (Face n × Fin 3) ≃ (Edge n × Bool) :=
+  Equiv.ofBijective (fun p => (pants p.1 p.2, cuffSide p.1 p.2)) (by
+    constructor
+    · intro p q h
+      have he : pants p.1 p.2 = pants q.1 q.2 := congrArg Prod.fst h
+      have hs : cuffSide p.1 p.2 = cuffSide q.1 q.2 := congrArg Prod.snd h
+      have hp := face_eq_of_cuffSide p.1 p.2
+      have hq := face_eq_of_cuffSide q.1 q.2
+      rw [he, hs] at hp
+      have hf : p.1 = q.1 := hp.trans hq.symm
+      apply Prod.ext hf
+      exact pants_injective q.1 (by simpa only [hf] using he)
+    · rintro ⟨e, b⟩
+      let P := if xor (edgeReversed e) b then (incident e).2 else (incident e).1
+      have hP : P = (incident e).1 ∨ P = (incident e).2 := by
+        cases hf : edgeReversed e <;> cases b <;> simp [P, hf]
+      obtain ⟨r, hr⟩ := (mem_incident P e).mpr hP
+      refine ⟨(P, r), Prod.ext hr ?_⟩
+      change cuffSide P r = b
+      rw [cuffSide_eq_xor, hr]
+      cases hf : edgeReversed e <;> cases b <;> simp [P, hf, incident_distinct])
+
+/-- Conventional finite indices for the actual cuff-side bijection
+(X 1489–1496). -/
+noncomputable def indexedCuffSideEquiv (n : ℕ) :
+    (Fin (2 * genus n - 2) × Fin 3) ≃ (Fin (3 * genus n - 3) × Bool) :=
+  ((Equiv.prodCongr (faceEquiv n).symm (Equiv.refl _)).trans (cuffSideEquiv n)).trans
+    (Equiv.prodCongr (edgeEquiv n) (Equiv.refl _))
+
+/-- The first coordinate is the existing conventional pants incidence
+(X 1493–1496). -/
+@[simp] theorem indexedCuffSideEquiv_fst (n : ℕ)
+    (P : Fin (2 * genus n - 2)) (r : Fin 3) :
+    (indexedCuffSideEquiv n (P, r)).1 = indexedPants n P r := rfl
+
+end ExoticS4.KnotBar.Pants
