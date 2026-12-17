@@ -4,6 +4,7 @@ public import ExoticS4.Lib.Gluing.EquatorialCap
 public import ExoticS4.Lib.Gluing.LeeBendMarkingBridge
 public import ExoticS4.Lib.Homological.GComplexRetractKoszulAssembly
 public import ExoticS4.Lib.Lasagna.SkeinLasagnaSphereAssembly
+public import ExoticS4.Lib.Movie.RoundedMatchingReference
 
 /-!
 # The comparison by complementary caps for rounded matching Homs
@@ -69,6 +70,42 @@ theorem card_matchingCupDots {m : ℕ} (a b : Matching m) :
   classical
   rw [Nat.card_eq_fintype_card, Fintype.card_finset]
   exact congrArg (2 ^ ·) (Matching.circles_toArc a b P k (Classical.choice ⟨a⟩))
+
+open Movie.RoundedMatching in
+/-- Identify a subset of dotted matching circles with a subset of the components
+of the planar carrier (F l.1203–1206, 1217–1219). -/
+def matchingCupDotsEquiv {m : ℕ} (a b : Matching m) :
+    MatchingCupDots k P a b ≃ Finset (_root_.ConnectedComponents (carrier a b)) := by
+  have h : (arcGenerator (k := k) P b).perm⁻¹ * (arcGenerator P a).perm = a.evenPerm b :=
+    Equiv.ext fun i => Subtype.ext (roundedDiagram_next (k := k) P a b i)
+  exact Equiv.finsetCongr ((Equiv.cast (congrArg
+    (fun p => Quotient (Perm.SameCycle.setoid p)) h)).trans (componentsEquiv a b))
+
+open Movie.RoundedMatching in
+/-- At arity at least two the transported matching cups form a basis on the
+chosen spherical round, indexed by dot subsets of its actual planar components
+(F l.1217–1231, 1296–1299). -/
+def roundedCupBasis {m : ℕ} (a b : Matching (m + 2)) :
+    Module.Basis (Finset (_root_.ConnectedComponents (carrier a b))) k
+      ((reference (k := k) P (Movie.RoundedMatching.round a b)).2.val.diagram.linkComplex).H :=
+  ((matchingCupBasis hT a b).map (referenceBend P hT a b)).reindex
+    (matchingCupDotsEquiv (k := k) (P := P) a b)
+
+open Movie.RoundedMatching in
+/-- A rounded cup with dot subset `S` has degree `(0, -c + 2 |S|)`, where
+`c` is the number of circles (F l.1229–1231). -/
+theorem roundedCupBasis_mem_Hdeg {m : ℕ} (a b : Matching (m + 2))
+    (S : Finset (_root_.ConnectedComponents (carrier a b))) :
+    roundedCupBasis hT a b S ∈
+      ((reference (k := k) P (Movie.RoundedMatching.round a b)).2.val.diagram.linkComplex).Hdeg
+        0 (-(a.circleCount b : ℤ) + 2 * S.card) := by
+  let T := (matchingCupDotsEquiv (k := k) (P := P) a b).symm S
+  have hTcard : T.card = S.card := Finset.card_map _
+  simp only [roundedCupBasis, Module.Basis.reindex_apply, Module.Basis.map_apply, ← hTcard]
+  let q : ℤ := ((m + 2 : ℕ) : ℤ) - a.circleCount b + 2 * T.card
+  have hq : -(a.circleCount b : ℤ) + 2 * T.card = q - ((m + 2 : ℕ) : ℤ) := by omega
+  rw [hq, ← referenceBend_grade P hT a b 0 q]
+  exact ⟨_, matchingCupBasis_mem_Hdeg hT a b T, rfl⟩
 
 end Gl2DiskTheory
 
