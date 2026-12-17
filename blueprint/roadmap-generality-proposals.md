@@ -94,3 +94,18 @@ Start these once most batch PRs are on `main` (tracked in Kim's TODO list):
 
 Pulled forward (Kim, 2026-12-07): SingularRicciFlows, written now because the Ricci-flow layers of
 DiffeomorphismGroupsOfThreeManifolds (4019) consume it.
+
+## Execution of the held work (Kim chose "start what has merged", 2026-12-18)
+
+Brief: roadmap-heldwork-brief.md. About five agents at a time.
+
+Wave 1: B1 (ArithmeticStatisticsPartII <- 3790); B3 (Cerf one-parameter in GaugeQuiltFieldTheory and
+HeegaardFloer <- 3782); B6 (HilbertModularSurfaces, NeronModels PartII <- 3789); B8
+(ArithmeticLocallySymmetricSpaces <- 3783); B2 §7.5 then B4 without 3774 (KhovanovHomology <- 3921;
+slice-torus Milnor conjecture in GeometricTopology, consumed by EquivariantGlNLinkHomology and
+CombinatorialHeegaardFloer).
+Wave 2: C6 with s-cobordism, Kirby calculus and Chapman; C4 SoergelBimodules; BGG category O;
+Brundan-Kleshchev; MotivesAndAlgebraicCycles §5.2 <- 3786.
+Wave 3: C7 GeometricMotivicIntegration; C8 DG versus stable infinity-categories (new roadmap only);
+KacMoodyPartII canonical bases of tensor products; B7 (Schur-Weyl, Brauer, BMW); C9 items.
+Waiting on open PRs: B2 §7.8 (3771); B4 for 3774; B5 (3784); C8 rewrites of 3787 and 3788.
