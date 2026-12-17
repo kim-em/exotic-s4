@@ -419,4 +419,32 @@ theorem bindingFrame_det_pos (u : ℝ) :
   change 0 < a * c * 0 - a * (-1) * 1 - c * a * 0 + c * (-1) * u + 1 * a * 1 - 1 * c * u
   exact he.symm ▸ h
 
+private theorem deriv_reflect_comp {f : ℝ → DiskPlane × ℝ} {u : ℝ} {v : DiskPlane × ℝ}
+    (h : HasDerivAt f v u) :
+    deriv (DiskPlacement.reflect ∘ f) u = (v.1, -v.2) :=
+  (show HasDerivAt (DiskPlacement.reflect ∘ f) (v.1, -v.2) u from
+    HasDerivAt.prodMk h.fst (HasDerivAt.const_sub 1 h.snd)).deriv
+
+private theorem reflect_frame_det (b r : DiskPlane × ℝ) :
+    Matrix.det !![-b.1 0, r.1 0, 1; -b.1 1, r.1 1, -1; -(-b.2), -r.2, 0] =
+      Matrix.det !![b.1 0, r.1 0, 1; b.1 1, r.1 1, -1; b.2, r.2, 0] := by
+  simp [Matrix.det_fin_three]
+
+/-- Chronological reflection reverses the induced binding direction and
+reverses the ambient orientation. The reflected red direction followed
+by the transverse direction into the same blue facet therefore still
+has the positive cyclic order (BHPW Figure 1, l.478–487 and l.621–627). -/
+theorem reflectedBindingFrame_det_pos (u : ℝ) :
+    let t := (1 + u ^ 2) / 2
+    let b := deriv (DiskPlacement.reflect ∘ bindingPoint) u
+    let r := deriv (DiskPlacement.reflect ∘ redPoint u) t
+    0 < Matrix.det !![-b.1 0, r.1 0, 1; -b.1 1, r.1 1, -1; -b.2, r.2, 0] := by
+  let t := (1 + u ^ 2) / 2
+  have hb := (hasDerivAt_bindingPoint u).differentiableAt.hasDerivAt
+  have hr := (hasDerivAt_redPoint_time u t).differentiableAt.hasDerivAt
+  dsimp only
+  rw [deriv_reflect_comp hb, deriv_reflect_comp hr]
+  exact (reflect_frame_det (deriv bindingPoint u) (deriv (redPoint u) t)).symm ▸
+    bindingFrame_det_pos u
+
 end ExoticS4.Movie.FoamZipModel
