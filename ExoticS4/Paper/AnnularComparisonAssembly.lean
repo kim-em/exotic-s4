@@ -791,6 +791,34 @@ theorem AnnularComparisonPlacement.characterLiftsVanish_of_bidegShift
   exact (p.defect.embedBidegShift (p.defect.coordinates.vacuumLift n q)
     (n - 2 * q) (2 * q) e).injective.subsingleton
 
+namespace AnnularComparisonPlacement
+
+variable (p : AnnularComparisonPlacement k)
+
+/-- Concrete `AnnularTheory k` constructed from `p` and degree-two vanishing
+`p.CharacterLiftsVanish 2` (paper X, lines 4342–4353, 4755–4794, 4923–4929). -/
+def toAnnularTheory [CharZero k] (vanish : p.CharacterLiftsVanish 2) : AnnularTheory k where
+  toAnnularCoreGeometry := p.base
+  heart := (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement).heart
+  heartLabels := (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement).labels
+  reconstruction := p.reconstruction
+  radialWire := Annular.radialWireOfScalar p.reconstruction 1
+  realization := p.defect
+  projection := p.projection
+  radialBoundary := p.boundary
+  thm_7_1_invariants :=
+    p.boundary.invariants_of_vacuum_two
+      (Annular.VacuumLiftTests.ofCharacters p.defect 2
+        (p.defect.generate_of_rotationCycles 2 (p.defect.hasRotationCycles 2)) vanish).vanishes
+
+/-- Concrete `AnnularComparison p.disk.gl2 (p.toAnnularTheory vanish)` assembled from `p.excision`.
+-/
+def toAnnularComparison [CharZero k] (vanish : p.CharacterLiftsVanish 2) :
+    AnnularComparison p.disk.gl2 (p.toAnnularTheory vanish) :=
+  SignedPowerExcision.comparisonOn (p.toAnnularTheory vanish) p.excision
+
+end AnnularComparisonPlacement
+
 /-- Construct C9 from an `AnnularComparisonPlacement` whose realized degree-two
 rotation-character lifts have vanishing Hom space to the annular unit. The
 empty-annulus scalar quasi-isomorphism, rational rotation-cycle descent, and
@@ -798,14 +826,8 @@ radial wire comparison are supplied unconditionally
 (X 4342–4353, 4755–4794, 4923–4929). -/
 theorem AnnularComparisonPlacement.exists_comparison [CharZero k] (p : AnnularComparisonPlacement k)
     (vanish : p.CharacterLiftsVanish 2) :
-    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) := by
-  have tests := VacuumLiftTests.ofCharacters p.defect 2
-    (p.defect.generate_of_rotationCycles 2 (p.defect.hasRotationCycles 2)) vanish
-  apply SignedPowerExcision.exists_annularComparison_of_signedCut p.disk p.excision
-    (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement) p.reconstruction
-    (Annular.radialWireOfScalar p.reconstruction 1)
-    p.defect p.projection p.boundary
-  exact p.boundary.invariants_of_vacuum_two tests.vanishes
+    ∃ (G : DerivedGluingTheory k) (A : AnnularTheory k), Nonempty (AnnularComparison G.gl2 A) :=
+  ⟨p.disk, p.toAnnularTheory vanish, ⟨p.toAnnularComparison vanish⟩⟩
 
 /-- Construct C9 from bigraded shift isomorphisms identifying the realized
 degree-two rotation-character lifts with shifts of the annular unit

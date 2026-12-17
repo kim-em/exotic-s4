@@ -628,26 +628,15 @@ namespace AnnularComparisonPlacement
 degree-two character-lift vanishing, keeping `p.disk` and `p.base` fixed (X 4342–4353,
 4923–4929). -/
 def annularTheoryOfVanish [CharZero k] (p : AnnularComparisonPlacement.{u, v} k)
-    (vanish : p.CharacterLiftsVanish 2) : AnnularTheory k where
-  toAnnularCoreGeometry := p.base
-  heart := (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement).heart
-  heartLabels := (PlacedHeartData.ordinaryHeart (B := p.base) p.heartPlacement).labels
-  reconstruction := p.reconstruction
-  radialWire := Annular.radialWireOfScalar p.reconstruction 1
-  realization := p.defect
-  projection := p.projection
-  radialBoundary := p.boundary
-  thm_7_1_invariants :=
-    p.boundary.invariants_of_vacuum_two
-      (Annular.VacuumLiftTests.ofCharacters p.defect 2
-        (p.defect.generate_of_rotationCycles 2 (p.defect.hasRotationCycles 2)) vanish).vanishes
+    (vanish : p.CharacterLiftsVanish 2) : AnnularTheory k :=
+  p.toAnnularTheory vanish
 
 /-- Construct the explicit `AnnularComparison p.disk.gl2 (p.annularTheoryOfVanish vanish)`
 directly on `p.disk.gl2` via `SignedPowerExcision.comparisonOn` (X 1752–1765, 4342–4353). -/
 def annularComparisonOfVanish [CharZero k] (p : AnnularComparisonPlacement.{u, v} k)
     (vanish : p.CharacterLiftsVanish 2) :
     AnnularComparison p.disk.gl2 (p.annularTheoryOfVanish vanish) :=
-  SignedPowerExcision.comparisonOn (p.annularTheoryOfVanish vanish) p.excision
+  p.toAnnularComparison vanish
 
 /-- Explicit `AnnularTheory k` assembled from an `AnnularComparisonPlacement k` and a
 `BoundedHeartRealizationCompat` (`Lib/Annular/BoundedRealizationComparison.lean`). -/
