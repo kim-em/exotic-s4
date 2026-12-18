@@ -1,10 +1,10 @@
-Updated Fri 18 Dec 13:46 AEDT
+Updated Fri 18 Dec 13:56 AEDT
 
 # Tau Ceti roadmap batch (exotic-s4 prerequisites): ledger
 
 ## Working on
 
-- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 13:46 AEDT.
+- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 13:56 AEDT.
 - No agents running. 7173 waits on decision 07.
 
 ## Needs your decision
@@ -66,7 +66,7 @@ New PRs (ready for review unless noted):
 - C9 resultants: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7190 (Poisson route written out)
 - C9 KLF: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7192
 - C9 Weil rigidity: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7194
-- C6: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7153 (WhiteheadTorsionAndSCobordism), https://github.com/TauCetiProject/TauCetiRoadmap/pull/7162 (PseudoIsotopy), https://github.com/TauCetiProject/TauCetiRoadmap/pull/7166 (KirbyCalculus)
+- C6: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7153 (WhiteheadTorsionAndSCobordism; first-pass findings self-fixed in bef3f02), https://github.com/TauCetiProject/TauCetiRoadmap/pull/7162 (PseudoIsotopy), https://github.com/TauCetiProject/TauCetiRoadmap/pull/7166 (KirbyCalculus)
 
 Remaining:
 - Wave 2: C6 done (7153, 7162, 7166); C4, BGG O, Brundan-Kleshchev running; MotivesAndAlgebraicCycles §5.2 stopped (cycle, decision 06).
