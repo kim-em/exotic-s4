@@ -1,18 +1,19 @@
-Updated Fri 18 Dec 11:58 AEDT
+Updated Fri 18 Dec 12:03 AEDT
 
 # Tau Ceti roadmap batch (exotic-s4 prerequisites): ledger
 
 ## Working on
 
 - Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 11:58 AEDT.
-- Fix-ups: 7173 (C8, own route for §4.4, sketches) since 11:48; 7174 (BK, Ariki as hypothesis) since 11:52.
+- 7173 waits on decision 07; 7174 waits for the geometric KLR roadmap.
 - Wave 3 agents:
-  B7 follow-ups: SchurWeyl Brauer refresh then BMWAlgebras (11:56), C9 Birman-Hilden (11:58), C9 odd Khovanov (11:57).
+  B7 follow-ups: SchurWeyl Brauer refresh then BMWAlgebras (11:56), geometric KLR (VV) (12:01), C9 Birman-Hilden (11:58), C9 odd Khovanov (11:57).
 
 ## Needs your decision
 
-- /home/kim/exotic-s4/blueprint/decisions/05-b2-khovanov-movie-cycle.md: B2 creates a cycle; restructure, drop, or close and queue a LinkDiagrams extraction?
+- /home/kim/exotic-s4/blueprint/decisions/05-b2-khovanov-movie-cycle.md: B2 creates a roadmap-level cycle; restructure (A), drop (B), close and queue LinkDiagrams (C), or keep as is since the AI review accepts it (D)?
 - /home/kim/exotic-s4/blueprint/decisions/06-motives-reconstruction-ownership.md: Motives §5.2 needs an ownership reversal; reverse, drop, or queue?
+- /home/kim/exotic-s4/blueprint/decisions/07-c8-cohn-gap.md: 7173 headline rests on a gap in Cohn; ready with the gap stated, rewrite via Haugseng, or drop the comparison?
 
 ## Problems
 
@@ -30,6 +31,7 @@ Updated Fri 18 Dec 11:58 AEDT
 10. MotivesAndAlgebraicCycles §5.2 corollary would be a cycle (decision 06).
 11. 7162 (PseudoIsotopy) cites HeegaardFloer M.5 for jet transversality, which 7146 moves to CerfTheory: retarget when 7146 merges or 7162 is reviewed.
 12. 7146: preliminary passes found two P2 findings (MorseNovikov: §2.5 does not cover local potentials; CerfTheory: derivative-loss claim wrong, and §3.2 disc embedding duplicates HeegaardFloer M.0a); the bot is self-applying fixes (MorseNovikov a43b0f8, CerfTheory f4c3671). Left over: HeegaardFloer M.0a should cite CerfTheory §3.2 for embedded discs. Intervene only if something is left after the final review.
+13. 7173 headline rests on a gap in Cohn's proof (decision 07).
 
 ## Details
 
@@ -51,8 +53,8 @@ New PRs (ready for review unless noted):
 - B8: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7144 (Gabber-Kac now cited)
 - BGG O: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7170
 - C4: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7172 (unsourced claims narrowed)
-- C8: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7173 (draft, fix-up running)
-- BK: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7174 (draft, fix-up running)
+- C8: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7173 (draft, decision 07)
+- BK: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7174 (draft until the geometric KLR roadmap exists)
 - C7: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7175
 - KMII: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7176
 - C6: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7153 (WhiteheadTorsionAndSCobordism), https://github.com/TauCetiProject/TauCetiRoadmap/pull/7162 (PseudoIsotopy), https://github.com/TauCetiProject/TauCetiRoadmap/pull/7166 (KirbyCalculus)
