@@ -3,6 +3,7 @@ Paper F, Lemma 6.5, paragraph "Inverting the power maps": conilpotency from the 
 -/
 module
 
+public import ExoticS4.Lib.Algebra.GradedSubcoalgebra
 public import ExoticS4.Paper.LoopSurgery.HopfPower
 
 /-!
@@ -32,17 +33,18 @@ This file formalizes this argument.
 * `exists_augmentationProjection_pow_apply_eq_zero_of_bigraded`: an element of a
   finite-dimensional bigraded subcoalgebra whose bidegrees satisfy these bounds, and whose
   `(0, 0)` part lies in `k · 1`, is killed by all sufficiently high powers of `J`.
-* `powerMap_bijective_of_degree_bounds`: the degree bounds on a bigrading of `H`, together with
-  the existence of such a bigraded subcoalgebra through each element, discharge the termination
-  hypothesis of `powerMap_bijective`, so the power maps `id^{*d}`, `d > 0`, are bijective.
+* `powerMap_bijective_of_degree_bounds`: the degree bounds on a bigrading `H = ⊕ H^{h,q}` with
+  homogeneous coproduct discharge the termination hypothesis of `powerMap_bijective`, so the
+  power maps `id^{*d}`, `d > 0`, are bijective. The finite-dimensional bigraded subcoalgebra
+  through each element is `ExoticS4.exists_graded_subcoalgebra_mem` (fundamental theorem of
+  coalgebras together with homogeneity of the coproduct, F l.≈3981-3984).
 
 **Scope.** A finite-dimensional bigraded subcoalgebra is described by its bigraded pieces
 `C : ℤ × ℤ → Submodule k H`, finitely many of them nonzero, with
-`Δ(C s) ⊆ ∑_a C a ⊗ C (s − a)`. The existence of such a subcoalgebra through each element (the
-fundamental theorem of coalgebras together with homogeneity of the coproduct, F l.≈3981-3984)
-and the geometric degree bounds `H^{h,q} = 0` for `h > 0` or `h = 0, q > 0` and
-`H^{0,0} = k · 1` (F l.≈3924-3979) remain hypotheses. As in `HopfPower`, `H` is an ungraded
-commutative cocommutative bialgebra: the weight argument does not involve Koszul signs.
+`Δ(C s) ⊆ ∑_a C a ⊗ C (s − a)`. The bigrading, the homogeneity of the coproduct and the geometric
+degree bounds `H^{h,q} = 0` for `h > 0` or `h = 0, q > 0` and `H^{0,0} = k · 1`
+(F l.≈3924-3979) remain hypotheses. As in `HopfPower`, `H` is an ungraded commutative
+cocommutative bialgebra: the weight argument does not involve Koszul signs.
 -/
 
 @[expose] public section
@@ -218,27 +220,23 @@ theorem exists_augmentationProjection_pow_apply_eq_zero_of_bigraded
 
 variable [CharZero k] [Coalgebra.IsCocomm k H]
 
-/-- The degree bounds give the power maps (F l.≈3924-3929, 3980-3995): let `𝒜 : ℤ × ℤ →
-Submodule k H` be a bigrading of `H` (only the bounds are used) with `𝒜 (h, q) = 0` for `h > 0`
-or `h = 0, q > 0`, and `𝒜 (0, 0) ⊆ k · 1`. Suppose every element lies in a finite-dimensional
-bigraded subcoalgebra, given by pieces `C s ⊆ 𝒜 s` vanishing outside a finite set, with
-homogeneous coproduct `Δ(C s) ⊆ ∑_a C a ⊗ C (s − a)`. Then for `d > 0` the `d`th power map
-`id^{*d}` is bijective.
+/-- The degree bounds give the power maps (F l.≈3924-3929, 3980-3995): let
+`H = ⊕_{s ∈ ℤ × ℤ} 𝒜 s` be a bigrading of `H` with homogeneous coproduct
+`Δ(𝒜 s) ⊆ ∑_a 𝒜 a ⊗ 𝒜 (s − a)`, such that `𝒜 (h, q) = 0` for `h > 0` or `h = 0, q > 0`, and
+`𝒜 (0, 0) ⊆ k · 1`. Then for `d > 0` the `d`th power map `id^{*d}` is bijective.
 
-The existence of these subcoalgebras (fundamental theorem of coalgebras, F l.≈3981-3984) and
-the degree bounds (F l.≈3924-3979) are hypotheses. -/
+Each element lies in a finite-dimensional bigraded subcoalgebra
+(`ExoticS4.exists_graded_subcoalgebra_mem`, F l.≈3981-3984). The bigrading and the degree bounds
+(F l.≈3924-3979) are hypotheses. -/
 theorem powerMap_bijective_of_degree_bounds {d : ℕ} (hd : d ≠ 0) (𝒜 : ℤ × ℤ → Submodule k H)
+    (h𝒜int : DirectSum.IsInternal 𝒜) (hΔ : IsHomogeneousComul 𝒜)
     (h𝒜 : ∀ s : ℤ × ℤ, 0 < s.1 ∨ s.1 = 0 ∧ 0 < s.2 → 𝒜 s = ⊥)
-    (h𝒜0 : 𝒜 0 ≤ Submodule.span k {(1 : H)})
-    (hsub : ∀ x : H, ∃ (C : ℤ × ℤ → Submodule k H) (S : Finset (ℤ × ℤ)),
-      (∀ s, C s ≤ 𝒜 s) ∧ (∀ s ∉ S, C s = ⊥) ∧
-      (∀ s, (C s).map (Coalgebra.comul (R := k)) ≤
-        ⨆ a, LinearMap.range (TensorProduct.map (C a).subtype (C (s - a)).subtype)) ∧
-      x ∈ ⨆ s ∈ S, C s) :
+    (h𝒜0 : 𝒜 0 ≤ Submodule.span k {(1 : H)}) :
     Function.Bijective (powerMap k H d) := by
   classical
   refine powerMap_bijective hd fun x => ?_
-  obtain ⟨C, S, hC𝒜, hCS, hC, hx⟩ := hsub x
+  let _ := h𝒜int.chooseDecomposition
+  obtain ⟨C, S, -, hC𝒜, hCS, hC, hx⟩ := exists_graded_subcoalgebra_mem hΔ x
   -- discard the bidegrees excluded by the bounds, where `C` vanishes
   have hbad : ∀ s : ℤ × ℤ, ¬(s = 0 ∨ s.1 < 0 ∨ s.1 = 0 ∧ s.2 < 0) → C s = ⊥ := fun s hs =>
     eq_bot_iff.mpr ((hC𝒜 s).trans (h𝒜 s (by
