@@ -48,3 +48,6 @@ Lean invocation, never `lake exe cache get` in a worktree) and the worktree reci
 - `Suggested.lean` begins `import Mathlib` (or `public import Mathlib`), then Tau Ceti modules.
 - No supplier cycles: a roadmap never cites as supplier one that consumes it (check supplier
   tables as well as `### From` headings). Do not cite stalled unmerged roadmaps (e.g. SurfaceTopology).
+- The README is the record of what the library contains: when the library now proves an item, keep
+  its statement and add an `*In Tau Ceti:*` (or `*In Mathlib:*`) line naming the declaration; never
+  delete a completed item.
