@@ -3,6 +3,7 @@ Paper F, Theorem 6.1: matrix pullbacks on tensor powers of a Hopf algebra.
 -/
 module
 
+public import ExoticS4.Lib.Algebra.PiTensorCoalgebra
 public import ExoticS4.Paper.LoopSurgery.HopfPower
 public import Mathlib.RingTheory.HopfAlgebra.Convolution
 public import Mathlib.RingTheory.PiTensorProduct
@@ -31,8 +32,10 @@ every commutative `k`-algebra `C`, with inverse `f ↦ f ∘ S`. The slot inclus
 `ιᵢ : H → H^{⊗ι}` is the `i`th coordinate of `G^ι`, so a homomorphism `G^ι → G^κ` given by `M`
 is determined on functions by `[M]^* ∘ ι_j = ∏ᵢ ιᵢ^{* M_{ji}}`.
 
-* `tensorLift`: an algebra map out of `⨂ᵢ Aᵢ` from a family of algebra maps into a commutative
-  algebra; `tensorLift_comp_singleAlgHom`, `eq_tensorLift_iff`.
+The algebra maps out of `⨂ᵢ H` are built with `ExoticS4.tensorLift`, and `⨂ᵢ H` carries the
+Hopf algebra structure of `PiTensorCoalgebra.lean` (comultiplication `Δ ∘ ιᵢ = (ιᵢ ⊗ ιᵢ) ∘ Δ`,
+counit `ε ∘ ιᵢ = ε`, antipode `S ∘ ιᵢ = ιᵢ ∘ S`).
+
 * `matrixPullback k H M : H^{⊗κ} →ₐ[k] H^{⊗ι}` for `M : Matrix κ ι ℤ`, characterized by
   `toConv_matrixPullback_comp_slotInclusion`. For `H = k[t, t⁻¹]` it sends the `j`th Laurent
   variable to `∏ᵢ tᵢ^{M_{ji}}`, the orientation of `SmithChanges.pullback` (this comparison is
@@ -41,17 +44,22 @@ is determined on functions by `[M]^* ∘ ι_j = ∏ᵢ ιᵢ^{* M_{ji}}`.
 * `tensorCounit_comp_matrixPullback`: every pullback preserves the counit
   `ε^{⊗κ} : H^{⊗κ} → k`; `matrixPullback_neg_one`, `matrixPullback_comp_tensorAntipode`: the
   pullback along `-1` is the antipode `S^{⊗κ}`, and every pullback commutes with it.
+* `tensorCounit_eq`, `tensorAntipode_eq`: `ε^{⊗κ}` and `S^{⊗κ}` are the counit and the antipode
+  of the Hopf algebra `H^{⊗κ}`.
+* `map_comp_comulAlgHom_matrixPullback`, `matrixPullbackBialgHom`: every pullback is a bialgebra
+  map `H^{⊗κ} → H^{⊗ι}`. The proof uses `convTensorSquareHom`: for cocommutative `H` the map
+  `f ↦ (f ⊗ f) ∘ Δ`, `G(C) → G(C ⊗ C)`, is a group homomorphism.
 * `matrixPullbackEquiv`, `tensorCounit_matrixPullbackEquiv`: an invertible integer matrix acts
-  by an algebra automorphism preserving the counit and commuting with the antipode.
+  by an algebra automorphism preserving the counit and commuting with the antipode;
+  `matrixPullbackBialgEquiv`: this is a bialgebra automorphism of the Hopf algebra `H^{⊗κ}`, a
+  Hopf automorphism preserving the counit (F l.≈4055).
 * `matrixPullback_diagonal_tprod`, `matrixPullback_diagonal_natCast_tprod`: the pullback along
   `diag(d₁, …, d_r)` is the tensor product of the `dᵢ`th convolution powers of the identity,
   `zpowMap k H dᵢ`, which for `dᵢ ≥ 0` is the power map `powerMap k H dᵢ` of Lemma F:6.5.
 
 **Scope.** The tensor products are ungraded: the Koszul signs of the bigraded algebra `E` are
-dropped, as in `ChargeSplitting.lean`. Mathlib has no coalgebra structure on `⨂ᵢ H`, so the
-statement that `[P]^*` is a Hopf automorphism is recorded through its compatibility with the
-counit and the antipode only. The Tor functor, the meridian sphere algebra and the Smith normal
-form are not formalized here.
+dropped, as in `ChargeSplitting.lean`. The Tor functor, the meridian sphere algebra and the
+Smith normal form are not formalized here.
 -/
 
 @[expose] public section
@@ -69,49 +77,6 @@ lemma prod_zpow_eq_zpow_sum {α G : Type*} [CommGroup G] (s : Finset α) (f : α
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, ih, zpow_add]
-
-/-! ### Algebra maps out of finite tensor products into commutative algebras -/
-
-section Lift
-
-variable {R ι S : Type*} {A : ι → Type*} [CommSemiring R] [Fintype ι]
-  [∀ i, CommSemiring (A i)] [∀ i, Algebra R (A i)] [CommSemiring S] [Algebra R S]
-
-/-- The algebra map `⨂ᵢ Aᵢ → S`, `⊗ᵢ aᵢ ↦ ∏ᵢ fᵢ(aᵢ)`, induced by a family of algebra maps
-`fᵢ : Aᵢ → S` into a commutative algebra. -/
-noncomputable def tensorLift (f : ∀ i, A i →ₐ[R] S) : (⨂[R] i, A i) →ₐ[R] S :=
-  liftAlgHom ((MultilinearMap.mkPiAlgebra R ι S).compLinearMap fun i => (f i).toLinearMap)
-    (by simp) (fun x y => by simp [Finset.prod_mul_distrib])
-
-@[simp]
-lemma tensorLift_tprod (f : ∀ i, A i →ₐ[R] S) (x : ∀ i, A i) :
-    tensorLift f (tprod R x) = ∏ i, f i (x i) := by
-  simp [tensorLift]
-
-@[simp]
-lemma tensorLift_comp_singleAlgHom [DecidableEq ι] (f : ∀ i, A i →ₐ[R] S) (i : ι) :
-    (tensorLift f).comp (singleAlgHom i) = f i := by
-  ext a
-  rw [AlgHom.comp_apply, singleAlgHom_apply, tensorLift_tprod]
-  refine (Finset.prod_eq_single i (fun j _ hj => ?_) (by simp)).trans ?_
-  · rw [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_of_ne hj, map_one]
-  · rw [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_same]
-
-/-- An algebra map out of `⨂ᵢ Aᵢ` into a commutative algebra is the lift of its restrictions to
-the slots. -/
-lemma eq_tensorLift_iff [DecidableEq ι] (f : ∀ i, A i →ₐ[R] S) (g : (⨂[R] i, A i) →ₐ[R] S) :
-    g = tensorLift f ↔ ∀ i, g.comp (singleAlgHom i) = f i :=
-  ⟨fun h i => h ▸ tensorLift_comp_singleAlgHom f i,
-    fun h => algHom_ext fun i => by rw [h, tensorLift_comp_singleAlgHom]⟩
-
-/-- A pure tensor is the product of its slots: `⊗ᵢ xᵢ = ∏ᵢ ιᵢ(xᵢ)`. -/
-lemma tprod_eq_prod_singleAlgHom [DecidableEq ι] (x : ∀ i, A i) :
-    tprod R x = ∏ i, singleAlgHom (R := R) (A := A) i (x i) := by
-  have h : tensorLift (fun i => singleAlgHom (R := R) (A := A) i) = AlgHom.id R _ :=
-    ((eq_tensorLift_iff _ _).2 fun i => AlgHom.id_comp _).symm
-  rw [← tensorLift_tprod, h, AlgHom.id_apply]
-
-end Lift
 
 /-! ### Postcomposition on convolution groups -/
 
@@ -159,6 +124,26 @@ noncomputable instance (priority := low) convCommGroup : CommGroup (WithConv (H 
 
 lemma convInv_def (f : WithConv (H →ₐ[k] C)) :
     f⁻¹ = toConv (f.ofConv.comp (HopfAlgebra.antipodeAlgHom k H)) := rfl
+
+/-- The homomorphism `G(C) → G(C ⊗ C)`, `f ↦ (f ⊗ f) ∘ Δ` (`convTensorSquareHom_apply`): the
+product of the homomorphisms induced by the two inclusions `C → C ⊗ C`. -/
+noncomputable def convTensorSquareHom :
+    WithConv (H →ₐ[k] C) →* WithConv (H →ₐ[k] C ⊗[k] C) :=
+  convPostcompHom (Algebra.TensorProduct.includeLeft : C →ₐ[k] C ⊗[k] C) *
+    convPostcompHom (Algebra.TensorProduct.includeRight : C →ₐ[k] C ⊗[k] C)
+
+lemma convTensorSquareHom_apply (f : WithConv (H →ₐ[k] C)) :
+    convTensorSquareHom f =
+      toConv ((Algebra.TensorProduct.map f.ofConv f.ofConv).comp (Bialgebra.comulAlgHom k H)) := by
+  have h : (Algebra.TensorProduct.lmul' k).comp
+      (Algebra.TensorProduct.map
+        ((Algebra.TensorProduct.includeLeft : C →ₐ[k] C ⊗[k] C).comp f.ofConv)
+        ((Algebra.TensorProduct.includeRight : C →ₐ[k] C ⊗[k] C).comp f.ofConv)) =
+      Algebra.TensorProduct.map f.ofConv f.ofConv :=
+    Algebra.TensorProduct.ext' fun a b => by
+      simp [Algebra.TensorProduct.tmul_mul_tmul]
+  rw [convTensorSquareHom, MonoidHom.mul_apply, convPostcompHom_apply, convPostcompHom_apply,
+    AlgHom.convMul_def, ofConv_toConv, ofConv_toConv, ← AlgHom.comp_assoc, h]
 
 end ConvGroup
 
@@ -317,13 +302,90 @@ theorem matrixPullbackEquiv_tensorAntipode (P : GL κ ℤ) (x : ⨂[k] _ : κ, H
       tensorAntipode k H (matrixPullbackEquiv k H P x) :=
   DFunLike.congr_fun (matrixPullback_comp_tensorAntipode k H (P : Matrix κ κ ℤ)) x
 
+/-! ### Pullbacks are bialgebra maps -/
+
+omit [DecidableEq ι] [Coalgebra.IsCocomm k H] in
+/-- `ε^{⊗ι}` is the counit of the bialgebra `H^{⊗ι}`. -/
+theorem tensorCounit_eq : Bialgebra.counitAlgHom k (⨂[k] _ : ι, H) = tensorCounit k H :=
+  PiTensorCoalgebra.counitAlgHom_eq
+
+omit [Coalgebra.IsCocomm k H] in
+/-- `S^{⊗ι}` is the antipode of the Hopf algebra `H^{⊗ι}`. -/
+theorem tensorAntipode_eq :
+    HopfAlgebra.antipodeAlgHom k (⨂[k] _ : ι, H) = tensorAntipode k H := by
+  rw [PiTensorCoalgebra.antipodeAlgHom_eq]
+  refine algHom_ext fun i => ?_
+  rw [PiTensorCoalgebra.antipodeAlgHom_comp_singleAlgHom]
+  exact (tensorLift_comp_singleAlgHom
+    (fun i => (slotInclusion k H i).comp (HopfAlgebra.antipodeAlgHom k H)) i).symm
+
+omit [DecidableEq κ] in
+/-- **Pullbacks are coalgebra maps** (F l.≈4055): `([M]^* ⊗ [M]^*) ∘ Δ = Δ ∘ [M]^*` for the
+comultiplications of `H^{⊗κ}` and `H^{⊗ι}`. On the `j`th slot both sides are
+`f ↦ (f ⊗ f) ∘ Δ` applied to `∏ᵢ ιᵢ^{* M_{ji}}`, a homomorphism of convolution groups since `H`
+is cocommutative. -/
+theorem map_comp_comulAlgHom_matrixPullback (M : Matrix κ ι ℤ) :
+    (Algebra.TensorProduct.map (matrixPullback k H M) (matrixPullback k H M)).comp
+        (Bialgebra.comulAlgHom k (⨂[k] _ : κ, H)) =
+      (Bialgebra.comulAlgHom k (⨂[k] _ : ι, H)).comp (matrixPullback k H M) := by
+  classical
+  rw [PiTensorCoalgebra.comulAlgHom_eq, PiTensorCoalgebra.comulAlgHom_eq]
+  refine algHom_ext fun j => toConv_injective ?_
+  have hL : toConv (((Algebra.TensorProduct.map (matrixPullback k H M)
+        (matrixPullback k H M)).comp (PiTensorCoalgebra.comulAlgHom k fun _ : κ => H)).comp
+          (slotInclusion k H j)) =
+      convTensorSquareHom (toConv ((matrixPullback k H M).comp (slotInclusion k H j))) := by
+    rw [convTensorSquareHom_apply, ofConv_toConv, AlgHom.comp_assoc,
+      PiTensorCoalgebra.comulAlgHom_comp_singleAlgHom, ← AlgHom.comp_assoc,
+      ← Algebra.TensorProduct.map_comp]
+  have hi : ∀ i, convPostcompHom (PiTensorCoalgebra.comulAlgHom k fun _ : ι => H)
+      (toConv (slotInclusion k H i)) = convTensorSquareHom (toConv (slotInclusion k H i)) :=
+    fun i => by
+      rw [convPostcompHom_apply, ofConv_toConv, PiTensorCoalgebra.comulAlgHom_comp_singleAlgHom,
+        convTensorSquareHom_apply, ofConv_toConv]
+  have hR : toConv (((PiTensorCoalgebra.comulAlgHom k fun _ : ι => H).comp
+        (matrixPullback k H M)).comp (slotInclusion k H j)) =
+      convTensorSquareHom (toConv ((matrixPullback k H M).comp (slotInclusion k H j))) := by
+    rw [toConv_matrixPullback_comp_slotInclusion, map_prod, AlgHom.comp_assoc,
+      ← ofConv_toConv ((matrixPullback k H M).comp (slotInclusion k H j)),
+      toConv_matrixPullback_comp_slotInclusion, ← convPostcompHom_apply, map_prod]
+    simp_rw [map_zpow, hi]
+  exact hL.trans hR.symm
+
+/-- **Pullbacks are bialgebra maps** (F l.≈4055): `[M]^* : H^{⊗κ} → H^{⊗ι}` preserves the
+counit (`tensorCounit_comp_matrixPullback`) and the comultiplication
+(`map_comp_comulAlgHom_matrixPullback`). -/
+noncomputable def matrixPullbackBialgHom (M : Matrix κ ι ℤ) :
+    (⨂[k] _ : κ, H) →ₐc[k] ⨂[k] _ : ι, H :=
+  BialgHom.ofAlgHom (matrixPullback k H M)
+    (by rw [tensorCounit_eq, tensorCounit_eq]; exact tensorCounit_comp_matrixPullback k H M)
+    (map_comp_comulAlgHom_matrixPullback k H M)
+
+omit [DecidableEq κ] in
+@[simp]
+lemma matrixPullbackBialgHom_apply (M : Matrix κ ι ℤ) (x : ⨂[k] _ : κ, H) :
+    matrixPullbackBialgHom k H M x = matrixPullback k H M x := rfl
+
+/-- **Unimodular changes act by Hopf automorphisms preserving the counits** (F l.≈4055): an
+invertible integer matrix `P` acts on the Hopf algebra `H^{⊗κ}` by the bialgebra automorphism
+`[P]^*`, with inverse `[P⁻¹]^*`. It commutes with the antipode, as does every bialgebra map
+between Hopf algebras (`matrixPullbackEquiv_tensorAntipode`, `tensorAntipode_eq`). -/
+noncomputable def matrixPullbackBialgEquiv (P : GL κ ℤ) :
+    (⨂[k] _ : κ, H) ≃ₐc[k] ⨂[k] _ : κ, H :=
+  BialgEquiv.ofAlgEquiv (matrixPullbackEquiv k H P)
+    (BialgHom.counitAlgHom_comp (matrixPullbackBialgHom k H (P : Matrix κ κ ℤ)))
+    (BialgHom.map_comp_comulAlgHom (matrixPullbackBialgHom k H (P : Matrix κ κ ℤ)))
+
+@[simp]
+lemma matrixPullbackBialgEquiv_apply (P : GL κ ℤ) (x : ⨂[k] _ : κ, H) :
+    matrixPullbackBialgEquiv k H P x = matrixPullback k H (P : Matrix κ κ ℤ) x := rfl
+
 /-! ### Diagonal matrices and power maps -/
 
 /-- The `d`th power on the group functor represented by `H`, for `d ∈ ℤ`: the `d`th power of the
 identity in the convolution group of algebra maps `H → H`. -/
 noncomputable def zpowMap (d : ℤ) : H →ₐ[k] H := (toConv (AlgHom.id k H) ^ d).ofConv
 
-omit [Fintype ι] in
 /-- The slot inclusion intertwines the power maps: `ιᵢ ∘ id^{*d} = ιᵢ^{*d}`. -/
 lemma toConv_slotInclusion_comp_zpowMap (i : ι) (d : ℤ) :
     toConv ((slotInclusion k H i).comp (zpowMap k H d)) = toConv (slotInclusion k H i) ^ d := by

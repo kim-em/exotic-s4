@@ -37,7 +37,8 @@ This module assembles the algebraic results of Paper F, Section 6:
 3. **Non-diagonal Smith-form invertibility on the charge-zero Hopf factor**: for any integer
    matrix `A` with `A.det ≠ 0`, `exists_eq_mul_smithDiagonal_mul`, `matrixPullbackEquiv`, and
    `powerMap_bijective_of_degree_bounds` yield the counit-preserving algebra automorphism
-   `matrixPullbackHopfEquiv : (⨂[k] _ : Fin r, H) ≃ₐ[k] (⨂[k] _ : Fin r, H)`.
+   `matrixPullbackHopfEquiv : (⨂[k] _ : Fin r, H) ≃ₐ[k] (⨂[k] _ : Fin r, H)`, a bialgebra
+   automorphism of the Hopf algebra `H^{⊗r}` (`matrixPullbackHopfBialgEquiv`).
 4. **Theorem F:6.1 unified algebraic assembly**: for arbitrary `A` with `A.det ≠ 0`,
    `RestrictedAlgebra (matrixPullback k E A)` is free over `E^{⊗r}` of rank `|det A|` with
    explicit basis indexed by `CokerTranspose A ≃+ H₂(W)` (via `surfaceClassEquiv`), its
@@ -727,6 +728,17 @@ theorem piTensorProductTensorEquiv_tprod {A B ι : Type*} [Fintype ι] [Decidabl
         Algebra.TensorProduct.tmul_mul_tmul]
   exact hprod Finset.univ
 
+/-- The comultiplication of the bialgebra `⨂ᵢ H` (`PiTensorCoalgebra.instBialgebra`) is the
+tensor power of `Δ : H → H ⊗ H` followed by the regrouping `⨂ᵢ (H ⊗ H) → (⨂ᵢ H) ⊗ (⨂ᵢ H)`. -/
+theorem piTensorProductTensorToFun_comp_piTensorMap_comulAlgHom {H ι : Type*} [Fintype ι]
+    [DecidableEq ι] [CommRing H] [Bialgebra k H] :
+    (piTensorProductTensorToFun k H H ι).comp (piTensorMap (Bialgebra.comulAlgHom k H)) =
+      Bialgebra.comulAlgHom k (⨂[k] _ : ι, H) := by
+  refine PiTensorProduct.algHom_ext fun i => ?_
+  rw [AlgHom.comp_assoc, piTensorMap_comp_singleAlgHom, ← AlgHom.comp_assoc,
+    piTensorProductTensorToFun_comp_singleAlgHom, PiTensorCoalgebra.comulAlgHom_eq,
+    PiTensorCoalgebra.comulAlgHom_comp_singleAlgHom]
+
 /-- `piTensorProductTensorEquiv` intertwines `matrixPullback` on `A ⊗ B` with the tensor
 product of `matrixPullback` on `A` and `matrixPullback` on `B`. -/
 theorem piTensorProductTensorEquiv_comp_matrixPullback {A B κ ι : Type*} [Fintype κ] [DecidableEq κ]
@@ -1143,6 +1155,22 @@ theorem tensorCounit_matrixPullbackHopfEquiv [CharZero k] {r : ℕ} {A : Matrix 
     (hA : A.det ≠ 0) (hb : ConilpotentBigrading k H) (x : ⨂[k] _ : Fin r, H) :
     tensorCounit k H (matrixPullbackHopfEquiv hA hb x) = tensorCounit k H x :=
   tensorCounit_matrixPullback k H A x
+
+/-- **Hopf automorphism preserving the counit** (F l.≈4055): `matrixPullbackHopfEquiv` is a
+bialgebra automorphism of the Hopf algebra `H^{⊗r}`. -/
+def matrixPullbackHopfBialgEquiv [CharZero k] {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ}
+    (hA : A.det ≠ 0) (hb : ConilpotentBigrading k H) :
+    (⨂[k] _ : Fin r, H) ≃ₐc[k] (⨂[k] _ : Fin r, H) :=
+  BialgEquiv.ofAlgEquiv (matrixPullbackHopfEquiv hA hb)
+    (BialgHom.counitAlgHom_comp (matrixPullbackBialgHom k H A))
+    (BialgHom.map_comp_comulAlgHom (matrixPullbackBialgHom k H A))
+
+/-- The underlying map of `matrixPullbackHopfBialgEquiv` is `matrixPullback k H A`. -/
+theorem matrixPullbackHopfBialgEquiv_apply [CharZero k] {r : ℕ}
+    {A : Matrix (Fin r) (Fin r) ℤ} (hA : A.det ≠ 0) (hb : ConilpotentBigrading k H)
+    (x : ⨂[k] _ : Fin r, H) :
+    matrixPullbackHopfBialgEquiv hA hb x = matrixPullback k H A x :=
+  rfl
 
 end NonDiagonalHopf
 
