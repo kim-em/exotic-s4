@@ -1,10 +1,10 @@
-Updated Fri 18 Dec 13:01 AEDT
+Updated Fri 18 Dec 13:41 AEDT
 
 # Tau Ceti roadmap batch (exotic-s4 prerequisites): ledger
 
 ## Working on
 
-- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 12:53 AEDT.
+- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 13:41 AEDT.
 - No agents running. 7173 waits on decision 07.
 
 ## Needs your decision
@@ -44,7 +44,7 @@ Updated Fri 18 Dec 13:01 AEDT
 ### 5. Held work
 
 New PRs (ready for review unless noted):
-- B1: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7157 (char 5 widening removed)
+- B1: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7157 (char 5 widening removed; review findings self-fixed by the bot in 685010f)
 - B2: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7143 (draft, decision 05)
 - B3: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7146
 - B4: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7156
