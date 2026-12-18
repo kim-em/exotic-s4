@@ -933,7 +933,15 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
    (l.1341-1343, S). Mathlib: noncrossing matchings/Catalan exist only partially; graded modules.
    M-L.
 5. **Lee fiber semisimplicity** (l.1263-1270): idempotents (1 +- X)/2 in k[X]/(X^2-1), colored
-   matchings. S-M.
+   matchings. S-M. The one-circle Hom factor (F l.1229-1232) is formalized algebraically in
+   `ExoticS4/Lib/Algebra/LeeFiber.lean`: for `k` with `Invertible (2 : k)`, the idempotents
+   `ePlus`, `eMinus` satisfy `ePlus + eMinus = 1`,
+   `ePlus * eMinus = 0` and `ePlus ^ 2 = ePlus` (and likewise `eMinus`), and the CRT gives
+   `leeRingEquivProd : LeeAlg (k := k) ≃+* k × k` sending `ePlus ↦ (1, 0)` and
+   `eMinus ↦ (0, 1)`, hence `IsSemisimpleRing (LeeAlg (k := k))` whenever `k` is semisimple.
+   Not done: the tensor power over all circles of a closure, the identification of the two
+   lines with colored matching summands, and the module-level splitting of the Hom spaces
+   ("Closing two summands gives zero if their colors disagree and a line otherwise").
 6. **Local nilpotence toolkit** (l.2770-2787, 3161-3176, 3823-3833, 3847-3852): (a) a commuting sum
    of locally nilpotent operators is locally nilpotent; (b) L invertible, L - R locally nilpotent and
    commuting implies R invertible (geometric series); (c) telescope of a locally nilpotent map is

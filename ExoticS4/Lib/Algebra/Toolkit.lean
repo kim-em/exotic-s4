@@ -4,6 +4,7 @@ involutions, total residues, transcendence, and the linear-algebra form of detec
 -/
 module
 
+public import ExoticS4.Lib.Algebra.LeeFiber
 public import Mathlib
 
 /-!
