@@ -38,9 +38,9 @@ commutative algebras over a commutative ring `k`.
   (`diagonalTensorBasis`), and the ranks are `∏ᵢ dᵢ` (`finrank_diagonalTensor`,
   `finrank_laurentLengthZero_of_smith`).
 
-**Scope.** The Tor functor itself is not formalized: freeness of the restricted module (so
-Tor vanishes in positive length) and the length-zero quotient `M ⊗_{E^{⊗r}} k` stand in for the
-Tor statement. Only the diagonal case is covered, i.e. a pullback of the form `φ ⊗ σ`; the
+**Scope.** This file proves freeness of the restricted module and computes the length-zero
+quotient `M ⊗_{E^{⊗r}} k`; `MeridianTorFunctor.lean` deduces the Tor statement with Mathlib's
+Tor functor. Only the diagonal case is covered, i.e. a pullback of the form `φ ⊗ σ`; the
 action of the Smith changes on the Hopf factor of `E^{⊗r}`, the identification
 `E = k[t^{±1}] ⊗ H` (see `ChargeSplitting.lean`), the choice `σ = ⊗ᵢ [dᵢ]` of power maps (see
 `HopfPower.lean`), the regrouping of the factors and the bigrading are not formalized.
