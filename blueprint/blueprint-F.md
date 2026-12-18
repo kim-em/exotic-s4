@@ -478,6 +478,13 @@ obligations; this audit demonstrates no false theorem in X or F.
 - Sub-nodes.
   - F.3a tangle generators: bend to one cyclic boundary, braid to alternating signs, transport crossingless matchings back; Hom cohomology graded-free over A in h = 0 (F l.1257-1262). L0 given invertibility of braid complexes.
   - F.3b Lee fibre is semisimple on tangle generators (F l.1263-1270). Algebra, S-M.
+    The tensor power over all closure circles is done in
+    `ExoticS4/Lib/Algebra/LeeTensorPower.lean`: the color idempotents
+    `colorIdem color = ⨂ₜ i, (if color i then e₊ else e₋)` of `⨂[k] i : ι, KhFrob k 1`
+    are complete and orthogonal and form a basis, and `leeTensorEquivPi` identifies the tensor
+    power with `(ι → Bool) → k`, sending `colorIdem color` to `Pi.single color 1`. The
+    semisimplicity of the tensor power over a semisimple `k` follows. The identification with
+    colored matching summands and the module-level Hom-space statement remain open.
   - F.3c movie functor on mirrored diagrams with framed shift minus writhe (F l.1272-1283). This is K.4.
   - F.3d local full faithfulness: bend Hom(t_1, t_2) to Hom(empty, closure), which computes the link homology of the closure; "the bent map is the ball evaluation of [6]" (F l.1295-1302).
   - F.3e Lee version "by [8, Section 2]" (F l.1302-1303).
