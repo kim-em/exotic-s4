@@ -1,10 +1,10 @@
-Updated Fri 18 Dec 14:39 AEDT
+Updated Fri 18 Dec 14:56 AEDT
 
 # Tau Ceti roadmap batch (exotic-s4 prerequisites): ledger
 
 ## Working on
 
-- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 14:39 AEDT.
+- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 14:56 AEDT.
 - No agents running. 7173 waits on decision 07.
 
 ## Needs your decision
@@ -48,7 +48,7 @@ New PRs (ready for review unless noted):
 - B1: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7157 (char 5 widening removed; review findings self-fixed by the bot in 685010f)
 - B2: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7143 (draft, decision 05)
 - B3: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7146
-- B4: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7156 (CombinatorialHeegaardFloer and EquivariantGlNLinkHomology approved in the first pass, 2 of 3 folders)
+- B4: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7156 (all 3 folders approved in the first pass; final review next)
 - B6: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7139 (HilbertModularSurfaces only; the
   PartII half would be a cycle)
 - B8: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7144 (Gabber-Kac now cited)
