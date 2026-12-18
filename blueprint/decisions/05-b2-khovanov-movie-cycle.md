@@ -54,3 +54,17 @@ it in wave 3 with a survey first.
 
 Restructure now (A), drop B2 for good (B), or close 7143 and queue the LinkDiagrams extraction for
 wave 3 (C)?
+
+## Update (Fri 18 Dec 12:03 AEDT)
+
+The AI review's first pass on 7143's KhovanovHomology folder approved it with no finding. It
+confirmed there is no cycle among *sections* and left the mutual roadmap-level supply as a
+question for human reviewers, rather than blocking on it. So a fourth option exists:
+
+- **D. Keep 7143 as is and mark it ready**, leaving the mutual citation for the human reviewers.
+  - Pro: no extra work; the AI reviewer accepts section-level acyclicity.
+  - Con: contradicts our own stricter house rule (no roadmap-level cycles), which came from earlier
+    reviews; a human reviewer may reject it, and the architecture problem (diagram theory inside
+    KhovanovHomology) stays.
+
+Recommendation unchanged (C), but D is now viable if you prefer less churn.

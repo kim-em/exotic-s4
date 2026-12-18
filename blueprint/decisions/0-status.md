@@ -1,12 +1,13 @@
-Updated Fri 18 Dec 11:13 AEDT
+Updated Fri 18 Dec 11:58 AEDT
 
 # Tau Ceti roadmap batch (exotic-s4 prerequisites): ledger
 
 ## Working on
 
-- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 11:09 AEDT.
-- Wave 2 agents: C6 (10:49), C4 SoergelBimodules (10:54), BGG category O (10:56),
-  Brundan-Kleshchev (11:10). Wave 3: C7 motivic integration (11:13).
+- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 11:58 AEDT.
+- Fix-ups: 7173 (C8, own route for §4.4, sketches) since 11:48; 7174 (BK, Ariki as hypothesis) since 11:52.
+- Wave 3 agents:
+  B7 follow-ups: SchurWeyl Brauer refresh then BMWAlgebras (11:56), C9 Birman-Hilden (11:58), C9 odd Khovanov (11:57).
 
 ## Needs your decision
 
@@ -27,6 +28,8 @@ Updated Fri 18 Dec 11:13 AEDT
 8. B2 (7143) creates a KhovanovHomology/KnottedSurfaceMovies cycle (decision 05).
 9. NeronModels PartII §6.1 split (Castelnuovo-Zariski into its own section): waits on PR 4629.
 10. MotivesAndAlgebraicCycles §5.2 corollary would be a cycle (decision 06).
+11. 7162 (PseudoIsotopy) cites HeegaardFloer M.5 for jet transversality, which 7146 moves to CerfTheory: retarget when 7146 merges or 7162 is reviewed.
+12. 7146: preliminary passes found two P2 findings (MorseNovikov: §2.5 does not cover local potentials; CerfTheory: derivative-loss claim wrong, and §3.2 disc embedding duplicates HeegaardFloer M.0a); the bot is self-applying fixes (MorseNovikov a43b0f8, CerfTheory f4c3671). Left over: HeegaardFloer M.0a should cite CerfTheory §3.2 for embedded discs. Intervene only if something is left after the final review.
 
 ## Details
 
@@ -45,10 +48,17 @@ New PRs (ready for review unless noted):
 - B4: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7156
 - B6: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7139 (HilbertModularSurfaces only; the
   PartII half would be a cycle)
-- B8: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7144
+- B8: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7144 (Gabber-Kac now cited)
+- BGG O: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7170
+- C4: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7172 (unsourced claims narrowed)
+- C8: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7173 (draft, fix-up running)
+- BK: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7174 (draft, fix-up running)
+- C7: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7175
+- KMII: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7176
+- C6: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7153 (WhiteheadTorsionAndSCobordism), https://github.com/TauCetiProject/TauCetiRoadmap/pull/7162 (PseudoIsotopy), https://github.com/TauCetiProject/TauCetiRoadmap/pull/7166 (KirbyCalculus)
 
 Remaining:
-- Wave 2: C6, C4, BGG O, Brundan-Kleshchev running; MotivesAndAlgebraicCycles §5.2 stopped (cycle, decision 06).
-- Wave 3: C7 running; C8 DG vs stable infinity-categories (new roadmap only);
-  KacMoodyPartII canonical bases of tensor products; B7 Schur-Weyl/Brauer/BMW; C9 items.
+- Wave 2: C6 done (7153, 7162, 7166); C4, BGG O, Brundan-Kleshchev running; MotivesAndAlgebraicCycles §5.2 stopped (cycle, decision 06).
+- Wave 3: C7, C8 running;
+  KacMoodyPartII done (7176); B7 replaced by SchurWeyl refresh + BMWAlgebras (running); other C9 items next.
 - Waiting on open PRs: B2 §7.8 (3771); B4 for 3771/3774; B5 (3784); C8 rewrites of 3787, 3788.
