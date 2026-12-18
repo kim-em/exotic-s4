@@ -116,3 +116,7 @@ B6's PartII §6.1 half dropped: it would be a supplier cycle (EllipticSurfaces c
 Found in B8 (7144): ALS.4.14 in CBirkbeck's draft PR 4856 (Kostant for split reductive groups) should become the
 same corollary; CohomologyOfGroupSchemesAndCurrentAlgebras -> RationalHomotopyModels -> ALS.F.5 loop can switch to
 TauCeti.LieModule.Cohomology; that README's Convention 10 still says relative cochains are missing at the pin.
+Found in B4 (7156): only CombinatorialHeegaardFloer proved the Milnor conjecture on main. After merge: 3771's
+IsSliceTorusBound and §9.3 and 3774 §7.5 should consume GeometricTopology §6.6; check 3784. Unowned: quasi-positive
+knots, Lewark's slice-Bennequin (Rudolph sources unverified). After B2 (7143): KhovanovHomology §7.6 Euler count could
+become a corollary of KnottedSurfaceMovies §2.3.
