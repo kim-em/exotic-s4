@@ -934,6 +934,15 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
    M-L.
 5. **Lee fiber semisimplicity** (l.1263-1270): idempotents (1 +- X)/2 in k[X]/(X^2-1), colored
    matchings. S-M.
+   The tensor power over all closure circles is formalized in
+   `ExoticS4/Lib/Algebra/LeeTensorPower.lean`: for `k` with `Invertible (2 : k)` and finite `ι`,
+   the color idempotents `colorIdem color = ⨂ₜ i, (if color i then e₊ else e₋)` of the tensor
+   power `⨂[k] i : ι, KhFrob k 1` are complete and orthogonal, form the basis `colorBasis`, and
+   give the `k`-algebra isomorphism `leeTensorEquivPi` with `(ι → Bool) → k`, sending
+   `colorIdem color` to the standard basis vector `Pi.single color 1`. The tensor power is
+   semisimple when `k` is semisimple (`isSemisimpleRing_leeTensorPower`). The identification of
+   these idempotents with colored matching summands and the module-level Hom-space statement
+   remain open.
 6. **Local nilpotence toolkit** (l.2770-2787, 3161-3176, 3823-3833, 3847-3852): (a) a commuting sum
    of locally nilpotent operators is locally nilpotent; (b) L invertible, L - R locally nilpotent and
    commuting implies R invertible (geometric series); (c) telescope of a locally nilpotent map is
