@@ -946,8 +946,17 @@ X:Thm1.2 proof <- F:T1.1, F:L1.2, F:L2.2, F:P3.1, F:L3.2, F:P3.5, F:P3.6, F:L3.7
    `locallyNilpotent_mul_of_commute_right`; (b) `ker_smul_add_locallyNilpotent_eq_bot` and
    `injective_smul_add_locallyNilpotent` (kernel/injectivity form; the commuting-unit case also uses
    `RingTheory.Nilpotent.isUnit_add_left_of_commute`); (e) `subsingleton_of_bijective_of_locallyNilpotent`
-   and `subsingleton_of_locallyNilpotent_sub_of_commute_smul`. Not done: (c) the telescope complex and
-   its acyclicity, and (d), which need the bar-complex infrastructure.
+   and `subsingleton_of_locallyNilpotent_sub_of_commute_smul`. (c) is
+   `GComplex.endTelescope_subsingleton_iff` in `ExoticS4/Lib/Homological/TensorEndHomotopy.lean`:
+   the telescope of `f` is acyclic exactly when `f` acts locally nilpotently on cohomology.
+   (d) is done on both pages of the bar-length filtration. The first page,
+   `DGCat.barTotalH_torsion_of_layers` in `ExoticS4/Lib/Homological/DGCat/WidthProductBar.lean`,
+   is over a field (it goes through the Künneth isomorphism). The second page is
+   `DGCat.barTotalH_torsion_of_pageTwo` (zero case:
+   `barTotalH_torsion_of_pageTwo_zero`) in
+   `ExoticS4/Lib/Homological/DGCat/BarSecondPageNilpotence.lean`, over an arbitrary commutative
+   ring. The assembly into the bar/bar-cobar comparison and the support consequences elsewhere
+   remain separate.
 7. **Lemma 5.1 commutative-algebra core** (l.3027-3035): supports of derived tensor products over
    S_a (x) S_a with diagonal bimodules; lying over a localized vertex ring. M.
 8. **Lemma 5.4 algebra** (l.3263-3269, 3318-3348): A_0 = R[t_j]/(t_j^2 - D_j) is finite free
