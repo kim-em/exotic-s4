@@ -1,10 +1,10 @@
-Updated Fri 18 Dec 13:41 AEDT
+Updated Fri 18 Dec 13:46 AEDT
 
 # Tau Ceti roadmap batch (exotic-s4 prerequisites): ledger
 
 ## Working on
 
-- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 13:41 AEDT.
+- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 13:46 AEDT.
 - No agents running. 7173 waits on decision 07.
 
 ## Needs your decision
@@ -32,6 +32,7 @@ Updated Fri 18 Dec 13:41 AEDT
 13. 7173 headline rests on a gap in Cohn's proof (decision 07).
 14. Gersten-Stallings triangles of groups: extension of PR 7160 (other author) after it merges.
 15. 7166 KirbyCalculus: first review found four findings (missing orientation hypothesis in §1.3, closed case of §4.1-4.2, a false Check in §2.2, overlap with ReshetikhinTuraevSurgeryInvariants); the bot fixed F01-F03 in cb646db; wait for the final review.
+16. 7162 PseudoIsotopy: preliminary pass CHANGES NEEDED (02:42 UTC): two P1s (Wh₁⁺ in §4.1 defined on ℤ[Γ × π] instead of Γ[π]; §3.1 claims excellent ordered functions form a connected space) plus nine further findings (misquoted Hatcher-Wagoner/Cerf targets, two false Checks, K₂(ℤ) owner is K2SymbolsBrauer, disc corollary missing from Suggested.lean). Waiting for the bot to self-fix; send an agent if it does not.
 
 ## Details
 
