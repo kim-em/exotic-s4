@@ -1,13 +1,11 @@
-Updated Fri 18 Dec 12:03 AEDT
+Updated Fri 18 Dec 13:01 AEDT
 
 # Tau Ceti roadmap batch (exotic-s4 prerequisites): ledger
 
 ## Working on
 
-- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 11:58 AEDT.
-- 7173 waits on decision 07; 7174 waits for the geometric KLR roadmap.
-- Wave 3 agents:
-  B7 follow-ups: SchurWeyl Brauer refresh then BMWAlgebras (11:56), geometric KLR (VV) (12:01), C9 Birman-Hilden (11:58), C9 odd Khovanov (11:57).
+- Roadmap PR watcher (`../watch-roadmap-prs.sh`), restarted 12:53 AEDT.
+- No agents running. 7173 waits on decision 07.
 
 ## Needs your decision
 
@@ -32,6 +30,8 @@ Updated Fri 18 Dec 12:03 AEDT
 11. 7162 (PseudoIsotopy) cites HeegaardFloer M.5 for jet transversality, which 7146 moves to CerfTheory: retarget when 7146 merges or 7162 is reviewed.
 12. 7146: preliminary passes found two P2 findings (MorseNovikov: §2.5 does not cover local potentials; CerfTheory: derivative-loss claim wrong, and §3.2 disc embedding duplicates HeegaardFloer M.0a); the bot is self-applying fixes (MorseNovikov a43b0f8, CerfTheory f4c3671). Left over: HeegaardFloer M.0a should cite CerfTheory §3.2 for embedded discs. Intervene only if something is left after the final review.
 13. 7173 headline rests on a gap in Cohn's proof (decision 07).
+14. Gersten-Stallings triangles of groups: extension of PR 7160 (other author) after it merges.
+15. 7166 KirbyCalculus: first review found four findings (missing orientation hypothesis in §1.3, closed case of §4.1-4.2, a false Check in §2.2, overlap with ReshetikhinTuraevSurgeryInvariants); the bot fixed F01-F03 in cb646db; wait for the final review.
 
 ## Details
 
@@ -54,9 +54,17 @@ New PRs (ready for review unless noted):
 - BGG O: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7170
 - C4: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7172 (unsourced claims narrowed)
 - C8: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7173 (draft, decision 07)
-- BK: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7174 (draft until the geometric KLR roadmap exists)
+- BK: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7174 (Ariki derived; cites GeometricKLRAlgebras)
 - C7: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7175
 - KMII: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7176
+- C9 Tannaka stacks: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7182
+- C9 Birman-Hilden: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7183 (Kerckhoff now cited)
+- Geometric KLR: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7184 (self-reviewed, shifts pinned)
+- C9 odd Khovanov: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7187
+- B7 follow-ups: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7178 (SchurWeyl cites TauCeti.BrauerAlgebra), https://github.com/TauCetiProject/TauCetiRoadmap/pull/7188 (BMWAlgebras)
+- C9 resultants: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7190 (Poisson route written out)
+- C9 KLF: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7192
+- C9 Weil rigidity: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7194
 - C6: https://github.com/TauCetiProject/TauCetiRoadmap/pull/7153 (WhiteheadTorsionAndSCobordism), https://github.com/TauCetiProject/TauCetiRoadmap/pull/7162 (PseudoIsotopy), https://github.com/TauCetiProject/TauCetiRoadmap/pull/7166 (KirbyCalculus)
 
 Remaining:
