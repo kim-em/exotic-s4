@@ -120,3 +120,4 @@ Found in B4 (7156): only CombinatorialHeegaardFloer proved the Milnor conjecture
 IsSliceTorusBound and §9.3 and 3774 §7.5 should consume GeometricTopology §6.6; check 3784. Unowned: quasi-positive
 knots, Lewark's slice-Bennequin (Rudolph sources unverified). After B2 (7143): KhovanovHomology §7.6 Euler count could
 become a corollary of KnottedSurfaceMovies §2.3.
+Found in B1 (7157): roadmap-level loop ArithmeticStatisticsPartII -> GenusOne -> Heights §3.17/3.18a -> ArithmeticStatisticsPartII §1.12 (no section cycle); 7157 and 4629 both edit ArithmeticStatisticsPartII §§1.6-1.7.

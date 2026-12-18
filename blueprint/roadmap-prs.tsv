@@ -40,3 +40,4 @@
 7146	CerfTheory, GaugeQuiltFieldTheory, HeegaardFloer, MorseNovikov refactor: one-parameter Cerf theorem owned by CerfTheory (Tier B3)
 7143	KhovanovHomology refactor: movie presentation theorem from KnottedSurfaceMovies (Tier B2, first half)
 7156	GeometricTopology slice-torus invariants and one proof of the Milnor conjecture; CombinatorialHeegaardFloer consumes it (Tier B4)
+7157	ArithmeticStatisticsPartII refactor: ternary cubic invariants, stabilizers, descent, minimisation from GenusOneCurvesAndJacobians (Tier B1)
