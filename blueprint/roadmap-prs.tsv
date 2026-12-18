@@ -59,3 +59,4 @@
 7190	MultivariateResultantsAndDiscriminants: universal resultant, formal rules, Poisson and Macaulay formulas, Busé-Jouanolou discriminant (Tier C9)
 7192	AffineLieAlgebraTensorCategories: Kazhdan-Lusztig category, affine VOAs, Kac-Peterson modular data, affine Verlinde formula, KL and Finkelberg equivalences (Tier C9)
 7194	LocalRigidityOfRepresentations: deformations and H^1, Weil local rigidity, algebraic form, uniform lattices (Tier C9)
+7229	LinkDiagrams: link-diagram theory (PD codes, plane realizations, general position, Reidemeister theorem, braid closures) extracted from KhovanovHomology Layers 1, 7, 8
