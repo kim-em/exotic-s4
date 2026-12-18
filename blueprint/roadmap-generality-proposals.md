@@ -134,3 +134,4 @@ C9 complexes of groups (2026-12-18): already owned by PR 7160 (CATZeroSpacesPart
 Found in C9 odd Khovanov (7187): later consumers 3776 (arc algebras, pi=1), 3778 (Layers 1-2), 3774 (unified/pullback), 3771 (Layer 7); no diagrammatic signature formula is owned (blocks sigma-thinness, ORS Prop 1.8).
 Found in B7 follow-ups (7178, 7188): after 7188 merges, SchurWeyl should cite BMW 4.1 (two-cup-cap) and 8.2 (symplectic half of §9.3); SchurWeyl harmonic tensors/shape spaces duplicate TauCeti.harmonicTensors and TauCeti.orthShapeSpace.
 Found in C9 resultants (7190): later corollaries ArithmeticDynamics §§0.4, 0.9-0.15, SymmetricPolynomialsAndBinaryForms §5.4, AnalyticNumberTheoryPartII §5.4, ArithmeticStatisticsPartI §0.3, PartII §0.22, GenusOneCurvesAndJacobians, SchemeAndStackFoundations Jacobian certificate.
+Found in C9 KLF (7192): later consumers PRs 6695, 6794, 6675; admissible levels (Creutzig-Huang-Yang) unowned, may deserve a roadmap.
