@@ -252,7 +252,7 @@ theorem lower_rational_places_of_split_cover
     {k L K F M I : Type*} [Field k] [Field L] [Field K] [Field F] [Field M]
     [Algebra k L] [Algebra k K] [Algebra k F] [Algebra k M]
     [Algebra L K] [Algebra L F] [Algebra K F]
-    [IsScalarTower k L K] [IsScalarTower k L F] [IsScalarTower k K F] [IsScalarTower L K F]
+    [IsScalarTower k L F] [IsScalarTower k K F] [IsScalarTower L K F]
     [FiniteDimensional K F] [IsGalois K F] [Fintype k] [Finite L] [Fintype I]
     (p : ℕ) [CharP k p] (hF : IsFunctionField L F) (hexF : IsIntegrallyClosedIn L F)
     (E : IntermediateField K F) [Algebra M E] [IsScalarTower k M E]
