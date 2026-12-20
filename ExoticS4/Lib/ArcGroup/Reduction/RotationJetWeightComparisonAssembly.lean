@@ -398,11 +398,10 @@ end FixedComplexFunctoriality
 
 attribute [local instance] Comodule.trivial
 
-/-- Bundled package for Section 1 (`RotationWeights`, `KernelCoordinates`, `KernelRotation`,
-`RotationInvariants`): nonnegative rotation-weight independence, multiplicative closure,
-congruence-kernel coordinate generation, and compatibility of loop rescaling with Step A
-conjugation invariants. -/
-structure KernelRotationWeightPackage (k H : Type) [Field k] [CharZero k]
+/-- Rotation weights on the arc kernel: distinct weights are independent, products add weights,
+and the universal kernel arc coordinates generate `arcKernelHopfAlgebra k H`. This is the first
+part of `KernelRotationWeightPackage`. -/
+structure KernelRotationWeightAlgebra (k H : Type) [Field k] [CharZero k]
     [CommRing H] [HopfAlgebra k H] : Prop where
   /-- Distinct rotation weights are linearly independent on `arcKernelHopfAlgebra k H`. -/
   weights_independent :
@@ -415,6 +414,12 @@ structure KernelRotationWeightPackage (k H : Type) [Field k] [CharZero k]
   /-- The universal kernel arc coordinates generate `arcKernelHopfAlgebra k H`. -/
   adjoin_coefficients :
     Algebra.adjoin k (Set.range fun p : ℕ × H ↦ kernelCoefficient k H p.1 p.2) = ⊤
+
+/-- Loop rescaling on the arc kernel scales the kernel arc coordinates and commutes with the
+constant-group conjugation coaction. This is the second part of
+`KernelRotationWeightPackage`. -/
+structure KernelRescaleCompatibility (k H : Type) [Field k] [CharZero k]
+    [CommRing H] [HopfAlgebra k H] : Prop where
   /-- Loop rescaling scales `kernelCoefficient i h` by `r^i`. -/
   rescale_coefficient : ∀ (r : k) (i : ℕ) (h : H),
     (kernelRescale k H r).toAlgHom (kernelCoefficient k H i h) =
@@ -424,10 +429,26 @@ structure KernelRotationWeightPackage (k H : Type) [Field k] [CharZero k]
     (constantKernelCoactAlgHom k H).comp (kernelRescale k H r).toAlgHom =
       (Algebra.TensorProduct.map (kernelRescale k H r).toAlgHom (AlgHom.id k H)).comp
         (constantKernelCoactAlgHom k H)
+
+/-- The Step A fixed complex differential agrees with the ambient Hochschild differential. This
+is the third part of `KernelRotationWeightPackage`. -/
+structure KernelFixedDifferential (k H : Type) [Field k] [CharZero k]
+    [CommRing H] [HopfAlgebra k H] : Prop where
   /-- The Step A fixed complex differential agrees with the ambient Hochschild differential. -/
   fixed_d_val : ∀ (n : ℕ) (x : (fixedComplex k H (arcKernelCochainComplex k H)).X n),
     ((fixedComplex k H (arcKernelCochainComplex k H)).d n (n + 1) x).val =
       Comodule.hochschildDifferential k (arcKernelHopfAlgebra k H) k n x.val
+
+-- The fields are grouped into three parent structures: elaborating and kernel-checking all six
+-- field types in one declaration exceeds the default heartbeat limit.
+/-- Bundled package for Section 1 (`RotationWeights`, `KernelCoordinates`, `KernelRotation`,
+`RotationInvariants`): nonnegative rotation-weight independence, multiplicative closure,
+congruence-kernel coordinate generation, and compatibility of loop rescaling with Step A
+conjugation invariants. -/
+structure KernelRotationWeightPackage (k H : Type) [Field k] [CharZero k]
+    [CommRing H] [HopfAlgebra k H] : Prop
+    extends KernelRotationWeightAlgebra k H, KernelRescaleCompatibility k H,
+      KernelFixedDifferential k H
 
 namespace KernelRotationWeightPackage
 
