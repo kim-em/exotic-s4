@@ -144,8 +144,8 @@ theorem doublePoints_subset_cover {Q : Type*} (π : V → Q) (p₀ : V) :
 projection, with finitely many double points on their union. The proof reuses TauCeti
 for the auxiliary walk and then discards its joining segments. -/
 theorem exists_ne_zero_isRegularProjection (hV : Module.finrank ℝ V = 3) (p₀ : V) :
-    ∃ d : V, d ≠ 0 ∧ L.IsRegularProjection (Polygon.projAlong ℝ p₀ d) ∧
-      (L.doublePoints (Polygon.projAlong ℝ p₀ d)).Finite := by
+    ∃ d : V, d ≠ 0 ∧ L.IsRegularProjection (TauCeti.projAlong ℝ p₀ d) ∧
+      (L.doublePoints (TauCeti.projAlong ℝ p₀ d)).Finite := by
   obtain ⟨d, hd, hπ⟩ := Polygon.exists_ne_zero_isRegularProjection hV (L.cover p₀) p₀
   exact ⟨d, hd, L.isRegularProjection_of_cover p₀ hπ,
     hπ.finite_doublePoints.subset (L.doublePoints_subset_cover _ p₀)⟩
@@ -162,11 +162,11 @@ variable [NormedAddCommGroup V] [NormedSpace ℝ V] (L : PolygonFamily V)
 F l.582–586; density comes from TauCeti's single auxiliary polygon, rather than an
 intersection of componentwise dense sets. -/
 theorem dense_setOf_isRegularProjection (hV : Module.finrank ℝ V = 3) (p₀ : V) :
-    Dense {d : V | L.IsRegularProjection (Polygon.projAlong ℝ p₀ d) ∧
-      (L.doublePoints (Polygon.projAlong ℝ p₀ d)).Finite} := by
+    Dense {d : V | L.IsRegularProjection (TauCeti.projAlong ℝ p₀ d) ∧
+      (L.doublePoints (TauCeti.projAlong ℝ p₀ d)).Finite} := by
   exact Dense.mono (s₁ := {d : V |
-    (L.cover p₀).IsRegularProjection ℝ (Polygon.projAlong ℝ p₀ d)})
-    (fun {d} (hπ : (L.cover p₀).IsRegularProjection ℝ (Polygon.projAlong ℝ p₀ d)) =>
+    (L.cover p₀).IsRegularProjection ℝ (TauCeti.projAlong ℝ p₀ d)})
+    (fun {d} (hπ : (L.cover p₀).IsRegularProjection ℝ (TauCeti.projAlong ℝ p₀ d)) =>
       ⟨L.isRegularProjection_of_cover p₀ hπ,
         hπ.finite_doublePoints.subset (L.doublePoints_subset_cover _ p₀)⟩)
     (Polygon.dense_setOf_isRegularProjection hV (L.cover p₀) p₀)

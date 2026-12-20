@@ -1,6 +1,6 @@
 module
 
-public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 public import TauCeti.Geometry.Manifold.Instances.Icc
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import ExoticS4.Lib.Topology.PolarCoordinates

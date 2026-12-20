@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
-public import TauCeti.Geometry.Manifold.Orientation.Sphere
+public import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 public import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
@@ -139,7 +139,7 @@ theorem exists_surfaceCircle_collar (_o : TauCeti.Manifold.Orientation (𝓡 2) 
   let := e.instTopologicalSpaceNormalBundle (K := ℝ) (by simp)
   let := e.normalSpaceFiberBundle (P := ℝ) (by simp) (by simp)
   obtain ⟨τ, hτ⟩ := exists_surfaceCircle_normalCoordinates _o e
-  obtain ⟨W, hWU, Φ, hΦ⟩ := e.exists_diffeomorph_normalBundle_subset (P := ℝ)
+  obtain ⟨W, hWU, Φ, hΦ, -⟩ := e.exists_diffeomorph_normalBundle_subset (P := ℝ)
     (by simp) _hU (by simpa [e] using _hd)
   let incl := PartialDiffeomorph.subtypeVal (𝓡 2) ∞ W ⟨(τ.trans Φ) (1, 0)⟩
   refine ⟨(τ.trans Φ).toPartialDiffeomorph.trans incl, ?_, ?_, fun z => ?_⟩

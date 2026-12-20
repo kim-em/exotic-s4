@@ -9,7 +9,7 @@ public import ExoticS4.Lib.Gluing.MultiInputSplitBall
 public import ExoticS4.Lib.Gluing.OneInputDiskMovies
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.DiscConfiguration
 public import TauCeti.Geometry.Manifold.Instances.Cylinder
-public import TauCeti.Geometry.Manifold.Orientation.Sphere
+public import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 public import TauCeti.Geometry.Manifold.SmoothIsotopy.Extension
 
 /-!

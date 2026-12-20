@@ -18,6 +18,7 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle
 public import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 public import TauCeti.Geometry.Manifold.TubularNeighborhood.Riemannian.Invariant
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
+import TauCeti.Geometry.Manifold.Boundary.SmoothMap
 
 /-!
 # Tubular neighbourhoods of compact neat surfaces
@@ -1586,12 +1587,13 @@ theorem injective_mfderiv_boundaryMap (x : (𝓡∂ 2).boundary S) :
   have hcomp_eq : (Subtype.val : (𝓡∂ 4).boundary W → W) ∘ boundaryMap e hb =
       e ∘ (Subtype.val : (𝓡∂ 2).boundary S → S) := rfl
   have h1 : MDifferentiableAt (𝓡 3) (𝓡∂ 4) (Subtype.val : (𝓡∂ 4).boundary W → W)
-      (boundaryMap e hb x) := cw.contMDiff_subtypeVal_boundary.mdifferentiableAt (by simp)
+      (boundaryMap e hb x) :=
+    (TauCeti.contMDiff_subtypeVal_boundary (k := ∞)).mdifferentiableAt (by simp)
   have h2 : MDifferentiableAt (𝓡 1) (𝓡 3) (boundaryMap e hb) x :=
     (contMDiff_boundaryMap e hb cs cw hcomp).mdifferentiableAt (by simp)
   have h3 : MDifferentiableAt (𝓡∂ 2) (𝓡∂ 4) e x := e.contMDiff.mdifferentiableAt (by simp)
   have h4 : MDifferentiableAt (𝓡 1) (𝓡∂ 2) (Subtype.val : (𝓡∂ 2).boundary S → S) x :=
-    cs.contMDiff_subtypeVal_boundary.mdifferentiableAt (by simp)
+    (TauCeti.contMDiff_subtypeVal_boundary (k := ∞)).mdifferentiableAt (by simp)
   have heq : (mfderiv (𝓡 3) (𝓡∂ 4) (Subtype.val : (𝓡∂ 4).boundary W → W)
       (boundaryMap e hb x)).comp (mfderiv (𝓡 1) (𝓡 3) (boundaryMap e hb) x) =
       (mfderiv (𝓡∂ 2) (𝓡∂ 4) e x).comp
@@ -2421,7 +2423,7 @@ private theorem exists_neatSurfaceTube_of_isEmpty_boundary
   let := eInt.instTopologicalSpaceNormalBundle (K := E₂) (by simp)
   let := eInt.normalSpaceFiberBundle (P := E₂) (by simp) hdim
   let := eInt.normalSpaceVectorBundle (P := E₂) (by simp) hdim
-  obtain ⟨U, -, Θ, hΘ0⟩ :=
+  obtain ⟨U, -, Θ, hΘ0, -⟩ :=
     eInt.exists_diffeomorph_normalBundle_subset (P := E₂) hdim isOpen_univ (subset_univ _)
   have hsq : (Subtype.val : (𝓡∂ 4).interior W → W) ∘ eInt = e ∘ ψS := by
     funext x

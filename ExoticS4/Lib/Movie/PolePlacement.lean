@@ -5,7 +5,7 @@ module
 
 public import ExoticS4.Lib.Movie.LinkPole
 public import ExoticS4.Lib.Movie.FramedSpatialTransport
-public import TauCeti.Geometry.Manifold.Orientation.Sphere
+public import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 
 /-!
 # Moving the stereographic coordinates

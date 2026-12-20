@@ -239,8 +239,7 @@ noncomputable def groupEquiv :
     FundamentalGroup X S.base ≃* GroupOf m l (companionMeridian p) (companionLongitude p) :=
   MonoidHom.toMulEquiv M.toPresentation M.fromPresentation
     (by
-      apply TauCeti.vanKampen_hom_ext S.interiors_cover S.link_pathConnected
-        S.companion_pathConnected S.overlap_pathConnected
+      apply TauCeti.vanKampen_hom_ext S.interiors_cover S.overlap_pathConnected
         S.overlapBase.property.1 S.overlapBase.property.2
       · exact MonoidHom.ext fun g => by
           change M.fromPresentation (M.toPresentation (S.fromLink g)) = S.fromLink g

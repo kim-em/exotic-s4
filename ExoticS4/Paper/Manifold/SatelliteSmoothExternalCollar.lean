@@ -106,7 +106,7 @@ private theorem smooth_line_collar {N : Type} [TopologicalSpace N] [T2Space N]
   have : IsContinuousRiemannianBundle ℝ ν :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓡 1) (n := ∞)
   have hfU : range f ⊆ U := hcore ▸ fun _ ⟨x,hx⟩ ↦ hx ▸ (b (x,0)).property
-  obtain ⟨W,hW,Φ,hΦ⟩ := f.exists_diffeomorph_normalBundle_riemannian_subset hd (U.isOpen.inter hO)
+  obtain ⟨W,hW,Φ,hΦ,-⟩ := f.exists_diffeomorph_normalBundle_riemannian_subset hd (U.isOpen.inter hO)
     (subset_inter hfU hfO)
   have hWU : W ≤ U := fun _ h ↦ (hW h).1
   have hΦc : range (fun x ↦ (Φ (zeroSection ℝ ν x)).val) = range (fun x ↦ (b (x,0)).val) := by

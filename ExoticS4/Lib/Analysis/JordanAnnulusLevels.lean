@@ -1,7 +1,7 @@
 module
 
 public import TauCeti.Analysis.Complex.PlaneSeparation.Inside
-public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import TauCeti.Topology.Closure
 import TauCeti.Topology.Frontier
 import Mathlib.Topology.Order.Compact

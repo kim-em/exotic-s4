@@ -99,18 +99,18 @@ theorem componentIndex_eq (x : L.support) (i : Fin L.count)
 /-- Signed displacement from the other crossing sheet in the viewing direction.
 Positive displacement means over, as viewed from the side towards `d`
 (F l.582–586; the mirrored algebraic sign at 1273 is a separate comparison). -/
-def separation (p₀ d : V) (x : L.CrossingPoint (Polygon.projAlong ℝ p₀ d)) : ℝ :=
-  (Polygon.projAlong_eq_projAlong_iff.mp (L.project_partner _ x).symm).choose
+def separation (p₀ d : V) (x : L.CrossingPoint (TauCeti.projAlong ℝ p₀ d)) : ℝ :=
+  (TauCeti.projAlong_eq_projAlong_iff.mp (L.project_partner _ x).symm).choose
 
 /-- The signed displacement is computed from the two actual spatial sheets
 (F l.582–586). -/
-theorem separation_smul (p₀ d : V) (x : L.CrossingPoint (Polygon.projAlong ℝ p₀ d)) :
+theorem separation_smul (p₀ d : V) (x : L.CrossingPoint (TauCeti.projAlong ℝ p₀ d)) :
     L.separation p₀ d x • d = (x : V) - L.partner _ x :=
-  (Polygon.projAlong_eq_projAlong_iff.mp (L.project_partner _ x).symm).choose_spec
+  (TauCeti.projAlong_eq_projAlong_iff.mp (L.project_partner _ x).symm).choose_spec
 
 /-- Actual distinct crossing sheets have nonzero displacement (F l.582–586). -/
 theorem separation_ne_zero (p₀ d : V)
-    (x : L.CrossingPoint (Polygon.projAlong ℝ p₀ d)) : L.separation p₀ d x ≠ 0 := by
+    (x : L.CrossingPoint (TauCeti.projAlong ℝ p₀ d)) : L.separation p₀ d x ≠ 0 := by
   intro hzero
   exact L.partnerPoint_ne _ x ((sub_eq_zero.mp
     (show (x : V) - L.partner _ x = 0 from
@@ -119,8 +119,8 @@ theorem separation_ne_zero (p₀ d : V)
 /-- Exchanging the two actual sheets reverses their signed spatial displacement
 (F l.582–586). -/
 theorem separation_partner (p₀ d : V) (hd : d ≠ 0)
-    (hπ : L.toFamily.IsRegularProjection (Polygon.projAlong ℝ p₀ d))
-    (x : L.CrossingPoint (Polygon.projAlong ℝ p₀ d)) :
+    (hπ : L.toFamily.IsRegularProjection (TauCeti.projAlong ℝ p₀ d))
+    (x : L.CrossingPoint (TauCeti.projAlong ℝ p₀ d)) :
     L.separation p₀ d (L.partner _ x) = -L.separation p₀ d x := by
   apply smul_left_injective ℝ hd
   simp only [L.separation_smul, neg_smul, L.involutive_partner _ hπ x, neg_sub]
@@ -128,35 +128,35 @@ theorem separation_partner (p₀ d : V) (hd : d ≠ 0)
 /-- Exactly one of the two physical sheets has positive displacement
 (F l.582–586). The disjointness assertion is `not_positive_partner` below. -/
 theorem positive_or_positive_partner (p₀ d : V) (hd : d ≠ 0)
-    (hπ : L.toFamily.IsRegularProjection (Polygon.projAlong ℝ p₀ d))
-    (x : L.CrossingPoint (Polygon.projAlong ℝ p₀ d)) :
+    (hπ : L.toFamily.IsRegularProjection (TauCeti.projAlong ℝ p₀ d))
+    (x : L.CrossingPoint (TauCeti.projAlong ℝ p₀ d)) :
     0 < L.separation p₀ d x ∨ 0 < L.separation p₀ d (L.partner _ x) := by
   simpa only [L.separation_partner p₀ d hd hπ, neg_pos, or_comm] using
     lt_or_gt_of_ne (L.separation_ne_zero p₀ d x)
 
 /-- Both sheets cannot be the over sheet at the same crossing (F l.582–586). -/
 theorem not_positive_partner (p₀ d : V) (hd : d ≠ 0)
-    (hπ : L.toFamily.IsRegularProjection (Polygon.projAlong ℝ p₀ d))
-    (x : L.CrossingPoint (Polygon.projAlong ℝ p₀ d)) (hx : 0 < L.separation p₀ d x) :
+    (hπ : L.toFamily.IsRegularProjection (TauCeti.projAlong ℝ p₀ d))
+    (x : L.CrossingPoint (TauCeti.projAlong ℝ p₀ d)) (hx : 0 < L.separation p₀ d x) :
     ¬0 < L.separation p₀ d (L.partner _ x) := by
   simpa only [L.separation_partner p₀ d hd hπ, neg_pos] using not_lt_of_ge hx.le
 
 /-- Crossings indexed by their unique over sheet in the original spatial link.
 This convention includes mixed-component crossings (F l.582–586). -/
 abbrev Crossing (p₀ d : V) :=
-  {x : L.CrossingPoint (Polygon.projAlong ℝ p₀ d) // 0 < L.separation p₀ d x}
+  {x : L.CrossingPoint (TauCeti.projAlong ℝ p₀ d) // 0 < L.separation p₀ d x}
 
 /-- A projection with finitely many double points has finitely many actual
 crossings, with no auxiliary joining-edge crossings (F l.582–586). -/
 theorem finite_crossing (p₀ d : V)
-    (hfin : (L.toFamily.doublePoints (Polygon.projAlong ℝ p₀ d)).Finite) :
+    (hfin : (L.toFamily.doublePoints (TauCeti.projAlong ℝ p₀ d)).Finite) :
     Finite (L.Crossing p₀ d) := by
   let := hfin.to_subtype
   infer_instance
 
 /-- Enumerate only actual crossings of the link projection (F l.582–586). -/
 def crossingEnumeration (p₀ d : V)
-    (hfin : (L.toFamily.doublePoints (Polygon.projAlong ℝ p₀ d)).Finite) :
+    (hfin : (L.toFamily.doublePoints (TauCeti.projAlong ℝ p₀ d)).Finite) :
     Fin (Nat.card (L.Crossing p₀ d)) ≃ L.Crossing p₀ d :=
   (@Finite.equivFin _ (L.finite_crossing p₀ d hfin)).symm
 
@@ -172,8 +172,8 @@ theorem overPoint_ne_underPoint {p₀ d : V} (c : L.Crossing p₀ d) :
 
 /-- Both physical sheets have the same projected point (F l.582–586). -/
 theorem project_overPoint_eq_underPoint {p₀ d : V} (c : L.Crossing p₀ d) :
-    Polygon.projAlong ℝ p₀ d (L.overPoint c) =
-      Polygon.projAlong ℝ p₀ d (L.underPoint c) := (L.project_partner _ c.val).symm
+    TauCeti.projAlong ℝ p₀ d (L.overPoint c) =
+      TauCeti.projAlong ℝ p₀ d (L.underPoint c) := (L.project_partner _ c.val).symm
 
 /-- The over sheet lies a positive distance in the viewing direction from the
 under sheet. This is a spatial over/under statement, not a crossing-sign choice
@@ -204,8 +204,8 @@ theorem underPoint_mem_component {p₀ d : V} (c : L.Crossing p₀ d) :
 /-- Every spatial double point occurs as one of the two physical sheets of an
 actual crossing; no self-crossing or mixed crossing is omitted (F l.582–586). -/
 theorem exists_crossing_of_doublePoint (p₀ d : V) (hd : d ≠ 0)
-    (hπ : L.toFamily.IsRegularProjection (Polygon.projAlong ℝ p₀ d))
-    (x : L.CrossingPoint (Polygon.projAlong ℝ p₀ d)) :
+    (hπ : L.toFamily.IsRegularProjection (TauCeti.projAlong ℝ p₀ d))
+    (x : L.CrossingPoint (TauCeti.projAlong ℝ p₀ d)) :
     ∃ c : L.Crossing p₀ d, (x : V) = L.overPoint c ∨ (x : V) = L.underPoint c := by
   rcases L.positive_or_positive_partner p₀ d hd hπ x with hx | hx
   · exact ⟨⟨x, hx⟩, Or.inl rfl⟩
@@ -216,8 +216,8 @@ theorem exists_crossing_of_doublePoint (p₀ d : V) (hd : d ≠ 0)
 crossing enumeration neither omits nor duplicates a projected crossing
 (F l.582–586). -/
 theorem crossing_projection_injective (p₀ d : V) (hd : d ≠ 0)
-    (hπ : L.toFamily.IsRegularProjection (Polygon.projAlong ℝ p₀ d)) :
-    Injective (fun c : L.Crossing p₀ d => Polygon.projAlong ℝ p₀ d (L.overPoint c)) := by
+    (hπ : L.toFamily.IsRegularProjection (TauCeti.projAlong ℝ p₀ d)) :
+    Injective (fun c : L.Crossing p₀ d => TauCeti.projAlong ℝ p₀ d (L.overPoint c)) := by
   refine fun c e heq => Subtype.ext (Subtype.ext ?_)
   by_contra hne
   have hp : e.val = L.partner _ c.val := Subtype.ext

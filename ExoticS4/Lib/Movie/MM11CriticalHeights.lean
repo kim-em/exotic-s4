@@ -1,7 +1,7 @@
 module
 
 public import ExoticS4.Lib.Movie.FlagMorseSheet
-public import TauCeti.Analysis.Calculus.Morse.Cerf.BirthDeathChart
+public import TauCeti.Analysis.Calculus.Morse.Cerf.BirthDeath.Chart
 import ExoticS4.Lib.Movie.ProjectionAtlasAdapters
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Calculus.ContDiff.Prod

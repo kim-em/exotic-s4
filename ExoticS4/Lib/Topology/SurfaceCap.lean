@@ -16,7 +16,7 @@ public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 public import ExoticS4.Paper.Manifold.OpenGlue
 public import TauCeti.Geometry.Manifold.Orientation.Glue
 public import TauCeti.Geometry.Manifold.Orientation.Pullback
-public import TauCeti.Geometry.Manifold.Orientation.Euclidean
+public import TauCeti.Geometry.Manifold.Orientation.Euclidean.Basic
 public import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Interior
@@ -1240,11 +1240,7 @@ theorem nonempty_orientation [Nonempty (capSet D.cen)] (o : Manifold.Orientation
     exact D.inl_capGlue hz
   have h1 := hsign y hya
   have h2 := Manifold.Orientation.isOrientationPreservingAt_id (capOrientation D.cen) y
-  have h3 := (isLocalDiffeomorphAt_capGlue D.c D.φ D.hcen D.hφ hya).mdifferentiableAt
-    (by simp)
-  have h4 : MDifferentiableAt 𝓘(ℝ, ℝ²) 𝓘(ℝ, ℝ²) (id : capSet D.cen → capSet D.cen) y :=
-    mdifferentiableAt_id
-  have key := Manifold.Orientation.map_orientationAt_eq_of_comp_eventuallyEq hf hg h1 h2 h3 h4 hρ
+  have key := Manifold.Orientation.map_orientationAt_eq_of_comp_eventuallyEq hf hg h1 h2 hρ
   exact key
 
 section Punctured

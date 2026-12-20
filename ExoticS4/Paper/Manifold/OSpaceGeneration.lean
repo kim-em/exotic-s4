@@ -85,9 +85,7 @@ private theorem rightMap_range_le_leftMap_range : rightMap.range ≤ leftMap.ran
 private theorem leftMap_surjective : Function.Surjective leftMap :=
   MonoidHom.range_eq_top.mp <| (sup_eq_left.mpr rightMap_range_le_leftMap_range).symm.trans <|
     TauCeti.FundamentalGroup.range_map_subtypeVal_sup_eq_top
-      (OpenGlue.interior_images_cover fillGlue)
-      (isPathConnected_range OpenGlue.continuous_inl)
-      (isPathConnected_range OpenGlue.continuous_inr) isPathConnected_fillOverlap
+      (OpenGlue.interior_images_cover fillGlue) isPathConnected_fillOverlap
       cornerOverlapPoint_mem.1 cornerOverlapPoint_mem.2
 
 /-- The corner filling adds no generator to the bundle group (X l.744–745). The induced map is

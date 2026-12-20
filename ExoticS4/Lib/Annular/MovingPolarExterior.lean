@@ -1,7 +1,7 @@
 module
 
 public import ExoticS4.Lib.Annular.PolarExterior
-public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 public import TauCeti.Topology.Homotopy.HurewiczFibration.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.ManifoldFamily
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv

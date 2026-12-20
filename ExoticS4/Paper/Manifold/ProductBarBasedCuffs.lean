@@ -6,10 +6,10 @@ module
 public import ExoticS4.Paper.Manifold.ProductBarSelf
 
 public import TauCeti.Geometry.Manifold.Boundary.InducedOrientation
-import TauCeti.Geometry.Manifold.Orientation.Euclidean
+import TauCeti.Geometry.Manifold.Orientation.Euclidean.Basic
 import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 import TauCeti.Geometry.Manifold.Orientation.Prod
-import TauCeti.Geometry.Manifold.Orientation.Sphere
+import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 import TauCeti.Geometry.Manifold.RegularValue.Scalar.Orientation
 import TauCeti.Topology.Homotopy.Path
 

@@ -1,4 +1,4 @@
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import TauCeti.AlgebraicTopology.Singular.InvarianceOfDomain
 import TauCeti.Geometry.Manifold.ModelTransport.EuclideanSpace
 import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph

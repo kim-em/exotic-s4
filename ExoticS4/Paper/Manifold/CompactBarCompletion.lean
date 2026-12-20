@@ -571,9 +571,6 @@ def orientation [Nonempty M₀]
   have hx : overlap c y = x :=
     isOpenEmbedding_includeInterior.injective ((overlap_agrees c hy).trans h.symm)
   subst x
-  have ho : MDifferentiableAt 𝓘(ℝ, ℂ × ℝ) 𝓘(ℝ, ℂ × ℝ) (overlap c) y :=
-    ((overlap c).contMDiffOn.mdifferentiableOn (by simp) _ hy).mdifferentiableAt
-      ((overlap c).open_source.mem_nhds hy)
   have hagree : includeInterior ∘ overlap c =ᶠ[𝓝 y] cylinder c ∘ id := by
     filter_upwards [(overlap c).open_source.mem_nhds hy] with z hz
     exact overlap_agrees c hz
@@ -581,7 +578,7 @@ def orientation [Nonempty M₀]
     (I' := 𝓘(ℝ, ℂ × ℝ)) (n := ∞) (ρ₁ := overlap c) (ρ₂ := id) (w := y)
     (oP := o') (o₁ := interiorOrientation o) (o₂ := o')
     (includeInterior_isLocalDiffeomorph c) hcy (hpres y hy)
-    (isOrientationPreservingAt_id o' y) ho mdifferentiableAt_id hagree
+    (isOrientationPreservingAt_id o' y) hagree
   exact hmap
 
 end Smooth

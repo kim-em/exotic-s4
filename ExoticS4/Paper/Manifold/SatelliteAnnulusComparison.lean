@@ -2,7 +2,7 @@ import ExoticS4.Paper.Characters.DetectionPrimes
 import ExoticS4.Paper.Construction
 import ExoticS4.Paper.Manifold.MarkedPantsWord
 import ExoticS4.Paper.Manifold.SatelliteBandDisk
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 
 /-! # Comparing the satellite annulus with a bar factor
 

@@ -48,7 +48,7 @@ theorem exists_framedTube_of_normalCoordinates
   let := ι.normalSpaceFiberBundle (P := E2) (by simp) (by simp)
   dsimp only
   intro τ hτ
-  obtain ⟨U, _, Φ, hΦ⟩ := ι.exists_diffeomorph_normalBundle_subset (P := E2)
+  obtain ⟨U, _, Φ, hΦ, -⟩ := ι.exists_diffeomorph_normalBundle_subset (P := E2)
     (by simp) isOpen_univ (subset_univ _)
   refine ⟨⟨U, τ.symm.trans Φ, ?_⟩⟩
   exact fun x => (congrArg (fun p : M × E2 => ((τ.symm.trans Φ) p : W))
