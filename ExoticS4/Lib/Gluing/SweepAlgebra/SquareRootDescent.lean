@@ -1551,7 +1551,7 @@ private theorem exists_signTwist_of_diag_traces {G : Type*} [Group G] (χ₁ χ�
     · have hg : χ₂ g ^ 2 = χ₁ g ^ 2 := by
         have : g ∈ H₁ := by rw [htop]; trivial
         exact this
-      simp only [MonoidHom.mul_apply, MonoidHom.inv_apply, mul_pow, inv_pow, hg, mul_inv_cancel]
+      simp only [mul_apply, inv_apply, mul_pow, inv_pow, hg, mul_inv_cancel]
     · have hg : (χ₂ g * (χ₁ g)⁻¹) ^ 2 = 1 := by
         have hmem : g ∈ H₁ := by rw [htop]; trivial
         rw [mul_pow, inv_pow, hmem, mul_inv_cancel]
@@ -1573,7 +1573,7 @@ private theorem exists_signTwist_of_diag_traces {G : Type*} [Group G] (χ₁ χ�
     · have hg : χ₂ g ^ 2 = (χ₁ g)⁻¹ ^ 2 := by
         have : g ∈ H₂ := by rw [htop]; trivial
         exact this
-      simp only [MonoidHom.mul_apply, mul_pow, hg, inv_pow, inv_mul_cancel]
+      simp only [mul_apply, mul_pow, hg, inv_pow, inv_mul_cancel]
     · have hg : (χ₂ g * χ₁ g) ^ 2 = 1 := by
         have hmem : g ∈ H₂ := by rw [htop]; trivial
         rw [mul_pow, hmem, inv_pow, inv_mul_cancel]

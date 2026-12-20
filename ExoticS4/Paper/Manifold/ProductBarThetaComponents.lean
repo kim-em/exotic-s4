@@ -75,7 +75,7 @@ theorem thetaCut_component_cover {d : C(Circle, RoundedBoundary)}
     (mem (1,1) one_ne_zero)
   have side (J : Set ℝ) (hJ : IsPreconnected J) (hJ0 : ∀ y ∈ J, y ≠ 0) {v : ℝ} (hv : v ∈ J) :
       c '' (univ ×ˢ J) ⊆ connectedComponentIn Y (c (1,v)) := by
-    have hcon := (isPreconnected_univ (α := Circle)).prod hJ
+    have hcon := (isPreconnected_univ (X := Circle)).prod hJ
     have him := hcon.image c (c.toOpenPartialHomeomorph.continuousOn.mono (fun q _ => source q))
     apply him.subset_connectedComponentIn
     · exact ⟨(1,v), ⟨trivial,hv⟩, rfl⟩

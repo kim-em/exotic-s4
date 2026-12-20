@@ -157,8 +157,8 @@ def iterateShiftHdegEquiv (A : GComplex k) :
   | 0, h, q => LinearEquiv.ofEq _ _ (by simp)
   | n + 1, h, q =>
     (LinearEquiv.ofEq _ _ (by push_cast; ring_nf)).trans
-      ((shiftHdegEquiv A (h + n) q).trans
-        (iterateShiftHdegEquiv A.shift n h q))
+      ((iterateShiftHdegEquiv A n (h + 1) q).trans
+        (shiftHdegEquiv ((GComplex.shift^[n]) A) h q))
 
 /-- Quantum regrading shifts cohomology bidegree `(h, q - j)` to `(h, q)`. -/
 def qshiftHdegEquiv (A : GComplex k) (j h q : ℤ) :

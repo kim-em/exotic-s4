@@ -56,7 +56,7 @@ theorem bar_image_of_core_trivial {Y : Type*} [TopologicalSpace Y] (S : SeamPair
   change PathGroup.map F (c oBase) (PathGroup.conjPath ρ (pathClass (β.map k.continuous))) = 1 at he
   rw [PathGroup.map_conjPath F ρ, ← PathGroup.map_pathClass] at he
   apply (PathGroup.conjPath (ρ.map F.continuous)).injective
-  simpa only [PathGroup.map_comp, MonoidHom.comp_apply, MonoidHom.one_apply, map_one] using he
+  simpa only [PathGroup.map_comp, MonoidHom.comp_apply, one_apply, map_one] using he
 
 private theorem mapOfEq_killed {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [TopologicalSpace Z] (f : C(X, Y)) (F : C(Y, Z)) {x : X} {y : Y} (e : f x = y)
@@ -66,7 +66,7 @@ private theorem mapOfEq_killed {X Y Z : Type*} [TopologicalSpace X] [Topological
   obtain ⟨β, rfl⟩ := pathClass_surjective x g
   have he := DFunLike.congr_fun h (pathClass β)
   simpa only [PathGroup.mapOfEq_pathClass, Path.cast_rfl_rfl, PathGroup.map_pathClass,
-    Path.map_map, ContinuousMap.comp_apply, MonoidHom.one_apply] using he
+    Path.map_map, ContinuousMap.comp_apply, one_apply] using he
 
 /-- A map from a cable attachment that kills the core group kills the
 entire cylinder vertex group at every basepoint. -/
@@ -78,7 +78,7 @@ theorem cable_image_of_core_trivial {Y : Type*} [TopologicalSpace Y] (L : CableB
   apply map_eq_one_along _ (CableBar.across v.1 e.2 v.2)
   apply MonoidHom.ext
   intro g
-  rw [PathGroup.map_comp, MonoidHom.comp_apply, MonoidHom.one_apply]
+  rw [PathGroup.map_comp, MonoidHom.comp_apply, one_apply]
   apply CableBar.cylinder_image_eq_one_of_core L v.1 r
   exact mapOfEq_killed _ _ (CableBar.core_right_eq_cylinder L (v.1, r))
     (map_eq_one_along _ (PathConnectedSpace.somePath oBase _) hf)

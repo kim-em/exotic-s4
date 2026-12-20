@@ -115,9 +115,9 @@ private theorem planarAnnulusLevel_order {U : Set ℂ} (F : (Circle × I) ≃ₜ
   let A := f '' (univ ×ˢ Iio t)
   let B := f '' (univ ×ˢ Ioi t)
   have hA : IsPreconnected A :=
-    ((isPreconnected_univ (α := Circle)).prod isPreconnected_Iio).image f hf.continuousOn
+    ((isPreconnected_univ (X := Circle)).prod isPreconnected_Iio).image f hf.continuousOn
   have hB : IsPreconnected B :=
-    ((isPreconnected_univ (α := Circle)).prod isPreconnected_Ioi).image f hf.continuousOn
+    ((isPreconnected_univ (X := Circle)).prod isPreconnected_Ioi).image f hf.continuousOn
   have hAdis : Disjoint A (C t) := by
     refine disjoint_left.mpr ?_
     rintro _ ⟨⟨w, s⟩, hs, rfl⟩ ⟨v, hv⟩

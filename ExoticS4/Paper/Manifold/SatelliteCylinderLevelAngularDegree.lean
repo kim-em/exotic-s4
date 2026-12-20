@@ -108,7 +108,7 @@ theorem exists_positive_angularLift_of_degree_one_localDiffeomorph (f : C(Circle
     ring_nf
     exact zero_lt_one
   have hpos (x : ℝ) : 0 < deriv F x :=
-    (isPreconnected_univ (α := ℝ)).lt_of_ne (hs.continuous_deriv (by simp)).continuousOn
+    (isPreconnected_univ (X := ℝ)).lt_of_ne (hs.continuous_deriv (by simp)).continuousOn
       (fun z _ ↦ hn z) ⟨y, mem_univ y, hy'⟩ (mem_univ x)
   exact ⟨F, hs, hdeck, hpos, hphase⟩
 

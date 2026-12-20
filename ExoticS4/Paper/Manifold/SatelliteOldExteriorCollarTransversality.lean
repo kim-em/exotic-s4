@@ -161,7 +161,7 @@ private theorem ordered_centerDepths {C₀ C₁ : Cylinder → Cylinder} {e₀ e
     exact disjoint_left.mp hdis (mem_range_self w) ⟨w, Prod.ext rfl he⟩
   obtain ⟨w, hw⟩ := horder
   intro v
-  have hv : 0 < Δ v := (isPreconnected_univ (α := Circle)).lt_of_ne (hB.sub hA).continuousOn
+  have hv : 0 < Δ v := (isPreconnected_univ (X := Circle)).lt_of_ne (hB.sub hA).continuousOn
     (fun z _ ↦ hn z) ⟨w, mem_univ w, sub_pos.mpr hw⟩ (mem_univ v)
   exact sub_pos.mp hv
 

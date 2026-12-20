@@ -159,9 +159,9 @@ theorem sideAnnulus_bicollar_side {K : Set Cylinder} (F : (Circle × I) ≃ₜ K
           (hS.frontier_eq.symm ▸ ⟨h, hi⟩)))
       · exact Or.inr h
     · exact eq_empty_iff_forall_notMem.mpr fun _ h ↦ h.2.2 (interior_subset h.2.1)
-  have hp := hpartition ((isPreconnected_univ (α := Circle)).prod isPreconnected_Ioi)
+  have hp := hpartition ((isPreconnected_univ (X := Circle)).prod isPreconnected_Ioi)
     (A := P) (fun _ h ↦ ne_of_gt h.2)
-  have hn := hpartition ((isPreconnected_univ (α := Circle)).prod isPreconnected_Iio)
+  have hn := hpartition ((isPreconnected_univ (X := Circle)).prod isPreconnected_Iio)
     (A := N) (fun _ h ↦ ne_of_lt h.2)
   have hz : ((1 : Circle), (0 : ℝ)) ∈ frontier S := (hSf _).2 rfl
   rcases hp with hp | hp <;> rcases hn with hn | hn

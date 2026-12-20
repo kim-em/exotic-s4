@@ -76,7 +76,7 @@ theorem exists_time_subdivision {R : Set (I × I)} (hR : IsOpen R)
     (hdiag : ∀ t, (t, t) ∈ R) :
     ∃ (N : ℕ) (τ : ℕ → I), 0 < N ∧ τ 0 = 0 ∧ Monotone τ ∧ τ N = 1 ∧
       ∀ n, ∀ s ∈ Icc (τ n) (τ (n + 1)), (τ n, s) ∈ R := by
-  have hU : R ∈ 𝓤 I := nhdsSet_diagonal_eq_uniformity (α := I) ▸
+  have hU : R ∈ 𝓤 I := nhdsSet_diagonal_eq_uniformity (X := I) ▸
     hR.mem_nhdsSet.mpr (fun ⟨a, b⟩ hp => by simpa only [← (show a = b from hp)] using hdiag a)
   obtain ⟨δ, hδ, hδR⟩ := Metric.mem_uniformity_dist.mp hU
   obtain ⟨N, hN⟩ := Set.Icc.addNSMul_eq_right zero_le_one (half_pos hδ)

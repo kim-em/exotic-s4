@@ -31,7 +31,7 @@ theorem two_mul_natDegree_cyclotomicTrace {n : ℕ} (hn : 2 < n) {ζ : K}
     (hζ : IsPrimitiveRoot ζ n) :
     2 * (minpoly ℚ (ζ + ζ⁻¹)).natDegree = n.totient := by
   have hn0 : 0 < n := by omega
-  have hz : IsIntegral ℚ ζ := (hζ.isIntegral hn0).tower_top
+  have hz : IsIntegral ℚ ζ := hζ.isIntegral hn0
   have hz0 : ζ ≠ 0 := (hζ.isUnit hn0.ne').ne_zero
   let E := ℚ⟮ζ⟯
   let η : E := AdjoinSimple.gen ℚ ζ
@@ -142,8 +142,8 @@ theorem pow_dvd_natDegree_cyclotomicTrace {F' : Type*} [Field F'] [CharZero F'] 
     [FiniteDimensional ℚ F'] {p ℓ i : ℕ} (hp : p.Prime) (hp2 : 2 < p)
     (hℓ : ℓ.Prime) (hodd : ℓ ≠ 2) (hF : ¬ ℓ ∣ finrank ℚ F') (hdiv : ℓ ^ i ∣ p - 1)
     {ζ : K} (hζ : IsPrimitiveRoot ζ p) : ℓ ^ i ∣ (minpoly F' (ζ + ζ⁻¹)).natDegree := by
-  have hz : IsIntegral ℚ ζ := (hζ.isIntegral hp.pos).tower_top
-  have hi : IsIntegral ℚ ζ⁻¹ := (hζ.inv.isIntegral hp.pos).tower_top
+  have hz : IsIntegral ℚ ζ := hζ.isIntegral hp.pos
+  have hi : IsIntegral ℚ ζ⁻¹ := hζ.inv.isIntegral hp.pos
   apply pow_dvd_natDegree_minpoly (hz.add hi) hℓ hF
   have h := two_mul_natDegree_cyclotomicTrace hp2 hζ
   rw [Nat.totient_prime hp, mul_comm] at h
