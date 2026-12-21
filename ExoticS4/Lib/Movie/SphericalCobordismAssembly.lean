@@ -8,6 +8,7 @@ module
 public import ExoticS4.Lib.Gluing.SmallDiskMovieLaws
 public import ExoticS4.Lib.Movie.LeeLasagnaTorus
 public import ExoticS4.Lib.Movie.SphericalLee
+public import ExoticS4.Lib.Movie.SphericalCobordismPole
 
 /-!
 # Unified spherical cobordism and Lee lasagna assembly
@@ -53,6 +54,40 @@ open scoped BigOperators ContDiff Manifold Topology
 /-! ### Section 1: Isotopy equivalence relation, setoid, and isotopy quotient -/
 
 namespace SphericalCobordism
+
+local notation "AllRadii" => (⊤ : TopologicalSpace.Opens ℝ)
+
+/-- The carrier in the closed shell is contained in the domain of a single
+moving stereographic chart. Its axes are stationary on the two end bands and
+on a compact middle interval. The outgoing axes are the quaternionic transport
+of the incoming axes (F l.587–605, 1272–1283). -/
+theorem exists_pole_placement {source target : FramedLink}
+    (S : SphericalCobordism source target) (p : LinkPole source) (q : LinkPole target) :
+    ∃ (a₀ a b b₀ : ℝ) (m : sphere (0 : E4) 1) (A : PolePlacement AllRadii),
+      1 / 2 < a₀ ∧ a₀ < a ∧ a < b ∧ b < b₀ ∧ b₀ < 1 ∧
+      (∀ (r : AllRadii) u, (r : ℝ) ≤ a₀ → A.motion (r, u) = (r, u)) ∧
+      (∀ (r : AllRadii) u, (r : ℝ) ∈ Icc a b →
+        A.motion (r, u) = (r, (PolePlacement.quaternionRotation p.point m).unitSphereEquiv u)) ∧
+      (∀ (r : AllRadii) u, b₀ ≤ (r : ℝ) → A.motion (r, u) =
+        (r, (PolePlacement.quaternionRotation p.point q.point).unitSphereEquiv u)) ∧
+      ∀ (r : AllRadii) (u : sphere (0 : E4) 1), (r : ℝ) ∈ Icc (1 / 2 : ℝ) 1 →
+        (r : ℝ) • (u : E4) ∈ S.filling.surface.carrier → (r, u) ∈ A.poleComplement p.point := by
+  let : Fact (Module.finrank ℝ E4 = 3 + 1) := ⟨by simp⟩
+  obtain ⟨a₀, a, b, b₀, m, γ, hlo, ha, hab, hb, hhi, hs, hp, hq, hm, hmiss⟩ :=
+    S.exists_relative_pole p q
+  let γ' : AllRadii → sphere (0 : E4) 1 := γ ∘ Subtype.val
+  have hγ' : ContMDiff 𝓘(ℝ, ℝ) (𝓡 3) ∞ γ' := hs.comp contMDiff_subtypeVal
+  let A := PolePlacement.ofSpherePath p.point γ' hγ'
+  refine ⟨a₀, a, b, b₀, m, A, hlo, ha, hab, hb, hhi, ?_, ?_, ?_, ?_⟩
+  · exact fun r u hr => PolePlacement.ofSpherePath_returns p.point γ' hγ' r (hp _ hr) u
+  · intro r u hr
+    rw [PolePlacement.ofSpherePath_motion, show γ' r = m from hm _ hr]
+  · intro r u hr
+    rw [PolePlacement.ofSpherePath_motion, show γ' r = q.point from hq _ hr]
+  · intro r u hr hu
+    change u ≠ A.pole p.point r
+    rw [PolePlacement.ofSpherePath_pole]
+    exact fun h => hmiss _ hr (by simpa only [h, γ', Function.comp_apply] using hu)
 
 /-- Ambient isotopy relative to both spherical end collars is an equivalence relation
 (F l.582–601, 1294–1306). -/
