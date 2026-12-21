@@ -1369,7 +1369,7 @@ theorem radialSphereFun_symm_comp (Φ : Diffeotopy (𝓡 3) ∞ Sphere) (r₁ r�
     rw [hnorm, hu]
     change ‖y‖ • (Φ.symm (radialUnitTransition r₁ r₂ ‖y‖,
       Φ (radialUnitTransition r₁ r₂ ‖y‖, normalizeSphere y)) : E4) = y
-    rw [Φ.symm_apply_apply_mk, normalizeSphere_apply hy, smul_smul,
+    rw [Φ.symm_apply_mk_apply, normalizeSphere_apply hy, smul_smul,
       mul_inv_cancel₀ hny, one_smul]
 
 theorem radialSphereFun_of_le (Φ : Diffeotopy (𝓡 3) ∞ Sphere) {r₁ r₂ : ℝ} (hr₁₂ : r₁ < r₂)
@@ -1542,7 +1542,7 @@ theorem radialSpherePushFun_symm_comp (Φ : Diffeotopy (𝓡 3) ∞ Sphere) (s�
       (radialUnitTransition s₁ s₂ ‖y‖) t,
       Φ (Set.Icc.convexComb (radialUnitTransition r₁ r₂ ‖y‖)
         (radialUnitTransition s₁ s₂ ‖y‖) t, normalizeSphere y)) : E4) = y
-    rw [Φ.symm_apply_apply_mk, normalizeSphere_apply hy, smul_smul,
+    rw [Φ.symm_apply_mk_apply, normalizeSphere_apply hy, smul_smul,
       mul_inv_cancel₀ hny, one_smul]
 
 theorem contMDiffAt_convexComb {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -2296,7 +2296,7 @@ def capBoostDiffeotopy (c : Sphere) {α a₁ b : ℝ} (hα_lo : -1 < α) (hα_hi
       have hge' : R ≤ ‖Φ₃.symm (t, w)‖ := hge
       have hfix : Φ₃ (t, Φ₃.symm (t, w)) = Φ₃.symm (t, w) :=
         radialScaleFlow3_eq_self (c := rate) ha₁ hb s t (hbR.le.trans hge')
-      rw [Φ₃.apply_symm_apply_mk] at hfix
+      rw [Φ₃.apply_mk_symm_apply] at hfix
       rw [← hfix] at hge'
       linarith
   have hF_mem : ∀ t {u : Sphere}, (u : E4) ∈ openCone (basePole : E4) α →
@@ -2388,7 +2388,7 @@ def capBoostDiffeotopy (c : Sphere) {α a₁ b : ℝ} (hα_lo : -1 < α) (hα_hi
         have hfix : Φ₃.symm (q.1, stereo0 (q.2 : E4)) = stereo0 (q.2 : E4) :=
           (congrArg (fun z => Φ₃.symm (q.1, z))
             (radialScaleFlow3_eq_self (c := rate) ha₁ hb s q.1 hgt.le)).symm.trans
-            (Φ₃.symm_apply_apply_mk q.1 _)
+            (Φ₃.symm_apply_mk_apply q.1 _)
         rw [hfix, invStereo0_stereo0 (h0_of_cone hqc)]
       · rfl
   let D_base : Diffeotopy (𝓡 3) ∞ Sphere :=
@@ -2408,7 +2408,7 @@ def capBoostDiffeotopy (c : Sphere) {α a₁ b : ℝ} (hα_lo : -1 < α) (hα_hi
                 rfl
               rw [hFv, stereo0_invStereo0]
               change invStereo0 (Φ₃.symm (p.1, Φ₃ (p.1, stereo0 (p.2 : E4)))) = p.2
-              rw [Φ₃.symm_apply_apply_mk, invStereo0_stereo0 (h0_of_cone hp)]
+              rw [Φ₃.symm_apply_mk_apply, invStereo0_stereo0 (h0_of_cone hp)]
             · have hFv : F_base (p.1, p.2) = p.2 := by
                 change (if (p.2 : E4) ∈ openCone (basePole : E4) α then _ else p.2) = p.2
                 simp only [hp, ↓reduceIte]
@@ -2428,7 +2428,7 @@ def capBoostDiffeotopy (c : Sphere) {α a₁ b : ℝ} (hα_lo : -1 < α) (hα_hi
                 simp only [hp, ↓reduceIte]
               rw [hGv, stereo0_invStereo0]
               change invStereo0 (Φ₃ (p.1, Φ₃.symm (p.1, stereo0 (p.2 : E4)))) = p.2
-              rw [Φ₃.apply_symm_apply_mk, invStereo0_stereo0 (h0_of_cone hp)]
+              rw [Φ₃.apply_mk_symm_apply, invStereo0_stereo0 (h0_of_cone hp)]
             · have hGv : G_base (p.1, p.2) = p.2 := by
                 change (if (p.2 : E4) ∈ openCone (basePole : E4) α then _ else p.2) = p.2
                 simp only [hp, ↓reduceIte]
@@ -3977,7 +3977,7 @@ theorem sectorUnwindFamily_left_inv (p c_i c_j : Sphere) (lam₁ lam₂ δ : ℝ
       change ‖y2‖ • (B.symm (Set.Icc.convexComb (radialUnitTransition (δ / 2) δ ‖y2‖) 0 t,
         B (Set.Icc.convexComb (radialUnitTransition (δ / 2) δ ‖y2‖) 0 t,
           normalizeSphere y2)) : E4) = y2
-      rw [B.symm_apply_apply_mk, normalizeSphere_apply h2, smul_smul,
+      rw [B.symm_apply_mk_apply, normalizeSphere_apply h2, smul_smul,
         mul_inv_cancel₀ (norm_ne_zero_iff.mpr h2), one_smul]
   rw [hz2_eq, hny2]
   have hz1_eq : (if y2 = 0 then (0 : E4) else
@@ -4065,7 +4065,7 @@ theorem sectorUnwindFamily_right_inv (p c_i c_j : Sphere) (lam₁ lam₂ δ : �
       change ‖z3‖ • (B (Set.Icc.convexComb (radialUnitTransition (δ / 2) δ ‖z3‖) 0 t,
         B.symm (Set.Icc.convexComb (radialUnitTransition (δ / 2) δ ‖z3‖) 0 t,
           normalizeSphere z3)) : E4) = z3
-      rw [B.apply_symm_apply_mk, normalizeSphere_apply h3, smul_smul,
+      rw [B.apply_mk_symm_apply, normalizeSphere_apply h3, smul_smul,
         mul_inv_cancel₀ (norm_ne_zero_iff.mpr h3), one_smul]
   rw [hy3_eq]
   exact (sectorShiftDiffeo c_j).apply_symm_apply x
@@ -4705,7 +4705,7 @@ private theorem splitPerm_stepA_scale {n : ℕ} (hn : 2 ≤ n) (links : Fin n �
   have hσ_symm_fix : ∀ (t : unitInterval) {x : E4}, 15 / 16 ≤ ‖x‖ → σ_flow.symm (t, x) = x :=
     fun t x hx => by
       have h1 := hσ_fix t hx
-      exact (congrArg (fun z => σ_flow.symm (t, z)) h1).symm.trans (σ_flow.symm_apply_apply_mk t x)
+      exact (congrArg (fun z => σ_flow.symm (t, z)) h1).symm.trans (σ_flow.symm_apply_mk_apply t x)
   have hσ_le : ∀ {y : E4}, ‖y‖ ≤ 57 / 64 → σ y = (1 / 2 : ℝ) • y := fun {y} hy => by
     have h := radialScaleFlow_final_of_le (a := 57 / 64) (a₁ := 59 / 64) (b := 15 / 16)
       (c := Real.log 2) (by norm_num) (by norm_num) (by norm_num) (Real.log_pos one_lt_two) hy

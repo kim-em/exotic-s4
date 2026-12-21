@@ -4,7 +4,7 @@ public import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 public import TauCeti.Geometry.Manifold.Instances.Icc
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import ExoticS4.Lib.Topology.PolarCoordinates
-public import TauCeti.Geometry.Manifold.Instances.Comap
+public import TauCeti.Geometry.Manifold.Instances.Comap.Basic
 public import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Geometry.Manifold.Gluing.Basic

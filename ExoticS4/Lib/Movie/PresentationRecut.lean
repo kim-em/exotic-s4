@@ -76,7 +76,7 @@ def compare (r : RelativeSlabRealization S T C) (s : RelativeSlabRealization S' 
     simp only [Diffeotopy.concat_apply, Diffeotopy.reverse_apply, s.height,
       show ∀ q, (s.motion.symm (1, q)).1 = q.1 from fun q =>
         (s.height 1 _).symm.trans
-          (congrArg Prod.fst (s.motion.apply_symm_apply_mk 1 q)), r.height]
+          (congrArg Prod.fst (s.motion.apply_mk_symm_apply 1 q)), r.height]
   germ := (SurfaceData.sameGerm_map_iff _ _
     (r.motion.concat s.motion.reverse le_rfl).final.toHomeomorph).mpr
     ⟨by

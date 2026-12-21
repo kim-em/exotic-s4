@@ -115,7 +115,7 @@ theorem exists_time_subdivision_small (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X)
       ∀ n, ∀ t, ∀ x ∈ K, (timeIncrement Φ (τ n) (τ (n + 1)) (t, x), x) ∈ U := by
   obtain ⟨N, τ, hN, hzero, hmono, hone, hsmall⟩ := exists_time_subdivision_uniform hK
     (hU.preimage ((continuous_time_quotient Φ).prodMk continuous_snd))
-    (fun t x hx => by simpa only [mem_preimage, Φ.apply_symm_apply_mk] using hdiag x hx)
+    (fun t x hx => by simpa only [mem_preimage, Φ.apply_mk_symm_apply] using hdiag x hx)
   refine ⟨N, τ, hN, hzero, hmono, hone,
     (timeComposite_final Φ τ hzero N).trans
       ((congrArg Φ.timeSlice hone).trans Φ.final_def.symm), ?_⟩

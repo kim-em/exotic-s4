@@ -194,7 +194,7 @@ theorem exists_nullary_shell {H : FramedLink → Type} {ℓ : FramedLink} (F : B
       isOpen_ball (convex_ball (0 : E4) 1).isPreconnected f g hfU
       (hgU.trans inter_subset_left) stdOrientation stdOrientation hfo hgo hA
   have hback (t) (y : E4) (hy : y ∉ K) : Φ.symm (t, y) = y :=
-    (congrArg (fun z => Φ.symm (t, z)) (hfix t y hy)).symm.trans (Φ.symm_apply_apply_mk t y)
+    (congrArg (fun z => Φ.symm (t, z)) (hfix t y hy)).symm.trans (Φ.symm_apply_mk_apply t y)
   have hfinal (y : E4) (hy : y ∉ K) : Φ.symm.final.toEquiv.symm y = y := by
     rw [TauCeti.Diffeotopy.final_symm]
     exact (Φ.final_apply y).trans (hfix 1 y hy)

@@ -44,7 +44,7 @@ theorem IsotopicAlong.symm {F G : Filling H W o c} {Φ : Diffeotopy (𝓡 4) ∞
   obtain ⟨⟨K, hK, hfix⟩, htag, hchart, hcar, hgerm⟩ := h
   refine ⟨⟨K, hK, fun t y hy =>
     (congrArg (fun z => Φ.symm (t, z)) (hfix t y hy)).symm.trans
-      (Φ.symm_apply_apply_mk t y)⟩, fun i => ?_, fun i => ?_, ?_, ?_⟩
+      (Φ.symm_apply_mk_apply t y)⟩, fun i => ?_, fun i => ?_, ?_, ?_⟩
   · simpa only [Equiv.apply_symm_apply] using (htag (e.symm i)).symm
   · refine (hchart (e.symm i)).mono fun y hy => ?_
     simpa only [Equiv.apply_symm_apply, Diffeotopy.final_symm,
