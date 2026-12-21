@@ -1,5 +1,5 @@
 import ExoticS4.Paper.Manifold.ClosedPrintedPolygonZero
-import ExoticS4.Paper.Manifold.PrintedCableWord
+import ExoticS4.Paper.Manifold.PrintedFourBarPolygonWords
 
 /-!
 # The word of the physical four-strip circuit around polygon zero
@@ -129,6 +129,24 @@ theorem closedStripZeroThroughTwo_reading (p : Section × Band) (e : SelfCuffTra
       exact reads_trans hmeet (read_seven H J a b c d i j h₁₂ h₄₅ h₀₃ p e) hlate
     · exact read_core H J a b c d i j h₁₂ h₄₅ h₀₃ p _ (fun t ↦ mem_range_self _)
   exact h α α hα hα
+
+/-- The physical four-strip circuit represents the first element of the
+free basis of prescribed polygon words in the printed exterior
+(X l.844–855). Its comparison with the positive cap angle is separate. -/
+theorem closedStripZeroThroughTwo_eq_meridianBasis (p : Section × Band)
+    (e : SelfCuffTraversal.Entry) (level : ℝ)
+    (hin : ‖StripSevenTwoConnector.normal (outgoing (s e) (u e).2)‖ < 5)
+    (v : ExternalCuffTraversal.Entry J)
+    (he : v.val = StripSevenTwoConnector.normalizedTarget (outgoing (s e) (u e).2) level)
+    (γ : Path (barZeroThreeMarkedSeamPair.chart (.inr (exit v))) (seamZeroPrintedCollar e.val))
+    (α : Path (k oBase) (k (seamZeroPrintedCollar e.val))) (hα : ∀ t, α t ∈ range k) :
+    ∃ B : FreeGroupBasis (Fin 4) (Loops Y (k oBase)),
+      (∀ r, B r = polygonWordValue H J a b c d i j p r) ∧
+        toLoop (cl α ▷ cl (closedStripZeroThroughTwo H J a b c d i j e level hin v he γ) ▷
+          (cl α).symm) = B 0 := by
+  obtain ⟨B, hB⟩ := polygonWordValue_freeBasis H J a b c d i j p h₁₂ h₄₅ h₀₃
+  exact ⟨B, hB, (closedStripZeroThroughTwo_reading H J a b c d i j h₁₂ h₄₅ h₀₃
+    p e level hin v he γ α hα).trans ((hB 0).trans (polygonWordValue_zero H J a b c d i j p)).symm⟩
 
 /-- Every sufficiently deep incoming point supplies an actual closed
 circuit with this word. The closing path stays in the prescribed punctured

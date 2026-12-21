@@ -1,4 +1,7 @@
 import ExoticS4.Paper.Manifold.BarZeroThreeMarking
+import TauCeti.Geometry.Manifold.Complex.Orientation
+import TauCeti.Geometry.Manifold.Orientation.Sign
+import TauCeti.Geometry.Manifold.Orientation.Sphere
 
 /-!
 # The printed-order pants coordinate at seam zero
@@ -20,6 +23,8 @@ open scoped Manifold ContDiff
 namespace ExoticS4.KnotBar
 
 open BarPantsCollar
+
+attribute [local instance] finrank_real_complex_fact'
 
 private def flipPoint (z : pants) : pants :=
   ⟨1 - z.val,sub_ne_zero.mpr z.property.2.symm,fun h ↦ z.property.1 (by linear_combination -h)⟩
@@ -116,10 +121,44 @@ theorem seamZeroPantsCycle_multiplier (a b : ℤ) (z : pants) :
   simp only [zpow_sub, zpow_neg, div_eq_mul_inv, mul_zpow, inv_zpow]
   ac_rfl
 
+/-- The old attachment's multiplier, evaluated along a printed leg, has
+the degrees of the pulled-back shear. The pointwise constant rotation has
+degree zero (X l.597–605, 633–648). -/
+theorem degree_cycledLegMultiplier (a b : ℤ) (r : Fin 3) :
+    Circle.degree (((legLoop r).map seamZeroPantsCycle.continuous).map
+      (multiplier_smooth a b).continuous) = PantsShear.boundaryExponent (-a - b) a r :=
+  (Circle.degree_congr _ ((Path.refl ((-1 : Circle) ^ b)).mul (legMultiplierLoop (-a - b) a r))
+    (fun t ↦ seamZeroPantsCycle_multiplier a b (legLoop r t))).trans
+    (by rw [Circle.degree_mul, Circle.degree_refl, zero_add, degree_legMultiplierLoop])
+
+/-- The three positive printed legs have native winding pairs
+`(-1,-1), (1,0), (0,1)`. The two multipliers here are the phases about
+the two finite punctures (X l.597–605, 633–648). -/
+theorem seamZeroPantsCycle_leg_degrees (r : Fin 3) :
+    let γ := (legLoop r).map seamZeroPantsCycle.continuous
+    (Circle.degree (γ.map (multiplier_smooth 1 0).continuous),
+     Circle.degree (γ.map (multiplier_smooth 0 1).continuous)) =
+      (![(-1, -1), (1, 0), (0, 1)] : Fin 3 → ℤ × ℤ) r := by
+  simp only [degree_cycledLegMultiplier]
+  fin_cases r <;> norm_num [PantsShear.boundaryExponent]
+
 /-- The same seam-zero geometric collar with only its pants parameter
 changed to the printed order. The circle and height parameters are fixed. -/
 def seamZeroPrintedDomain : Domain ≃ₜ Domain :=
   (Homeomorph.refl Circle).prodCongr (seamZeroPantsCycle.prodCongr (Homeomorph.refl ℝ))
+
+/-- On an arbitrary fiber winding above a positive printed leg, the old
+attachment adds the pulled-back shear degree. The printed attachment adds
+`boundaryExponent a b r` by `degree_shear_section`
+(X l.597–605, 633–648). -/
+theorem degree_shear_cycled_section {u : Circle} (α : Path u u) (a b : ℤ)
+    (r : Fin 3) (s : ℝ) :
+    Circle.degree ((((sectionLoop α r s).map seamZeroPrintedDomain.continuous).map
+        (shear_smooth a b).continuous).map continuous_fst) =
+      Circle.degree α + PantsShear.boundaryExponent (-a - b) a r :=
+  (Circle.degree_congr _ (α.mul (((legLoop r).map seamZeroPantsCycle.continuous).map
+    (multiplier_smooth a b).continuous)) (fun _ ↦ rfl)).trans
+    (by rw [Circle.degree_mul, degree_cycledLegMultiplier])
 
 /-- Both directions of the parameter change are smooth, including the fixed normal circle and height. -/
 theorem seamZeroPrintedDomain_smooth :
@@ -131,6 +170,29 @@ theorem seamZeroPrintedDomain_smooth :
     contMDiff_fst.prodMk ((seamZeroPantsCycle_symm_smooth.comp (contMDiff_fst.comp contMDiff_snd)).prodMk
       (contMDiff_snd.comp contMDiff_snd))
   exact ⟨hf,hi⟩
+
+private def seamZeroPantsCycleBiholomorph : pants ≃ₘ⟮𝓘(ℂ, ℂ), 𝓘(ℂ, ℂ)⟯ pants where
+  toEquiv := seamZeroPantsCycle.toEquiv
+  contMDiff_toFun := (TauCeti.ContMDiff.subtypeVal_comp_iff pants _).mp
+    (ContMDiff.congr ((contMDiff_subtypeVal.sub contMDiff_const).div₀ contMDiff_subtypeVal
+      (fun z : pants ↦ z.property.1)) seamZeroPantsCycle_apply)
+  contMDiff_invFun := (TauCeti.ContMDiff.subtypeVal_comp_iff pants _).mp
+    (ContMDiff.congr (contMDiff_const.div₀ (contMDiff_const.sub contMDiff_subtypeVal)
+      (fun z : pants ↦ sub_ne_zero.mpr z.property.2.symm)) seamZeroPantsCycle_symm_apply)
+
+open TauCeti.Manifold.Orientation in
+/-- The printed collar change preserves the product orientation. The pants
+change is biholomorphic, and the fiber and normal height directions are
+fixed (X l.633–648). -/
+theorem seamZeroPrintedDomain_preserving (p : Domain) :
+    let o := Complex.orientation.sphereOrientation.prod
+      ((TauCeti.complexManifoldOrientation ℂ pants).prod real)
+    IsOrientationPreservingAt o o seamZeroPrintedDomain p := by
+  let o := TauCeti.complexManifoldOrientation ℂ pants
+  have h : IsOrientationPreservingAt o o seamZeroPantsCycle p.2.1 :=
+    seamZeroPantsCycleBiholomorph.isOrientationPreservingAt_complexManifoldOrientation ∞ p.2.1
+  exact (isOrientationPreservingAt_id Complex.orientation.sphereOrientation p.1).prodMap
+    (h.prodMap (isOrientationPreservingAt_id real p.2.2))
 
 /-- The receiving collar in the new coordinates. -/
 def seamZeroPrintedCollar : OpenPartialHomeomorph Domain OSpace :=
@@ -159,5 +221,49 @@ theorem seamZeroPrintedCollar_symmDomain (p : Domain) :
     seamZeroPrintedCollar (seamZeroPrintedDomain.symm p) = seamZeroBarCollar p := by
   rw [seamZeroPrintedCollar,OpenPartialHomeomorph.trans_apply]
   exact congrArg seamZeroBarCollar (seamZeroPrintedDomain.apply_symm_apply p)
+
+open TauCeti.Manifold.Orientation in
+/-- In raw bar coordinates the printed seam-zero inverse attachment has
+the orientation sign of the native collar at the corresponding physical
+point, multiplied by the sign of the bar shear. The printed cycle contributes
+no sign and fixes the normal coordinate (X l.633–648). -/
+theorem seamZeroInverseAttachment_orientationSign
+    (o : TauCeti.Manifold.Orientation 𝓘(ℝ, ℂ × ℂ) OSpace (Fin (1 + (2 * Module.finrank ℂ ℂ + 1))))
+    (a b : ℤ) (p : Domain) :
+    let q := Complex.orientation.sphereOrientation.prod
+      ((TauCeti.complexManifoldOrientation ℂ pants).prod real)
+    orientationSign q o (seamZeroPrintedCollar ∘ shear (-a) (-b)) p =
+      orientationSign q o seamZeroBarCollar (seamZeroPrintedDomain (shear (-a) (-b) p)) *
+        orientationSign q q (shear (-a) (-b)) p := by
+  let _ : IsManifold model 1 Domain :=
+    (show IsManifold model ∞ Domain from inferInstance).of_le (by simp)
+  let _ : IsManifold 𝓘(ℝ, ℂ × ℂ) 1 OSpace :=
+    (show IsManifold 𝓘(ℝ, ℂ × ℂ) ∞ OSpace from inferInstance).of_le (by simp)
+  let q := Complex.orientation.sphereOrientation.prod
+    ((TauCeti.complexManifoldOrientation ℂ pants).prod real)
+  let x := shear (-a) (-b) p
+  have hs : MDifferentiableAt model model (shear (-a) (-b)) p :=
+    (shear_smooth (-a) (-b)).mdifferentiableAt (by simp)
+  have h₁ : MDifferentiableAt model 𝓘(ℝ, ℂ × ℂ) seamZeroPrintedCollar x :=
+    seamZeroPrintedCollar_smooth.1.mdifferentiableAt (by simp)
+  have h₂ (y : Domain) : MDifferentiableAt model 𝓘(ℝ, ℂ × ℂ) seamZeroBarCollar y :=
+    seamZeroBarCollar_smooth.1.mdifferentiableAt (by simp)
+  have hc : MDifferentiableAt model model seamZeroPrintedDomain x :=
+    seamZeroPrintedDomain_smooth.1.mdifferentiableAt (by simp)
+  have h : orientationSign q o seamZeroPrintedCollar x =
+      orientationSign q o seamZeroBarCollar (seamZeroPrintedDomain x) :=
+    calc
+      _ = orientationSign q o seamZeroBarCollar (seamZeroPrintedDomain x) *
+          orientationSign q q seamZeroPrintedDomain x :=
+        orientationSign_comp (I := model) (J := model) (o' := q)
+          (f := seamZeroPrintedDomain) (x := x) (h₂ _) hc
+      _ = _ := by
+        have hp : orientationSign q q seamZeroPrintedDomain x = 1 :=
+          orientationSign_of_isOrientationPreservingAt (seamZeroPrintedDomain_preserving x)
+        exact (congrArg (_ * ·) hp).trans (mul_one _)
+  calc
+    _ = orientationSign q o seamZeroPrintedCollar x * orientationSign q q (shear (-a) (-b)) p :=
+      orientationSign_comp (I := model) (J := model) (o' := q) (f := shear (-a) (-b)) (x := p) h₁ hs
+    _ = _ := congrArg (· * orientationSign q q (shear (-a) (-b)) p) h
 
 end ExoticS4.KnotBar

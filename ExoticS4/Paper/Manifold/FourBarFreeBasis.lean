@@ -168,30 +168,41 @@ private def fourLetterIndex : ((((Fin 0 ⊕ AddedLetter) ⊕ AddedLetter) ⊕ Ad
 variable (H₁₂ H₀₃ : KnotBarPiece) (a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ : Fin 2 → ℤ)
   (p : CableBar.Section × CableBar.Band)
 
-local notation "Y" => Space H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃
-local notation "j" => coreMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃
 local notation "C₁" => barTwelveBasedCover H₁₂ a₁₂ b₁₂
 local notation "C₂" => barFortyFiveBasedCover H₁₂ a₁₂ b₁₂ a₄₅ b₄₅
 local notation "C₃" => cableBasedCover H₁₂ a₁₂ b₁₂ a₄₅ b₄₅ p
-local notation "C₄" => barZeroThreeBasedCover H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p
+local notation "K" => roundedProductBarPiece
+local notation "L" => CableBar.taperedEndCollars
 
-/-- The actual based loops of the four attachments, in the order bar 12,
-rounded bar 45, tapered cable, bar 03. All are based at the image of O's
-basepoint in the four-bar gluing. -/
-def basedStableLetters : Fin 4 → Loops Y (j oBase) :=
-  ![(C₄).leftLoopMap ((C₃).leftLoopMap ((C₂).leftLoopMap (C₁).stableLetter)),
-    (C₄).leftLoopMap ((C₃).leftLoopMap (C₂).stableLetter),
-    (C₄).leftLoopMap (C₃).stableLetter, (C₄).stableLetter]
+section FinalCover
 
-/-- The sequential four-bar space has free fundamental group on its four
-actual based stable letters. The comparison with the polygon meridians uses
-their separate geometric paths (X l.816–855). -/
-theorem exists_mulEquiv_freeGroup
-    (h₁₂ : a₁₂ 1 + b₁₂ 1 = 0) (h₄₅ : a₄₅ 1 + b₄₅ 1 = 1) (h₀₃ : a₀₃ 1 + b₀₃ 1 = 0) :
-    ∃ E : Loops Y (j oBase) ≃* FreeGroup (Fin 4),
-      ∀ i, E (basedStableLetters H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p i) = FreeGroup.of i := by
-  let f₄ : C(Y, Y) := ContinuousMap.id Y
-  let f₃ : C(_, Y) := (C₄).leftMap
+variable {N : Type} [TopologicalSpace N]
+  {e : OpenPartialHomeomorph
+    (CableHandleAttachment.Space H₁₂ roundedProductBarPiece a₁₂ b₁₂ a₄₅ b₄₅
+      CableBar.taperedEndCollars) N}
+  (C₄ : CoreBasedCover e
+    (CableHandleAttachment.coreMap H₁₂ roundedProductBarPiece a₁₂ b₁₂ a₄₅ b₄₅
+      CableBar.taperedEndCollars))
+
+/-- The four stable letters based at the image of the original core basepoint,
+using the actual cover of the final attachment (X l.816–855). -/
+def basedStableLettersOfLastCover : Fin 4 → Loops (OpenGlue e) (C₄.nextCore oBase) :=
+  ![C₄.leftLoopMap ((C₃).leftLoopMap ((C₂).leftLoopMap (C₁).stableLetter)),
+    C₄.leftLoopMap ((C₃).leftLoopMap (C₂).stableLetter),
+    C₄.leftLoopMap (C₃).stableLetter, C₄.stableLetter]
+
+/-- The four marked pushouts, using the supplied final attachment.
+Killing the original core also kills the three earlier bar groups. The final
+bar group is killed separately at the basepoint of its own cover
+(X l.816–855). -/
+theorem exists_mulEquiv_freeGroup_of_last_cover
+    (hcore : PathGroup.map C₄.nextCore oBase = 1)
+    (hfinal : PathGroup.map (⟨OpenGlue.inr e, OpenGlue.continuous_inr⟩ : C(N, OpenGlue e))
+      C₄.sidePoint = 1) :
+    ∃ E : Loops (OpenGlue e) (C₄.nextCore oBase) ≃* FreeGroup (Fin 4),
+      ∀ i, E (basedStableLettersOfLastCover H₁₂ a₁₂ b₁₂ a₄₅ b₄₅ p C₄ i) = FreeGroup.of i := by
+  let f₄ : C(OpenGlue e, OpenGlue e) := ContinuousMap.id _
+  let f₃ : C(_, OpenGlue e) := C₄.leftMap
   let f₂ := f₃.comp (C₃).leftMap
   let f₁ := f₂.comp (C₂).leftMap
   let q₀ : Loops OSpace oBase →* FreeGroup (Fin 0) := 1
@@ -202,22 +213,40 @@ theorem exists_mulEquiv_freeGroup
     exact Subsingleton.elim _ _
   have hmap₀ : mapLoops (f₁.comp (C₁).leftMap) oBase = 1 := by
     rw [mapLoops_eq_pathGroupMap]
-    exact map_core_eq_one H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ h₁₂ h₄₅ h₀₃
+    exact hcore
   have hk₀ : q₀.ker ≤ (mapLoops (f₁.comp (C₁).leftMap) oBase).ker := by
     intro z hz
     rw [hmap₀]
     rfl
   have hside₁ : PathGroup.map (f₁.comp (C₁).rightMap) (C₁).sidePoint = 1 :=
-    map_barTwelve_eq_one H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ h₁₂ h₄₅ h₀₃ _
+    bar_image_of_core_trivial barTwelveSeamPair H₁₂ a₁₂ b₁₂ f₁ hcore _
   obtain ⟨F₁, hF₁, hk₁, hc₁, _, hn₁⟩ := (C₁).extendAgainstMap q₀ hq₀ hcore₀ f₁ hk₀ hside₁
-  have hside₂ : PathGroup.map (f₂.comp (C₂).rightMap) (C₂).sidePoint = 1 :=
-    map_barFortyFive_eq_one H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ h₁₂ h₄₅ h₀₃ _
+  have hside₂ : PathGroup.map (f₂.comp (C₂).rightMap) (C₂).sidePoint = 1 := by
+    let F := barFortyFiveToTwoHandleBars H₁₂ K a₁₂ b₁₂ a₄₅ b₄₅
+    have h : (f₂.comp F).comp (barMap barFortyFiveSeamPair K a₄₅ b₄₅) =
+        f₂.comp (C₂).rightMap := by
+      rw [ContinuousMap.comp_assoc, barFortyFiveToTwoHandleBars_comp_bar]
+      rfl
+    rw [← h]
+    apply bar_image_of_core_trivial
+    rw [ContinuousMap.comp_assoc, barFortyFiveToTwoHandleBars_comp_core]
+    exact hcore
   obtain ⟨F₂, hF₂, hk₂, hc₂, ho₂, hn₂⟩ := (C₂).extendAgainstMap F₁ hF₁ hc₁ f₂ hk₁ hside₂
-  have hside₃ : PathGroup.map (f₃.comp (C₃).rightMap) (C₃).sidePoint = 1 :=
-    map_cylinder_eq_one H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ h₁₂ h₄₅ h₀₃ _
+  have hside₃ : PathGroup.map (f₃.comp (C₃).rightMap) (C₃).sidePoint = 1 := by
+    let F := CableHandleAttachment.cableMap H₁₂ K a₁₂ b₁₂ a₄₅ b₄₅ L
+    have h : (f₃.comp F).comp (CableBar.cylinderMap L) = f₃.comp (C₃).rightMap := by
+      apply ContinuousMap.ext
+      intro x
+      apply congrArg f₃
+      simp only [F, CableHandleAttachment.cableMap, CableBar.cylinderMap,
+        ContinuousMap.coe_mk, OpenGlue.lift_inr]
+      rfl
+    rw [← h]
+    apply cable_image_of_core_trivial
+    rw [ContinuousMap.comp_assoc, CableHandleAttachment.cableMap_comp_core]
+    exact hcore
   obtain ⟨F₃, hF₃, hk₃, hc₃, ho₃, hn₃⟩ := (C₃).extendAgainstMap F₂ hF₂ hc₂ f₃ hk₂ hside₃
-  have hside₄ : PathGroup.map (f₄.comp (C₄).rightMap) (C₄).sidePoint = 1 :=
-    map_finalBar_eq_one H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ h₁₂ h₄₅ h₀₃ _
+  have hside₄ : PathGroup.map (f₄.comp C₄.rightMap) C₄.sidePoint = 1 := hfinal
   obtain ⟨F₄, hF₄, hk₄, _, ho₄, hn₄⟩ := (C₄).extendAgainstMap F₃ hF₃ hc₃ f₄ hk₃ hside₄
   have hidentity : mapLoops f₄ ((C₄).nextCore oBase) = MonoidHom.id _ :=
     (mapLoops_eq_pathGroupMap _ _).trans (PathGroup.map_id _)
@@ -234,7 +263,8 @@ theorem exists_mulEquiv_freeGroup
     erw [ho₄, ho₃, ho₂, hn₁]
     simp only [FreeGroup.map.of]
     rfl
-  · change FreeGroup.map fourLetterIndex (F₄ ((C₄).leftLoopMap ((C₃).leftLoopMap (C₂).stableLetter))) = _
+  · change FreeGroup.map fourLetterIndex
+      (F₄ ((C₄).leftLoopMap ((C₃).leftLoopMap (C₂).stableLetter))) = _
     erw [ho₄, ho₃, hn₂]
     simp only [FreeGroup.map.of]
     rfl
@@ -246,5 +276,28 @@ theorem exists_mulEquiv_freeGroup
     rw [hn₄]
     simp only [FreeGroup.map.of]
     rfl
+
+end FinalCover
+
+local notation "Y" => Space H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃
+local notation "j" => coreMap H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃
+local notation "C₄" => barZeroThreeBasedCover H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p
+
+/-- The actual based loops of the four attachments, in the order bar 12,
+rounded bar 45, tapered cable, bar 03. All are based at the image of O's
+basepoint in the four-bar gluing (X l.816–855). -/
+def basedStableLetters : Fin 4 → Loops Y (j oBase) :=
+  basedStableLettersOfLastCover H₁₂ a₁₂ b₁₂ a₄₅ b₄₅ p C₄
+
+/-- The sequential four-bar space has free fundamental group on its four
+actual based stable letters. The comparison with the polygon meridians uses
+their separate geometric paths (X l.816–855). -/
+theorem exists_mulEquiv_freeGroup
+    (h₁₂ : a₁₂ 1 + b₁₂ 1 = 0) (h₄₅ : a₄₅ 1 + b₄₅ 1 = 1) (h₀₃ : a₀₃ 1 + b₀₃ 1 = 0) :
+    ∃ E : Loops Y (j oBase) ≃* FreeGroup (Fin 4),
+      ∀ i, E (basedStableLetters H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ p i) = FreeGroup.of i :=
+  exists_mulEquiv_freeGroup_of_last_cover H₁₂ a₁₂ b₁₂ a₄₅ b₄₅ p C₄
+    (map_core_eq_one H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ h₁₂ h₄₅ h₀₃)
+    (map_finalBar_eq_one H₁₂ H₀₃ a₁₂ b₁₂ a₄₅ b₄₅ a₀₃ b₀₃ h₁₂ h₄₅ h₀₃ _)
 
 end ExoticS4.KnotBar.FourBarAttachment
