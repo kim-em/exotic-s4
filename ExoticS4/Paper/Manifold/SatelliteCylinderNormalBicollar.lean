@@ -3,7 +3,7 @@ import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
 import TauCeti.Geometry.Manifold.ModelTransport.EuclideanSpace
-import TauCeti.Geometry.Manifold.Orientation.Euclidean
+import TauCeti.Geometry.Manifold.Orientation.Euclidean.Basic
 import TauCeti.Geometry.Manifold.Orientation.Prod
 import TauCeti.Geometry.Manifold.Orientation.Pullback
 

@@ -3,7 +3,7 @@ module
 public import ExoticS4.Lib.Gluing.CutGeometry
 public import ExoticS4.Lib.Movie.GraphRounding
 public import Mathlib.Geometry.Manifold.Algebra.Structures
-public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 
 /-!
 # Straightening the two product bend graphs

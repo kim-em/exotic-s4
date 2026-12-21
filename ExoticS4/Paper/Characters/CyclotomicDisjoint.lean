@@ -23,7 +23,7 @@ variable {K : Type*} [Field K] [CharZero K]
 
 private theorem finrank_adjoin_primitiveRoot {m : ℕ} (hm : 0 < m) {α : K}
     (hα : IsPrimitiveRoot α m) : finrank ℚ ℚ⟮α⟯ = m.totient := by
-  have hi : IsIntegral ℚ α := (hα.isIntegral hm).tower_top
+  have hi : IsIntegral ℚ α := hα.isIntegral hm
   rw [adjoin.finrank hi, ← cyclotomic_eq_minpoly_rat hα hm, natDegree_cyclotomic]
 
 /-- Cyclotomic fields at coprime conductors in a common characteristic-zero field
@@ -34,8 +34,8 @@ theorem linearDisjoint_adjoin_primitiveRoots {m n : ℕ} (hm : 0 < m) (hn : 0 < 
     ℚ⟮α⟯.LinearDisjoint ℚ⟮β⟯ := by
   let A := ℚ⟮α⟯
   let B := ℚ⟮β⟯
-  have hiα : IsIntegral ℚ α := (hα.isIntegral hm).tower_top
-  have hiβ : IsIntegral ℚ β := (hβ.isIntegral hn).tower_top
+  have hiα : IsIntegral ℚ α := hα.isIntegral hm
+  have hiβ : IsIntegral ℚ β := hβ.isIntegral hn
   let : FiniteDimensional ℚ A := adjoin.finiteDimensional hiα
   let : FiniteDimensional ℚ B := adjoin.finiteDimensional hiβ
   have hαβ : IsPrimitiveRoot (α * β) (m * n) := by
@@ -63,8 +63,8 @@ theorem natDegree_cyclotomicTrace_over_coprime {p n : ℕ} (hp : p.Prime) (hp2 :
     (hn : 0 < n) (hpn : p.Coprime n) {ζ β : K}
     (hζ : IsPrimitiveRoot ζ p) (hβ : IsPrimitiveRoot β n) :
     (minpoly ℚ⟮β⟯ (ζ + ζ⁻¹)).natDegree = (p - 1) / 2 := by
-  have hz : IsIntegral ℚ ζ := (hζ.isIntegral hp.pos).tower_top
-  have hi : IsIntegral ℚ ζ⁻¹ := (hζ.inv.isIntegral hp.pos).tower_top
+  have hz : IsIntegral ℚ ζ := hζ.isIntegral hp.pos
+  have hi : IsIntegral ℚ ζ⁻¹ := hζ.inv.isIntegral hp.pos
   have ht := hz.add hi
   have hle : ℚ⟮ζ + ζ⁻¹⟯ ≤ ℚ⟮ζ⟯ := adjoin_simple_le_iff.mpr
     (ℚ⟮ζ⟯.add_mem (mem_adjoin_simple_self ℚ ζ) (ℚ⟮ζ⟯.inv_mem (mem_adjoin_simple_self ℚ ζ)))
@@ -84,8 +84,8 @@ theorem pow_dvd_natDegree_cyclotomicTrace_over_coprime {p n ℓ i : ℕ}
     (L : Type*) [Field L] [Algebra ℚ⟮β⟯ L] [Algebra L K] [IsScalarTower ℚ⟮β⟯ L K]
     [FiniteDimensional ℚ⟮β⟯ L] (hL : ¬ ℓ ∣ finrank ℚ⟮β⟯ L) :
     ℓ ^ i ∣ (minpoly L (ζ + ζ⁻¹)).natDegree := by
-  have hz : IsIntegral ℚ ζ := (hζ.isIntegral hp.pos).tower_top
-  have hi : IsIntegral ℚ ζ⁻¹ := (hζ.inv.isIntegral hp.pos).tower_top
+  have hz : IsIntegral ℚ ζ := hζ.isIntegral hp.pos
+  have hi : IsIntegral ℚ ζ⁻¹ := hζ.inv.isIntegral hp.pos
   apply pow_dvd_natDegree_minpoly (F := ℚ⟮β⟯) (hz.add hi).tower_top hℓ hL
   rw [natDegree_cyclotomicTrace_over_coprime hp hp2 hn hpn hζ hβ]
   apply ((hℓ.odd_of_ne_two hodd).coprime_two_right.pow_left i).dvd_of_dvd_mul_right
@@ -120,8 +120,7 @@ theorem active_sq_trace_pow_dvd_tuple_orbit [IsAlgClosed K] {p n ℓ i : ℕ}
   obtain ⟨_, _, _, _, _, ζ, hζ, htr⟩ :=
     companion_active (by norm_num) hp (hp.odd_of_ne_two hp2.ne') (Nat.cast_ne_zero.mpr hp.ne_zero)
       hrel hirr
-  have hi : IsIntegral B (ζ + ζ⁻¹) :=
-    ((hζ.isIntegral hp.pos).add (hζ.inv.isIntegral hp.pos)).tower_top
+  have hi : IsIntegral B (ζ + ζ⁻¹) := (hζ.isIntegral hp.pos).add (hζ.inv.isIntegral hp.pos)
   have hdeg := pow_dvd_natDegree_cyclotomicTrace_over_coprime hp hp2 hn hpn hℓ hodd hdiv hζ hβ B hB
   rw [← natDegree_minpoly_adjoin_transcendental ht hi] at hdeg
   have hlift := pow_dvd_natDegree_minpoly (F := B⟮t⟯) (F' := F) hi.tower_top hℓ hF hdeg

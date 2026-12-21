@@ -2,7 +2,7 @@ module
 
 public import ExoticS4.Paper.Manifold.CableSeamSixProduct
 public import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
-public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!

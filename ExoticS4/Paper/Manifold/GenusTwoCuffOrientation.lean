@@ -3,7 +3,7 @@ Orientation of the cuff-to-pants transitions in the marked bar boundary.
 -/
 import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
 import TauCeti.Geometry.Manifold.Instances.Cylinder
-import TauCeti.Geometry.Manifold.Orientation.Sphere
+import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 import TauCeti.Geometry.Manifold.Orientation.Pullback
 import TauCeti.Geometry.Manifold.Complex.Orientation
 

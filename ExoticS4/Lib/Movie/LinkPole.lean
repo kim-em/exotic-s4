@@ -4,7 +4,7 @@ Pole charts preserving the actual framed spherical link (F l.582–586, 590–59
 module
 
 public import ExoticS4.Lib.Movie.LinkCharts
-public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 
 /-!
 # The actual framed link in a pole-free Euclidean chart

@@ -6,7 +6,7 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.LinearAlgebra.Determinant
 public import TauCeti.Geometry.Manifold.Orientation.Prod
 public import TauCeti.Geometry.Manifold.Orientation.Sign
-public import TauCeti.Geometry.Manifold.Orientation.Sphere
+public import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 public import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!

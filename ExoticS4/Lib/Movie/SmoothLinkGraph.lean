@@ -234,7 +234,7 @@ one-arc or two-branch model (F l.1189–1195, 1272–1275). -/
 theorem projectionNeighborhood_mono {x : Parameter L} {r s : ℝ}
     (hr : IsProjectionNeighborhood L p x r) (hs : 0 < s) (hsr : s ≤ r) :
     IsProjectionNeighborhood L p x s := by
-  have hsub := Metric.ball_subset_ball hsr (α := ℝ × ℝ) (x := projectedPoint L p x)
+  have hsub := Metric.ball_subset_ball hsr (X := ℝ × ℝ) (x := projectedPoint L p x)
   rcases hr.2 with hreg | ⟨c, hc, hsrc, haxes⟩
   · exact ⟨hs, Or.inl ⟨hreg.1, hsub.trans hreg.2.1,
       fun y hy => hreg.2.2 y (hsub hy)⟩⟩

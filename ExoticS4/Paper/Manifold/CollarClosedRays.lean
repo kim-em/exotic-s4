@@ -60,7 +60,7 @@ private theorem tail_outside {K : Set E.carrier} (hK : IsCompact K)
   have hT : IsPreconnected T := by
     refine IsPreconnected.image ?_ _ E.continuous_collar.continuousOn
     simpa only [univ_prod, preimage, mem_Ici] using
-      (isPreconnected_univ (α := E.boundary.carrier)).prod (isPreconnected_Ici (a := t))
+      (isPreconnected_univ (X := E.boundary.carrier)).prod (isPreconnected_Ici (a := t))
   refine ⟨t, ?_⟩
   rcases hT.subset_or_subset isOpen_interior hK.isClosed.isOpen_compl
       (disjoint_compl_right.mono_left interior_subset) hsep with hin | hout

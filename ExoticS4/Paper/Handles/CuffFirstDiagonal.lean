@@ -53,7 +53,7 @@ private def diagonalMatrix (A : Type) [CommRing A] : Aˣ →* SL(2, A) where
   map_one' := SpecialLinearGroup.diag2nUnit_one _
   map_mul' a b := by
     apply Subtype.ext
-    simp [SpecialLinearGroup.diag2nUnit_coe, Matrix.diagonal_mul_diagonal, apply_ite₂, mul_comm]
+    simp [SpecialLinearGroup.diag2nUnit_coe, Matrix.diagonal_mul_diagonal, apply_ite₂]
 
 private def diagonalJet (A : Type) [CommRing A] [Algebra k A] :
     (R₂[A])ˣ →* WithConv (JS →ₐ[k] A) :=

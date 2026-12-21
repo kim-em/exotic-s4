@@ -294,7 +294,8 @@ public theorem fiberMeridians_generate : Subgroup.closure
     obtain ⟨i, hi⟩ := meridianRegion_cover z.val
     exact ⟨i, ((isOpen_meridianRegion i).preimage continuous_subtypeVal).mem_nhds hi⟩
   have htop := TauCeti.FundamentalGroup.iSup_range_map_subtypeVal_eq_top (U := meridianPiece)
-    (x := puncturedFiberBase) hcover base_mem_meridianPiece isPathConnected_meridianPiece_inter
+    (x := puncturedFiberBase) hcover base_mem_meridianPiece
+    fun i j _ ↦ isPathConnected_meridianPiece_inter i j
   change (⨆ i, (pieceGroupMap i).range) =
     (⊤ : Subgroup (FundamentalGroup _ puncturedFiberBase)) at htop
   rw [← top_le_iff, ← htop]

@@ -3,7 +3,7 @@
 ## Lean toolchain
 
 This project depends on [Tau Ceti](https://github.com/TauCetiProject/TauCeti) at its toolchain
-tags (`vX`, currently `v4.37.0`), and uses Tau Ceti's Lean toolchain and the Mathlib revision
+tags (`vX`, currently `v4.38.0-rc2`), and uses Tau Ceti's Lean toolchain and the Mathlib revision
 in Tau Ceti's manifest. It moves to each new Tau Ceti toolchain tag, release candidates included.
 These bumps are kept current by an AI agent; see
 [kim-em/toolchain-bumps](https://github.com/kim-em/toolchain-bumps).

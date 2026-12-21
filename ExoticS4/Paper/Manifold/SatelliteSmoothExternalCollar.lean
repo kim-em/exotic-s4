@@ -106,7 +106,7 @@ private theorem smooth_line_collar {N : Type} [TopologicalSpace N] [T2Space N]
   have : IsContinuousRiemannianBundle ℝ ν :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓡 1) (n := ∞)
   have hfU : range f ⊆ U := hcore ▸ fun _ ⟨x,hx⟩ ↦ hx ▸ (b (x,0)).property
-  obtain ⟨W,hW,Φ,hΦ⟩ := f.exists_diffeomorph_normalBundle_riemannian_subset hd (U.isOpen.inter hO)
+  obtain ⟨W,hW,Φ,hΦ,-⟩ := f.exists_diffeomorph_normalBundle_riemannian_subset hd (U.isOpen.inter hO)
     (subset_inter hfU hfO)
   have hWU : W ≤ U := fun _ h ↦ (hW h).1
   have hΦc : range (fun x ↦ (Φ (zeroSection ℝ ν x)).val) = range (fun x ↦ (b (x,0)).val) := by
@@ -221,8 +221,8 @@ private theorem signs_constant {X : Type} [TopologicalSpace X] {S : Set X} (hS :
 private theorem signs_on_cylinder (g : Circle × ℝ → ℝ) (hg : Continuous g) (ho : IsOpenMap g)
     (hz : ∀ x, g x = 0 ↔ x.2 = 0) :
     (∀ x, (0 < g x ↔ 0 < x.2)) ∨ (∀ x, (0 < g x ↔ x.2 < 0)) := by
-  have pos := isPreconnected_univ (α := Circle) |>.prod (isPreconnected_Ioi (a := (0:ℝ)))
-  have neg := isPreconnected_univ (α := Circle) |>.prod (isPreconnected_Iio (a := (0:ℝ)))
+  have pos := isPreconnected_univ (X := Circle) |>.prod (isPreconnected_Ioi (a := (0:ℝ)))
+  have neg := isPreconnected_univ (X := Circle) |>.prod (isPreconnected_Iio (a := (0:ℝ)))
   have hp (x : Circle × ℝ) (hx : 0 < x.2) : 0 < g x ↔ 0 < g (1,1) :=
     signs_constant pos hg (fun v hv hh ↦ hv.2.ne' ((hz v).mp hh)) ⟨mem_univ _,hx⟩ ⟨mem_univ _,by norm_num⟩
   have hn (x : Circle × ℝ) (hx : x.2 < 0) : 0 < g x ↔ 0 < g (1,-1) :=

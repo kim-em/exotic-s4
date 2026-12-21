@@ -1,5 +1,5 @@
 import TauCeti.Analysis.Complex.Euclidean.Prod
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.LowDimTopology.SolidTorusNeighborhood.Link.Sphere

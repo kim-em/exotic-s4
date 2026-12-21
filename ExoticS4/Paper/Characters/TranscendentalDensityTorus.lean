@@ -25,7 +25,7 @@ noncomputable def diagonalHom : Kˣ →* SL₂ where
   map_mul' s t := by
     apply Subtype.ext
     simp [SpecialLinearGroup.coe_mul, SpecialLinearGroup.diag2nUnit_coe,
-      Matrix.diagonal_mul_diagonal, apply_ite₂, mul_comm]
+      Matrix.diagonal_mul_diagonal, apply_ite₂]
 
 /-- The entries of the diagonal parameter (X l.1195–1207). -/
 theorem diagonalHom_val (t : Kˣ) :

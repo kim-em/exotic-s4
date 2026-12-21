@@ -50,7 +50,7 @@ private theorem half_mem {e : Fin 3} {i : Fin 2} {J : Set ℝ} {v : ℝ}
     thetaCollar e (u, t) ∈ thetaComponent i := by
   let c := thetaCollar e
   have cc := (c.isOpenEmbedding (thetaCollar_source e)).continuous
-  have conn := ((isPreconnected_univ (α := Circle)).prod hj).image c cc.continuousOn
+  have conn := ((isPreconnected_univ (X := Circle)).prod hj).image c cc.continuousOn
   have sub : c '' (univ ×ˢ J) ⊆ thetaCut := by
     rintro _ ⟨⟨z, s⟩, ⟨_, hs⟩, rfl⟩
     exact collar_off e z (hn _ hs)

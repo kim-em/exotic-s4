@@ -1,4 +1,4 @@
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 
 /-!
 # A product parametrization with prescribed boundary collars

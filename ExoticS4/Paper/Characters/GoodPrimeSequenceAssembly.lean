@@ -791,7 +791,7 @@ theorem pow_dvd_natDegree_cyclotomicTrace_two_gauss {K Ω : Type*} [Field K] [Ch
     {ζ : Ω} (hζ : IsPrimitiveRoot ζ p) :
     ℓ ^ e ∣ (minpoly (RatFunc (RatFunc K)) (ζ + ζ⁻¹)).natDegree := by
   have hintℚ : IsIntegral ℚ (ζ + ζ⁻¹) :=
-    (hζ.isIntegral hp.pos).tower_top.add (hζ.inv.isIntegral hp.pos).tower_top
+    (hζ.isIntegral hp.pos).add (hζ.inv.isIntegral hp.pos)
   have hintK : IsIntegral K (ζ + ζ⁻¹) := hintℚ.tower_top
   have hintK₁ : IsIntegral (RatFunc K) (ζ + ζ⁻¹) := hintK.tower_top
   rw [natDegree_minpoly_ratFunc (K := RatFunc K) hintK₁,

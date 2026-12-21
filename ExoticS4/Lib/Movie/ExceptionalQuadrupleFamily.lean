@@ -70,8 +70,8 @@ def affineFlagChange (a b k : ℝ) (hb : b ≠ 0) (hk : k ≠ 0) :
     (ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ) where
   toFun z := (k * z.1, a * z.1 + b * z.2)
   invFun z := (z.1 / k, (z.2 - a * (z.1 / k)) / b)
-  left_inv z := by ext <;> dsimp <;> field_simp [hb, hk] <;> ring
-  right_inv z := by ext <;> dsimp <;> field_simp [hb, hk] <;> ring
+  left_inv z := by ext <;> dsimp <;> field_simp [hb, hk]; ring
+  right_inv z := by ext <;> dsimp <;> field_simp [hb, hk]; ring
   map_add' x y := by ext <;> simp <;> ring
   map_smul' x y := by ext <;> simp <;> ring
 
@@ -121,19 +121,7 @@ theorem heightSlope_triple_iff {m r : ℝ} (hm : 1 < m) (hr : 0 < r) (s t : ℝ)
   fin_cases i <;>
     simp [heightSlopeEquation, Fin.forall_fin_succ, sheetEquation, heightSlopeTriple,
       heightSlopePoint, Prod.ext_iff, eq_div_iff hr.ne', eq_div_iff hmr.ne', eq_div_iff hr1.ne'] <;>
-    try grind
-  constructor
-  · rintro ⟨hx, hy, hl⟩
-    have hyt : p.2 = t := by simpa [hx, sub_eq_zero] using hy
-    have ht : t * (r + 1) = s := by
-      rw [hx, hyt, mul_zero, sub_zero] at hl
-      linear_combination hl
-    exact ⟨ht, hx, hyt ▸ ht⟩
-  · rintro ⟨ht, hx, hy⟩
-    have hyt : p.2 = t := mul_right_cancel₀ hr1.ne' (hy.trans ht.symm)
-    refine ⟨hx, by simp [hx, hyt], ?_⟩
-    rw [hx, hyt, mul_zero, sub_zero]
-    linear_combination ht
+    grind
 
 /-- The positive side always has the four R3 levels in order `3,1,0,2`. -/
 theorem heightSlope_order_pos {m r s : ℝ} (hm : 1 < m) (hr : 0 < r) (hs : 0 < s) :

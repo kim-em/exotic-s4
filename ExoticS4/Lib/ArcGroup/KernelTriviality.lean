@@ -13,6 +13,7 @@ public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Kernel.Exact
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Kernel.Tensor
 public import TauCeti.Algebra.AlgebraicGroup.Unipotent.Comodule
 import Mathlib.RingTheory.Flat.Equalizer
+import Mathlib.Tactic.Group
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import TauCeti.Algebra.Coalgebra.Subcomodule.Quotient
 import TauCeti.Algebra.HopfAlgebra.HopfIdeal.Primitive
@@ -56,6 +57,96 @@ open scoped MatrixGroups PowerSeries TensorProduct
 namespace ExoticS4.ArcGroup
 
 universe u
+
+/-! ### Laws of the right conjugation coaction -/
+
+section ConjugationCoaction
+
+variable {R : Type*} {H : Type*} [CommSemiring R] [CommSemiring H] [_root_.HopfAlgebra R H]
+
+/-- Evaluation of the conjugation coaction against an algebra map `ψ` out of the tensor square:
+it conjugates the first restriction of `ψ` by the inverse of the second. -/
+private theorem comp_conjugationCoactAlgHom {A : Type*} [CommSemiring A] [Algebra R A]
+    (ψ : H ⊗[R] H →ₐ[R] A) :
+    ψ.comp (conjugationCoactAlgHom R H) =
+      ((toConv (ψ.comp Algebra.TensorProduct.includeRight))⁻¹ *
+        toConv (ψ.comp Algebra.TensorProduct.includeLeft) *
+        toConv (ψ.comp Algebra.TensorProduct.includeRight)).ofConv := by
+  apply toConv_injective
+  rw [toConv_ofConv, ← BialgHom.twoSidedTranslationCoactAlgHom_id,
+    BialgHom.toConv_comp_twoSidedTranslationCoactAlgHom, BialgHom.mapDomain_id,
+    MonoidHom.id_apply]
+
+/-- The identity element acts trivially: the right counit law of the conjugation coaction. -/
+private theorem map_counitAlgHom_comp_conjugationCoactAlgHom :
+    (Algebra.TensorProduct.map (AlgHom.id R H) (Bialgebra.counitAlgHom R H)).comp
+        (conjugationCoactAlgHom R H) =
+      Algebra.TensorProduct.includeLeft := by
+  have hone : toConv ((Algebra.TensorProduct.map (AlgHom.id R H)
+      (Bialgebra.counitAlgHom R H)).comp Algebra.TensorProduct.includeRight) =
+      (1 : WithConv (H →ₐ[R] H ⊗[R] R)) := by
+    apply ofConv_injective
+    ext p
+    simp only [AlgHom.coe_comp, Function.comp_apply, Algebra.TensorProduct.includeRight_apply,
+      Algebra.TensorProduct.map_tmul, map_one, AlgHom.convOne_apply,
+      Algebra.TensorProduct.algebraMap_apply, Bialgebra.counitAlgHom_apply]
+    rw [Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul, smul_eq_mul, mul_one]
+  rw [comp_conjugationCoactAlgHom, hone, inv_one, one_mul, mul_one,
+    Algebra.TensorProduct.map_comp_includeLeft, AlgHom.comp_id, ofConv_toConv]
+
+/-- The action-associativity law of the conjugation coaction: conjugating by `g₁` and then by `g₂`
+is conjugating by `g₁ * g₂`. -/
+private theorem assoc_comp_map_conjugationCoactAlgHom :
+    (Algebra.TensorProduct.assoc R R R H H H).toAlgHom.comp
+        ((Algebra.TensorProduct.map (conjugationCoactAlgHom R H) (AlgHom.id R H)).comp
+          (conjugationCoactAlgHom R H)) =
+      (Algebra.TensorProduct.map (AlgHom.id R H) (Bialgebra.comulAlgHom R H)).comp
+        (conjugationCoactAlgHom R H) := by
+  set assoc := (Algebra.TensorProduct.assoc R R R H H H).toAlgHom
+  -- The acted-on point `x` and the two acting points `g₁`, `g₂` of the triple tensor algebra.
+  let x : WithConv (H →ₐ[R] H ⊗[R] (H ⊗[R] H)) := toConv Algebra.TensorProduct.includeLeft
+  let g₁ : WithConv (H →ₐ[R] H ⊗[R] (H ⊗[R] H)) :=
+    toConv (Algebra.TensorProduct.includeRight.comp Algebra.TensorProduct.includeLeft)
+  let g₂ : WithConv (H →ₐ[R] H ⊗[R] (H ⊗[R] H)) :=
+    toConv (Algebra.TensorProduct.includeRight.comp Algebra.TensorProduct.includeRight)
+  have hx : toConv ((assoc.comp Algebra.TensorProduct.includeLeft).comp
+      Algebra.TensorProduct.includeLeft) = x := by
+    apply congrArg toConv
+    ext h
+    simp [assoc, Algebra.TensorProduct.one_def]
+  have hg₁ : toConv ((assoc.comp Algebra.TensorProduct.includeLeft).comp
+      Algebra.TensorProduct.includeRight) = g₁ := by
+    apply congrArg toConv
+    ext h
+    simp [assoc]
+  have hg₂ : toConv ((assoc.comp (Algebra.TensorProduct.map (conjugationCoactAlgHom R H)
+      (AlgHom.id R H))).comp Algebra.TensorProduct.includeRight) = g₂ := by
+    apply congrArg toConv
+    ext h
+    simp [assoc, Algebra.TensorProduct.one_def]
+  have hleft : (assoc.comp (Algebra.TensorProduct.map (conjugationCoactAlgHom R H)
+      (AlgHom.id R H))).comp Algebra.TensorProduct.includeLeft =
+      (assoc.comp Algebra.TensorProduct.includeLeft).comp (conjugationCoactAlgHom R H) := by
+    rw [AlgHom.comp_assoc, Algebra.TensorProduct.map_comp_includeLeft, AlgHom.comp_assoc]
+  have hcomul : toConv ((Algebra.TensorProduct.map (AlgHom.id R H)
+      (Bialgebra.comulAlgHom R H)).comp Algebra.TensorProduct.includeRight) = g₁ * g₂ := by
+    rw [Algebra.TensorProduct.map_comp_includeRight, AlgHom.toConv_comp_comulAlgHom]
+  have hmapLeft : (Algebra.TensorProduct.map (AlgHom.id R H)
+      (Bialgebra.comulAlgHom R H)).comp Algebra.TensorProduct.includeLeft =
+      (Algebra.TensorProduct.includeLeft : H →ₐ[R] H ⊗[R] (H ⊗[R] H)) := by
+    rw [Algebra.TensorProduct.map_comp_includeLeft, AlgHom.comp_id]
+  rw [← AlgHom.comp_assoc, comp_conjugationCoactAlgHom,
+    comp_conjugationCoactAlgHom, hleft, comp_conjugationCoactAlgHom, toConv_ofConv, hx, hg₁, hg₂,
+    hcomul, hmapLeft]
+  apply congrArg ofConv
+  rw [toConv_ofConv]
+  -- Conjugating by `g₁` and then by `g₂` is conjugating by `g₁ * g₂`, in any group.
+  have conj_conj {G : Type _} [Group G] (x a b : G) :
+      b⁻¹ * (a⁻¹ * x * a) * b = (a * b)⁻¹ * x * (a * b) := by
+    group
+  exact conj_conj x g₁ g₂
+
+end ConjugationCoaction
 
 /-! ### Part 1: Adjoint coaction on kernel primitives -/
 

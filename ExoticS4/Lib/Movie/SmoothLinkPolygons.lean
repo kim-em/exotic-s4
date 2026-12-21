@@ -184,8 +184,8 @@ theorem vertex_mem_range (i : Fin n) (j : Fin (mesh K)) :
 self-crossings and crossings between different components (F l.582–586). -/
 theorem exists_regular_projection (hV : Module.finrank ℝ V = 3) (p₀ : V) :
     ∃ d : V, d ≠ 0 ∧
-      (polygonal K).toFamily.IsRegularProjection (Polygon.projAlong ℝ p₀ d) ∧
-      ((polygonal K).toFamily.doublePoints (Polygon.projAlong ℝ p₀ d)).Finite :=
+      (polygonal K).toFamily.IsRegularProjection (TauCeti.projAlong ℝ p₀ d) ∧
+      ((polygonal K).toFamily.doublePoints (TauCeti.projAlong ℝ p₀ d)).Finite :=
   (polygonal K).exists_ne_zero_isRegularProjection hV p₀
 
 /-- The same chosen polygons used for vertices and physical crossings are ambient

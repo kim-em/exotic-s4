@@ -86,8 +86,8 @@ theorem surjective_framingDerivative_vertex (i : Fin (SphericalLinkCircles.count
 with one globally regular finite-crossing projection (F l.582–586). -/
 theorem exists_regular_projection (p₀ : E3) :
     ∃ d : E3, d ≠ 0 ∧
-      (polygonal L p).toFamily.IsRegularProjection (Polygon.projAlong ℝ p₀ d) ∧
-      ((polygonal L p).toFamily.doublePoints (Polygon.projAlong ℝ p₀ d)).Finite :=
+      (polygonal L p).toFamily.IsRegularProjection (TauCeti.projAlong ℝ p₀ d) ∧
+      ((polygonal L p).toFamily.doublePoints (TauCeti.projAlong ℝ p₀ d)).Finite :=
   (polygonal L p).exists_ne_zero_isRegularProjection (by simp) p₀
 
 /-- The empty original link produces the empty polygonal link, in every
@@ -107,12 +107,12 @@ theorem direction_ne_zero : direction L p ≠ 0 :=
 /-- Global regularity holds for the actual inscribed link, including its
 mixed-component crossings (F l.582–586). -/
 theorem regular : (polygonal L p).toFamily.IsRegularProjection
-    (Polygon.projAlong ℝ 0 (direction L p)) :=
+    (TauCeti.projAlong ℝ 0 (direction L p)) :=
   (exists_regular_projection L p 0).choose_spec.2.1
 
 /-- The double points of the chosen projection are finite (F l.582–586). -/
 theorem finite_doublePoints :
-    ((polygonal L p).toFamily.doublePoints (Polygon.projAlong ℝ 0 (direction L p))).Finite :=
+    ((polygonal L p).toFamily.doublePoints (TauCeti.projAlong ℝ 0 (direction L p))).Finite :=
   (exists_regular_projection L p 0).choose_spec.2.2
 
 /-- Actual crossings indexed by the unique physical over sheet. They belong to
@@ -132,7 +132,7 @@ def crossingEnumeration : Fin (Nat.card (Crossing L p)) ≃ Crossing L p :=
 /-- Every spatial double point is a physical sheet of one actual crossing
 (F l.582–586). -/
 theorem exists_crossing_of_doublePoint
-    (x : (polygonal L p).CrossingPoint (Polygon.projAlong ℝ 0 (direction L p))) :
+    (x : (polygonal L p).CrossingPoint (TauCeti.projAlong ℝ 0 (direction L p))) :
     ∃ c : Crossing L p, (x : E3) = (polygonal L p).overPoint c ∨
       (x : E3) = (polygonal L p).underPoint c :=
   (polygonal L p).exists_crossing_of_doublePoint 0 (direction L p)
@@ -141,7 +141,7 @@ theorem exists_crossing_of_doublePoint
 /-- No two crossing indices give the same projected crossing (F l.582–586). -/
 theorem crossing_projection_injective :
     Injective (fun c : Crossing L p =>
-      Polygon.projAlong ℝ 0 (direction L p) ((polygonal L p).overPoint c)) :=
+      TauCeti.projAlong ℝ 0 (direction L p) ((polygonal L p).overPoint c)) :=
   (polygonal L p).crossing_projection_injective 0 (direction L p)
     (direction_ne_zero L p) (regular L p)
 

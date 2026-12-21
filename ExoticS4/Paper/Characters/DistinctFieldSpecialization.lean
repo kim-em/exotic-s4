@@ -4,7 +4,7 @@ public import ExoticS4.Paper.Characters.DistinctFieldPrescriptions
 public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 public import Mathlib.RingTheory.Localization.AtPrime.Basic
 public import TauCeti.Algebra.Polynomial.QuadraticDiscriminant
-public import TauCeti.FieldTheory.Finite.GaloisZHat
+public import TauCeti.FieldTheory.Finite.Galois.ZHat
 public import TauCeti.FieldTheory.FunctionField.ConstantExtension.TensorProduct
 public import TauCeti.FieldTheory.Galois.SemilinearDescent
 

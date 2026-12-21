@@ -113,8 +113,8 @@ def toFamily : PolygonFamily V where
 /-- A finite polygonal link has a globally regular projection with finitely many
 crossings, while retaining its explicit embedded-circle realization. F l.582–586. -/
 theorem exists_ne_zero_isRegularProjection (hV : Module.finrank ℝ V = 3) (p₀ : V) :
-    ∃ d : V, d ≠ 0 ∧ L.toFamily.IsRegularProjection (Polygon.projAlong ℝ p₀ d) ∧
-      (L.toFamily.doublePoints (Polygon.projAlong ℝ p₀ d)).Finite := by
+    ∃ d : V, d ≠ 0 ∧ L.toFamily.IsRegularProjection (TauCeti.projAlong ℝ p₀ d) ∧
+      (L.toFamily.doublePoints (TauCeti.projAlong ℝ p₀ d)).Finite := by
   exact L.toFamily.exists_ne_zero_isRegularProjection hV p₀
 
 end PolygonLink

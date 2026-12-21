@@ -122,9 +122,9 @@ theorem attached_inl_surjective (w : W) :
     refine ⟨FundamentalGroup.map F p q, ?_⟩
     exact (DFunLike.congr_fun (FundamentalGroup.map_comp l F p) q).symm.trans
       (DFunLike.congr_fun (FundamentalGroup.map_comp r T p) q)
-  obtain ⟨hU, hV, hI⟩ := connectedPieces C
+  obtain ⟨-, -, hI⟩ := connectedPieces C
   have hgen := TauCeti.FundamentalGroup.range_map_subtypeVal_sup_eq_top
-    (OpenGlue.interior_images_cover C.chart) hU hV hI (F p).property (T p).property
+    (OpenGlue.interior_images_cover C.chart) hI (F p).property (T p).property
   have hsurj : Function.Surjective (FundamentalGroup.map l (F p)) := by
     apply MonoidHom.range_eq_top.mp
     exact (sup_eq_left.mpr hle).symm.trans hgen
