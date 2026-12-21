@@ -82,6 +82,15 @@ theorem IsFlip.ne {m m' : Matching k} (h : m.IsFlip m') : m ≠ m' := by
   rintro rfl
   exact hc hac.symm
 
+/-- Reversing a flip again gives a flip of the same two arcs (X l.4057–4058). -/
+theorem IsFlip.symm {m m' : Matching k} (h : m.IsFlip m') : m'.IsFlip m := by
+  obtain ⟨a, c, hca, hcma, hac, hmac, hrest⟩ := h
+  refine ⟨a, m a, m.ne a, ?_, rfl, ?_, ?_⟩
+  · rw [hac]
+    exact hcma.symm
+  · rw [hac, hmac]
+  · simpa only [hac, hmac] using (fun i hi hia him hima => (hrest i hi him hia hima).symm)
+
 end Matching
 
 /-- The combinatorial data of a subdivided ribbon spine carrying two multicurves in normal form,
