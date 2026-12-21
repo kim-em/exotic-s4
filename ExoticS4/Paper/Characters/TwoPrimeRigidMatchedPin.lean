@@ -588,6 +588,9 @@ private structure GenericConicPoint (K₀ K : Type) [Field K₀] [Field K] [Alge
   indep : let f := algebraMap K₀ K
     AlgebraicIndependent K₀ ![x - f (Certificate.x₀ q h) -
       f q * (y - f (Certificate.y₀ q h)), X - f Q * Y]
+  pivot_ne_zero :
+    (2 * y - algebraMap K₀ K (Certificate.tr q) * x) *
+      (2 * Y - algebraMap K₀ K (Certificate.tr Q) * X) * Z ≠ 0
   jac : ∀ v : Fin 4,
     ((matchingJacobian (algebraMap K₀ K (Certificate.tr q)) (algebraMap K₀ K h)
       (algebraMap K₀ K (Certificate.tr Q)) (algebraMap K₀ K H') x y X Y Z).submatrix
@@ -721,41 +724,47 @@ private theorem exists_generic_conic_point {K₀ : Type} [Field K₀] [CharZero 
     change Polynomial.eval₂ (ι₁.comp lift) X p = 0
     rw [hcomp]
     exact hp
+  have hyx_fac : 2 * y - Certificate.tr qK * x ≠ 0 := by
+    rw [hyx_id, cert_map_b]
+    have hq2b : T ^ 2 + qK ^ 2 * ι₀ (Certificate.b q h) ≠ 0 := by
+      have h0 := quadratic_ne_zero_of_transcendental hT_trans (q ^ 2 * Certificate.b q h)
+      change T ^ 2 + ι₀ (q ^ 2 * Certificate.b q h) ≠ 0 at h0
+      simpa only [qK, map_mul, map_pow] using h0
+    exact div_ne_zero (neg_ne_zero.mpr hq2b) (mul_ne_zero hqK hT_trans.ne_zero)
+  have hxy_fac : 1 - hK * (2 * x - Certificate.tr qK * y) ≠ 0 := by
+    rw [hxy_id, cert_map_b]
+    have h0 := quadratic_ne_zero_of_transcendental hT_trans (Certificate.b q h)
+    change T ^ 2 + ι₀ (Certificate.b q h) ≠ 0 at h0
+    exact div_ne_zero (mul_ne_zero (neg_ne_zero.mpr hhK) h0) hT_trans.ne_zero
+  have hXY_fac : 2 * X - Certificate.tr QK * Y ≠ 0 := by
+    rw [hXY_id, hB_eq]
+    have h0 := quadratic_ne_zero_of_transcendental hU_trans (Certificate.B q₁ Q₁ h₁ H₁ T₁)
+    change U ^ 2 + ι₁ (Certificate.B q₁ Q₁ h₁ H₁ T₁) ≠ 0 at h0
+    exact div_ne_zero h0 hU_trans.ne_zero
+  have hYX_fac : 2 * Y - Certificate.tr QK * X ≠ 0 := by
+    rw [hYX_id, hB_eq]
+    have hQ2B : U ^ 2 + QK ^ 2 * ι₁ (Certificate.B q₁ Q₁ h₁ H₁ T₁) ≠ 0 := by
+      have h0 :=
+        quadratic_ne_zero_of_transcendental hU_trans (Q₁ ^ 2 * Certificate.B q₁ Q₁ h₁ H₁ T₁)
+      change U ^ 2 + ι₁ (Q₁ ^ 2 * Certificate.B q₁ Q₁ h₁ H₁ T₁) ≠ 0 at h0
+      simpa only [QK, Q₁, hι₀_eq, map_mul, map_pow] using h0
+    exact div_ne_zero (neg_ne_zero.mpr hQ2B) (mul_ne_zero hQK hU_trans.ne_zero)
   refine ⟨⟨x, y, X, Y, Z, T, hT_trans, rfl, rfl, hX_trans_T,
       by rw [htr_q, htr_Q]; exact ⟨hmatched.first, hmatched.second, hmatched.third⟩, fun i => by
     fin_cases i
     · exact hx_trans
     · exact hy_trans
     · exact fun ha => hX_trans₁ (ha.extendScalars φ₁.injective)
-    · exact fun ha => hY_trans₁ (ha.extendScalars φ₁.injective), ?_, ?_⟩⟩
+    · exact fun ha => hY_trans₁ (ha.extendScalars φ₁.injective), ?_, ?_, ?_⟩⟩
   · convert algebraicIndependent_ratFunc_tower K₀ using 1
     funext i; fin_cases i
     · change x - ι₀ (Certificate.x₀ q h) - ι₀ q * (y - ι₀ (Certificate.y₀ q h)) = T
       rw [← cert_map_x₀, ← cert_map_y₀]; exact hrecT
     · exact hrecU
   · rw [htr_q, htr_Q]
-    refine matchingJacobian_rank_three h2Z hhK hHK ?_ ?_ ?_ ?_
-    · rw [hyx_id, cert_map_b]
-      have hq2b : T ^ 2 + qK ^ 2 * ι₀ (Certificate.b q h) ≠ 0 := by
-        have h0 := quadratic_ne_zero_of_transcendental hT_trans (q ^ 2 * Certificate.b q h)
-        change T ^ 2 + ι₀ (q ^ 2 * Certificate.b q h) ≠ 0 at h0
-        simpa only [qK, map_mul, map_pow] using h0
-      exact div_ne_zero (neg_ne_zero.mpr hq2b) (mul_ne_zero hqK hT_trans.ne_zero)
-    · rw [hxy_id, cert_map_b]
-      have h0 := quadratic_ne_zero_of_transcendental hT_trans (Certificate.b q h)
-      change T ^ 2 + ι₀ (Certificate.b q h) ≠ 0 at h0
-      exact div_ne_zero (mul_ne_zero (neg_ne_zero.mpr hhK) h0) hT_trans.ne_zero
-    · rw [hXY_id, hB_eq]
-      have h0 := quadratic_ne_zero_of_transcendental hU_trans (Certificate.B q₁ Q₁ h₁ H₁ T₁)
-      change U ^ 2 + ι₁ (Certificate.B q₁ Q₁ h₁ H₁ T₁) ≠ 0 at h0
-      exact div_ne_zero h0 hU_trans.ne_zero
-    · rw [hYX_id, hB_eq]
-      have hQ2B : U ^ 2 + QK ^ 2 * ι₁ (Certificate.B q₁ Q₁ h₁ H₁ T₁) ≠ 0 := by
-        have h0 :=
-          quadratic_ne_zero_of_transcendental hU_trans (Q₁ ^ 2 * Certificate.B q₁ Q₁ h₁ H₁ T₁)
-        change U ^ 2 + ι₁ (Q₁ ^ 2 * Certificate.B q₁ Q₁ h₁ H₁ T₁) ≠ 0 at h0
-        simpa only [QK, Q₁, hι₀_eq, map_mul, map_pow] using h0
-      exact div_ne_zero (neg_ne_zero.mpr hQ2B) (mul_ne_zero hQK hU_trans.ne_zero)
+    exact mul_ne_zero (mul_ne_zero hyx_fac hYX_fac) (right_ne_zero_of_mul h2Z)
+  · rw [htr_q, htr_Q]
+    exact matchingJacobian_rank_three h2Z hhK hHK hyx_fac hxy_fac hXY_fac hYX_fac
 
 end GenericConic
 
@@ -892,7 +901,8 @@ private theorem exists_rigid_pin_of_satellites {K₀ K : Type} [Field K₀] [IsA
       tr (pin.ρ 0 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 0)) =
         tr (σ₁ (satelliteGluingMeridian p₁)) ∧
       tr (pin.ρ 1 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 1)) =
-        tr (σ₂ (satelliteGluingMeridian p₂)) := by
+        tr (σ₂ (satelliteGluingMeridian p₂)) ∧
+      (2 * pin.y - pin.c * pin.x) * (2 * pin.Y - pin.C * pin.X) * pin.Z ≠ 0 := by
   have h2K : (2 : K) ≠ 0 := by norm_num
   let c := algebraMap K₀ K (Certificate.tr q); let C := algebraMap K₀ K (Certificate.tr Q)
   let h := algebraMap K₀ K h₀; let H' := algebraMap K₀ K H₀
@@ -1009,7 +1019,7 @@ private theorem exists_rigid_pin_of_satellites {K₀ K : Type} [Field K₀] [IsA
     hq hQ hdeg36 ⟨rfl, rfl, rfl, rfl⟩ pt.indep
     ⟨(pt.trans 0).ne_zero, (pt.trans 1).ne_zero, (pt.trans 2).ne_zero, (pt.trans 3).ne_zero,
       hc_ne, hC_ne⟩ ?_ ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
-    congrArg tr (hρ₀_knot _), congrArg tr (hρ₁_knot _)⟩
+    congrArg tr (hρ₀_knot _), congrArg tr (hρ₁_knot _), pt.pivot_ne_zero⟩
   · intro i; fin_cases i
     · change tr (ρ₀ (QuotientGroup.mk (Monoid.Coprod.inr (satelliteLinkHom p₁ _)))) ≠ 2
       rw [hρ₀_knot]; exact hσ₁_link
@@ -1102,7 +1112,8 @@ private theorem twoPrimePin_polygon_indep
 /-- Core two-prime rigid matched pin construction in the explicit tower `TwoPrimePinField`,
 together with algebraic independence of the four ordinary polygon traces `![x, y, X, Y]` over `ℚ`
 (Proposition 3.2(1), paper X lines 1158–1159, 1190–1194) and transcendence of all four shared
-meridian squared traces over `ℚ`. -/
+meridian squared traces over `ℚ`. The first conic and the specified order-zero
+pivot are nondegenerate at this pin (X l.1177–1189, 6132–6146). -/
 theorem exists_two_prime_rigid_matchedPin_core (N : ℕ)
     (P : MvPolynomial (Fin 4) (AlgebraicClosure ℚ)) (hP : P ≠ 0) :
     ∃ (p₁ p₂ : ℕ) (hp₁ : Odd p₁) (hp₂ : Odd p₂)
@@ -1116,7 +1127,9 @@ theorem exists_two_prime_rigid_matchedPin_core (N : ℕ)
         (tr (pin.ρ 0 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 0)) ^ 2) ∧
       Transcendental ℚ (pin.C ^ 2) ∧
       Transcendental ℚ
-        (tr (pin.ρ 1 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 1)) ^ 2) := by
+        (tr (pin.ρ 1 ((satelliteBarGroups p₁ p₂ hp₁ hp₂).gluingMeridian 1)) ^ 2) ∧
+      pin.h * (4 - pin.c ^ 2) ≠ 1 ∧
+      (2 * pin.y - pin.c * pin.x) * (2 * pin.Y - pin.C * pin.X) * pin.Z ≠ 0 := by
   let k₀ := AlgebraicClosure ℚ
   let A := DoubleTwist.SpecializationField k₀
   let K₀ := DoubleTwist.SpecializationField A
@@ -1179,7 +1192,7 @@ theorem exists_two_prime_rigid_matchedPin_core (N : ℕ)
       congrArg Prod.snd (rep₂.map_point ι₀)
   have hc_tr : ι₀ (Certificate.tr q) = ι₀ rep₁.point.1 := congrArg ι₀ hqc
   have hC_tr : ι₀ (Certificate.tr Q) = ι₀ rep₂.point.1 := congrArg ι₀ hQC
-  obtain ⟨pin, hrigid, hpc, hpC, hph, hpH, hpx, hpy, hpX, hpY, hpgl0, hpgl1⟩ :=
+  obtain ⟨pin, hrigid, hpc, hpC, hph, hpH, hpx, hpy, hpX, hpY, hpgl0, hpgl1, hpivot⟩ :=
     exists_rigid_pin_of_satellites hp₁ hp₂ hp₁5 hp12 hq hQ
       (by change ι₀ (Certificate.tr q) ≠ 0; rw [hc_tr]; exact (map_ne_zero ι₀).mpr hc₀_ne)
       (by change ι₀ (Certificate.tr Q) ≠ 0; rw [hC_tr]; exact (map_ne_zero ι₀).mpr hC₀_ne)
@@ -1287,8 +1300,18 @@ theorem exists_two_prime_rigid_matchedPin_core (N : ℕ)
     have hsq : Transcendental k₀ (tr (DoubleTwist.w rep₂K.u rep₂K.v) ^ 2) := fun ha =>
       hW₂ (IsAlgebraic.of_pow (by decide : 0 < 2) ha)
     exact hsq.restrictScalars (algebraMap ℚ k₀).injective
+  have hc_eq : pin.c = ι₀ (algebraMap A K₀ rep₁A.point.1) := by
+    rw [hpc, hc_tr, DoubleTwist.PeripheralRepresentation.map_point]
+  have hfirst : pin.h * (4 - pin.c ^ 2) ≠ 1 := by
+    have hn := (map_ne_zero (ι₀.comp (algebraMap A K₀))).mpr hhcA
+    simp only [RingHom.comp_apply, map_add, map_mul, map_sub, map_pow, map_ofNat, map_one,
+      ← hrep₁_hA, ← hc_eq] at hn
+    rw [show ι₀ rep₁.h = pin.h from hph.symm] at hn
+    intro he
+    exact hn (by linear_combination -he)
   exact ⟨p₁, p₂, hp₁, hp₂, inferInstance, inferInstance, pin,
-    hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, hP_pin, hpoly_indep, htr_c2, htr_gl0, htr_C2, htr_gl1⟩
+    hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, hP_pin, hpoly_indep, htr_c2, htr_gl0, htr_C2,
+    htr_gl1, hfirst, hpivot⟩
 
 /-- **Arbitrarily large two-prime rigid matched pin in any prescribed peripheral open**
 (paper X, lines 1103–1116, Proposition 3.2(1)–(3), lines 1153–1313, 2130–2219;
@@ -1329,7 +1352,7 @@ theorem exists_two_prime_rigid_matchedPin (N : ℕ)
             (∀ z : ExternalAlgebra (satelliteBarGroups p₁ p₂ hp₁ hp₂) R,
               φ z ∈ (integralSeries O).range)) := by
   obtain ⟨p₁, p₂, hp₁, hp₂, _, _, pin, hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, hP_pin,
-    -, -, -, -, -⟩ := exists_two_prime_rigid_matchedPin_core N P hP
+    -, -, -, -, -, -, -⟩ := exists_two_prime_rigid_matchedPin_core N P hP
   exact ⟨p₁, p₂, hp₁, hp₂, TwoPrimePinField, inferInstance, inferInstance, inferInstance,
     inferInstance, pin,
     hp₁_p, hp₂_p, hN, hp₁5, hp12, hrigid, satellitePin_affineRigid pin hrigid,
