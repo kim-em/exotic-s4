@@ -96,26 +96,37 @@ private theorem finite_of_traceless_anticommutator (τ : A →ₗ[k] k)
 
 variable {Γ : Type*} [Group Γ]
 
-/-- Every normalized polarized rank-two trace has a finite-dimensional trace quotient. -/
-theorem finite_traceQuotient (T : RankTwoTrace Γ k) : Module.Finite k T.TraceQuotient := by
+omit [CharZero k] in
+/-- Polarized Cayley–Hamilton in the nondegenerate trace quotient. Pairing
+with a third element recovers the polarized trace identity (F 2609–2614,
+X 2096–2101). -/
+theorem polarized_cayleyHamilton (T : RankTwoTrace Γ k) (x y : T.TraceQuotient) :
+    let τ := T.linearTrace.quotientTrace T.linearTrace_cyclic
+    x * y + y * x =
+      τ x • y + τ y • x + (τ (x * y) - τ x * τ y) • (1 : T.TraceQuotient) := by
   let τ := T.linearTrace.quotientTrace T.linearTrace_cyclic
-  have cyc := T.linearTrace.quotientTrace_mul_comm T.linearTrace_cyclic
-  have nd := T.linearTrace.quotientTrace_nondegenerate T.linearTrace_cyclic
-  apply finite_of_traceless_anticommutator τ cyc nd
-  intro x y hx hy
   apply sub_eq_zero.mp
-  apply nd
+  apply T.linearTrace.quotientTrace_nondegenerate T.linearTrace_cyclic
   intro z
   change τ ((_ - _) * z) = 0
-  rw [sub_mul, add_mul, smul_mul_assoc, one_mul, map_sub, map_add, map_smul, smul_eq_mul,
-    mul_assoc y x z, cyc y (x * z)]
+  simp only [sub_mul, add_mul, smul_mul_assoc, one_mul, map_sub, map_add, map_smul,
+    smul_eq_mul, mul_assoc y x z]
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mkₐ_surjective k _ x
   obtain ⟨b, rfl⟩ := Ideal.Quotient.mkₐ_surjective k _ y
   obtain ⟨c, rfl⟩ := Ideal.Quotient.mkₐ_surjective k _ z
-  simp only [τ, ← map_mul, Ideal.Quotient.mkₐ_eq_mk, LinearMap.quotientTrace_mk] at hx hy ⊢
-  have h := T.linearTrace_polarized a b c
-  rw [hx, hy] at h
-  linear_combination h
+  simp only [τ, ← map_mul, Ideal.Quotient.mkₐ_eq_mk, LinearMap.quotientTrace_mk]
+  rw [T.linearTrace_cyclic b (a * c), T.linearTrace_cyclic a c]
+  linear_combination T.linearTrace_polarized a b c
+
+/-- Every normalized polarized rank-two trace has a finite-dimensional trace quotient. -/
+theorem finite_traceQuotient (T : RankTwoTrace Γ k) : Module.Finite k T.TraceQuotient := by
+  let τ := T.linearTrace.quotientTrace T.linearTrace_cyclic
+  apply finite_of_traceless_anticommutator τ
+    (T.linearTrace.quotientTrace_mul_comm T.linearTrace_cyclic)
+    (T.linearTrace.quotientTrace_nondegenerate T.linearTrace_cyclic)
+  intro x y hx hy
+  simpa only [τ, hx, hy, zero_smul, zero_add, zero_mul, sub_zero] using
+    T.polarized_cayleyHamilton x y
 
 /-- Every ordinary rank-two trace in the sense of F:4.4 is the trace of a
 two-dimensional group representation over an algebraically closed characteristic-zero field. -/
