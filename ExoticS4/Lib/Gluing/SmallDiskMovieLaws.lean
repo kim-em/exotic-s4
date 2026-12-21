@@ -1873,7 +1873,9 @@ end RadialCompression
 
 namespace Movie.SphericalCobordism
 
-private theorem exists_inner_collar_data {src dst : FramedLink}
+/-- A radial input chart gives an inner collar with the original normal equation
+and carrier of the source link (F l.589–598). -/
+theorem exists_inner_collar_data {src dst : FramedLink}
     (S : SphericalCobordism src dst) :
     ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 8 ∧
       (∀ {y : E4}, ‖y‖ < 1 + 2 * δ → S.filling.chart S.inputIndex y = (1 / 2 : ℝ) • y) ∧
