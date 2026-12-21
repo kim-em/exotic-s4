@@ -50,15 +50,16 @@ private theorem euler_puncturedAnnulus : HasEulerCharacteristic ℚ puncturedAnn
   rw [← hUnion]
   exact StandardMarking.euler_disjoint_union hoP hoN hd hp hn
 
-/-- Cutting a space along finitely many disjoint two-sided collared circles preserves its
-rational singular Euler characteristic. -/
-theorem euler_of_cuff_complement {X ι : Type*} [TopologicalSpace X] [Fintype ι]
+private theorem cuff_complement_cover {X ι : Type*} [TopologicalSpace X] [Finite ι]
     (a : ι → OpenPartialHomeomorph (Circle × ℝ) X) (hs : ∀ i, (a i).source = univ)
-    (c : ι → C(Circle,X)) (hz : ∀ i w, a i (w,0) = c i w)
+    (c : ι → C(Circle, X)) (hz : ∀ i w, a i (w, 0) = c i w)
     (hd : Pairwise fun i j ↦ Disjoint (a i).target (a j).target)
-    {P : Set X} (ho : IsOpen P) (hc : P = (⋃ i, range (c i))ᶜ)
-    {χ : ℤ} (he : HasEulerCharacteristic ℚ P χ) : HasEulerCharacteristic ℚ X χ := by
+    {P : Set X} (ho : IsOpen P) (hc : P = (⋃ i, range (c i))ᶜ) :
+    univ ⊆ interior P ∪ interior (⋃ i, (a i).target) ∧
+      HasEulerCharacteristic ℚ (⋃ i, (a i).target) 0 ∧
+      HasEulerCharacteristic ℚ (P ∩ ⋃ i, (a i).target : Set X) 0 := by
   classical
+  let _ := Fintype.ofFinite ι
   let A := ⋃ i, (a i).target
   let V := fun i ↦ (a i).target ∩ P
   have hr (i : ι) : range (a i) = (a i).target := by
@@ -94,7 +95,8 @@ theorem euler_of_cuff_complement {X ι : Type*} [TopologicalSpace X] [Fintype ι
     simpa [A] using euler_finite_union (fun i ↦ (a i).target) (fun _ ↦ 0)
       (fun i ↦ (a i).open_target) hd (fun i ↦ by
         rw [← hr]
-        exact HasEulerCharacteristic.homeomorph ((a i).isOpenEmbedding (hs i)).isEmbedding.toHomeomorph euler_cuff)
+        exact HasEulerCharacteristic.homeomorph
+          ((a i).isOpenEmbedding (hs i)).isEmbedding.toHomeomorph euler_cuff)
   have hAP : HasEulerCharacteristic ℚ (A ∩ P : Set X) 0 := by
     have hV : A ∩ P = ⋃ i, V i := by ext x; simp [V,A,exists_and_right]
     rw [hV]
@@ -107,6 +109,28 @@ theorem euler_of_cuff_complement {X ι : Type*} [TopologicalSpace X] [Fintype ι
     · obtain ⟨i,hi⟩ := mem_iUnion.mp h
       exact Or.inl (mem_iUnion_of_mem i (hin i hi))
     · exact Or.inr h
-  simpa using HasEulerCharacteristic.open_cover hcover hA he hAP
+  exact ⟨by simpa only [A, union_comm] using hcover, hA, by rw [inter_comm]; exact hAP⟩
+
+/-- Removing finitely many disjoint two-sided collared circles preserves the rational singular
+Euler characteristic. -/
+theorem euler_cuff_complement_iff {X ι : Type*} [TopologicalSpace X] [Finite ι]
+    (a : ι → OpenPartialHomeomorph (Circle × ℝ) X) (hs : ∀ i, (a i).source = univ)
+    (c : ι → C(Circle, X)) (hz : ∀ i w, a i (w, 0) = c i w)
+    (hd : Pairwise fun i j ↦ Disjoint (a i).target (a j).target)
+    {P : Set X} (ho : IsOpen P) (hc : P = (⋃ i, range (c i))ᶜ) {χ : ℤ} :
+    HasEulerCharacteristic ℚ P χ ↔ HasEulerCharacteristic ℚ X χ := by
+  obtain ⟨hcover, hA, hAP⟩ := cuff_complement_cover a hs c hz hd ho hc
+  exact ⟨fun h ↦ by simpa using HasEulerCharacteristic.open_cover hcover h hA hAP,
+    fun h ↦ by simpa using HasEulerCharacteristic.left_of_cover hcover hA hAP h⟩
+
+/-- Cutting a space along finitely many disjoint two-sided collared circles preserves its
+rational singular Euler characteristic. -/
+theorem euler_of_cuff_complement {X ι : Type*} [TopologicalSpace X] [Finite ι]
+    (a : ι → OpenPartialHomeomorph (Circle × ℝ) X) (hs : ∀ i, (a i).source = univ)
+    (c : ι → C(Circle, X)) (hz : ∀ i w, a i (w, 0) = c i w)
+    (hd : Pairwise fun i j ↦ Disjoint (a i).target (a j).target)
+    {P : Set X} (ho : IsOpen P) (hc : P = (⋃ i, range (c i))ᶜ)
+    {χ : ℤ} (he : HasEulerCharacteristic ℚ P χ) : HasEulerCharacteristic ℚ X χ :=
+  (euler_cuff_complement_iff a hs c hz hd ho hc).mp he
 
 end ExoticS4.KnotBar.StandardMarking
