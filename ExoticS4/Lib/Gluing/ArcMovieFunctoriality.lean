@@ -614,7 +614,7 @@ end MultiSplitMovieData
 
 Packages the movie geometry (`templates`, `spherical`, `signedMovies`), the presentation-level
 functoriality laws (`ArcSphericalPresentationLaws`), the rounded matching links with
-canonical empty and equatorial cases and flat diagrams at positive arity, and the
+canonical empty and equatorial cases and chain comparisons of the positive-arity diagrams, and the
 `n ≥ 2` multi-input split data and coherence.
 All algebraic disk theory, vacuum comparison, matching bends (`arcBendToComplex`, `arcRoundShift`,
 `arcBendToComplex_grade`), equatorial unknot framing (`unknot_cone`, `unknot_frame`), one-arc
@@ -641,9 +641,10 @@ structure ArcDiskGluingInputs {R k : Type} [CommRing R] [Field k] [Algebra k R]
   roundPositive : ∀ {m : ℕ}, Matching (m + 1) → Matching (m + 1) → FramedLink
   /-- The one-arc self-closure is the concrete equatorial unknot. -/
   round_oneArc : roundPositive Matching.oneArc Matching.oneArc = equatorialUnknot
-  /-- At positive arity the chosen spherical diagram is the flat rounded matching. -/
-  round_diagram : ∀ {m : ℕ} (a b : Matching (m + 1)),
-    (spherical.diagram (roundPositive a b)).diagram = Gl2DiskTheory.arcRoundedDiagram P a b
+  /-- At positive arity the flat matching complex is compared with the chosen spherical complex. -/
+  roundPositiveEquiv : ∀ {m : ℕ} (a b : Matching (m + 1)),
+    Cx.HEquiv (Gl2DiskTheory.arcRoundedDiagram P a b).complex
+      (spherical.diagram (roundPositive a b)).diagram.complex
   /-- Multi-input (`n ≥ 2`) split-link presentations and exterior spherical cobordisms. -/
   multiSplit : MultiSplitMovieData
     (FunctorialGl2Theory.ofArc P hT templates closedBoundary realizesLink spherical signedMovies)
@@ -720,7 +721,7 @@ def roundComplexEquiv {m : ℕ} (a b : Matching m) :
   match m with
   | 0 => Cx.HEquiv.ofIso (Gl2DiskTheory.arcRoundedVacuumIso P a b ≪≫
       eqToIso I.presentationLaws.emptyDiagram.symm)
-  | _ + 1 => Cx.HEquiv.ofIso (eqToIso (congrArg Diagram.complex (I.round_diagram a b).symm))
+  | _ + 1 => I.roundPositiveEquiv a b
 
 /-- The matching bend on the actual rounded-link homology (F l.1229–1231). -/
 def bend {m : ℕ} (a b : Matching m) :
