@@ -148,4 +148,24 @@ theorem false_of_dropEnd_eq_dropEnd_not {s : Bool} {l l' : List α} (hc : l.IsCh
     rw [List.isChain_cons_cons] at hc'
     exact hc'.1 (he.trans h.1.symm)
 
+/-- For a chain of a symmetric relation, the entry at an end is related to the entry exposed by
+removing it. -/
+theorem rel_endAt?_dropEnd {α : Type*} {R : α → α → Prop} (hR : ∀ a b, R a b → R b a) {s : Bool}
+    {l : List α} (hc : l.IsChain R) {a b : α} (ha : endAt? s l = some a)
+    (hb : endAt? s (dropEnd s l) = some b) : R a b := by
+  have hc' : (view s l).IsChain R := by
+    cases s
+    · simpa [view] using hc
+    · simp only [view, ite_true]
+      rw [List.isChain_reverse]
+      exact hc.imp fun _ _ hab => hR _ _ hab
+  simp only [endAt?, view_dropEnd] at ha hb
+  generalize view s l = v at *
+  match v, ha, hb with
+  | x :: y :: t, ha, hb =>
+    rw [List.isChain_cons_cons] at hc'
+    simp only [List.head?_cons, Option.some.injEq, List.tail_cons] at ha hb
+    rw [← ha, ← hb]
+    exact hc'.1
+
 end ExoticS4.PlanarHom
