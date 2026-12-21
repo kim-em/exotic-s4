@@ -197,5 +197,34 @@ theorem isPullback_cutRecut (X : FoamCat P k C) (c : C) (outer : Bool) :
     rw [Category.assoc] at h'
     exact h'
 
+/-- The boundary-subdivision cylinder uses the same colouring pullback after
+a simultaneous quantum shift (F l.1274–1283). -/
+private theorem cutRecut_shift (X : FoamCat P k C) (c : C) (outer : Bool) (q : ℤ) :
+    ((shiftObj X q).cutRecut c outer).iso.hom =
+      shiftMap q (X.cutRecut c outer).iso.hom := by
+  apply FoamCat.hom_ext
+  exact funext fun σ => funext fun τ =>
+    (isPullback_cutRecut (shiftObj X q) c outer σ τ).trans
+      (isPullback_cutRecut X c outer σ τ).symm
+
+/-- Move the subdivision from after the cut to before it by removing it
+and inserting it on the other side (F l.1274–1283). -/
+def moveSubdivisionAcrossCut (X : FoamCat P k C) (c : C) :
+    WebRecut (X.cutStrand c false) (X.cutStrand c true) :=
+  (X.cutRecut c false).reverse.then (X.cutRecut c true)
+
+/-- The same change of subdivision is available at any common quantum
+shift of the two webs (F l.1274–1283). -/
+theorem moveSubdivisionAcrossCut_shift (X : FoamCat P k C) (c : C) (q : ℤ) :
+    ((shiftObj X q).moveSubdivisionAcrossCut c).iso.hom =
+      shiftMap q (X.moveSubdivisionAcrossCut c).iso.hom := by
+  have h (outer : Bool) : ((shiftObj X q).cutRecut c outer).iso =
+      (shiftFunctor P k C q).mapIso (X.cutRecut c outer).iso :=
+    Iso.ext (cutRecut_shift X c outer q)
+  change ((shiftObj X q).cutRecut c false).iso.inv ≫
+      ((shiftObj X q).cutRecut c true).iso.hom =
+    (shiftFunctor P k C q).map ((X.cutRecut c false).iso.inv ≫ (X.cutRecut c true).iso.hom)
+  simp only [h, Functor.mapIso_inv, Functor.mapIso_hom, Functor.map_comp]
+
 end FoamCat
 end ExoticS4.Gl2.Tangle
