@@ -25,7 +25,10 @@ This file collects the identities used for the trace identities of `SL_2`:
 * `aeval_chebyshev_C` — the identification above;
 * `norm_sub_one` — expanding `(z ^ a - 1) * (z⁻¹ ^ a - 1) = 2 - C_a(z + z⁻¹)`;
 * `natDegree_two_sub_chebyshev_C` — `2 - C_a` has degree `a` in `z + z⁻¹` for `a ≥ 1`;
-* `sum_neg_one_pow_choose` — the alternating binomial sum vanishes for `m ≥ 1`.
+* `sum_neg_one_pow_choose` — the alternating binomial sum vanishes for `m ≥ 1`;
+* `eval_normPoly`, `natDegree_normPoly`, `leadingCoeff_normPoly` — with `α + α⁻¹ = t₀ - 2`,
+  the norm `(α ^ a - 1)(α⁻ᵃ - 1)` is the value at `t₀` of `normPoly R a = 2 - C_a(t₀ - 2)`,
+  of degree `|a|` with leading coefficient `-1` for every nonzero `a : ℤ` (X l.5601-5602).
 
 Ledger: `blueprint/notes-C-sec8-10.md`, items C.1-C.2 (trace identities for `SL_2`, paper
 l.5505-5519 and l.6105-6129; the norm of `alpha^a - 1`, l.5601-5602 — line numbers as recorded
@@ -161,5 +164,81 @@ theorem sum_neg_one_pow_choose {R : Type*} [CommRing R] (m : ℕ) (hm : 1 ≤ m)
       = ∑ x ∈ Finset.range (m + 1), (-1 : R) ^ x * 1 ^ (m - x) * (m.choose x : R) :=
     Finset.sum_congr rfl fun x _ => by simp
   rw [hsum, ← h]
+
+/-! ### The norm of `α ^ a - 1` in the variable `t₀`
+
+In the proof of X Theorem 8.5 (handle pages, l.5454-5721) the eigenlines on each leg are
+ordered by adjoining `α` with `α + α⁻¹ = t₀ - 2` (l.5488), and for `a ≠ 0` the norm of
+`α ^ a - 1` is
+`2 - α ^ a - α⁻ᵃ`, a polynomial of degree `|a|` in `t₀` with leading coefficient `-1`.
+(l.5601-5602); this makes the boundary holonomy minus one invertible on a nonzero torus weight
+once the norm is a unit. The polynomial is `2 - C_a(t₀ - 2)`; since `C_{-a} = C_a` the case
+`a < 0` reduces to `|a|`. Within the library the same norm, in the variable `α + α⁻¹`, is used by
+`zpow_eq_one_iff_eval_chebyshev_C_sub_two_eq_zero` and `ChebyshevResiduePackage.deg_two_sub_C`
+in `ExoticS4/Lib/Algebra/SquareRootSectorSeparabilityAssembly.lean`. -/
+
+/-- The norm of `α ^ a - 1` as a polynomial in the variable `t₀` of X Theorem 8.5 (l.5488), where
+`α + α⁻¹ = t₀ - 2`: the polynomial `2 - C_a(t₀ - 2)` (X l.5601-5602). -/
+noncomputable def normPoly (R : Type*) [CommRing R] (a : ℤ) : R[X] :=
+  2 - (Polynomial.Chebyshev.C R a).comp (X - Polynomial.C 2)
+
+/-- **The norm of `α ^ a - 1` in the variable `t₀`** (X l.5601-5602): if `α ≠ 0` and
+`α + α⁻¹ = t₀ - 2`, then `normPoly R a` evaluated at `t₀` is `(α ^ a - 1) * (α⁻¹ ^ a - 1)`,
+for every `a : ℤ`. -/
+theorem eval_normPoly {R : Type*} [Field R] {z t₀ : R} (hz : z ≠ 0) (ht : z + z⁻¹ = t₀ - 2)
+    (a : ℤ) : (normPoly R a).eval t₀ = (z ^ a - 1) * (z⁻¹ ^ a - 1) := by
+  rw [norm_sub_one z hz a, normPoly, eval_sub, eval_comp, eval_sub, eval_X, eval_C, ← ht]
+  simp
+
+/-- The norm of `α ^ a - 1` in the form of X l.5601: with `α + α⁻¹ = t₀ - 2`, `normPoly R a`
+evaluated at `t₀` is `2 - α ^ a - α⁻ᵃ`. -/
+theorem eval_normPoly_eq_two_sub {R : Type*} [Field R] {z t₀ : R} (hz : z ≠ 0)
+    (ht : z + z⁻¹ = t₀ - 2) (a : ℤ) : (normPoly R a).eval t₀ = 2 - z ^ a - z⁻¹ ^ a := by
+  have h1 : z ^ a * z⁻¹ ^ a = 1 := by
+    rw [← mul_zpow, mul_inv_cancel₀ hz, one_zpow]
+  rw [eval_normPoly hz ht]
+  linear_combination h1
+
+/-- `C_n(t₀ - 2)` has degree `n` and leading coefficient `1` for `n ≥ 1`. -/
+private theorem chebyshev_C_comp_natDegree_leadingCoeff {R : Type*} [Field R] {n : ℕ}
+    (hn : 1 ≤ n) :
+    ((Polynomial.Chebyshev.C R (n : ℤ)).comp (X - Polynomial.C 2)).natDegree = n ∧
+      ((Polynomial.Chebyshev.C R (n : ℤ)).comp (X - Polynomial.C 2)).leadingCoeff = 1 := by
+  obtain ⟨hd, hl⟩ := chebyshev_C_natDegree_leadingCoeff (R := R) n
+  have hq : (X - Polynomial.C (2 : R)).natDegree ≠ 0 := by
+    rw [natDegree_X_sub_C]; exact one_ne_zero
+  refine ⟨?_, ?_⟩
+  · rw [natDegree_comp, hd, natDegree_X_sub_C, mul_one]
+  · rw [leadingCoeff_comp hq, hl hn, leadingCoeff_X_sub_C, one_pow, one_mul]
+
+/-- `normPoly R a = -(C_{|a|}(t₀ - 2) - 2)`, using `C_{-a} = C_a`. -/
+private theorem normPoly_eq_neg {R : Type*} [Field R] (a : ℤ) :
+    normPoly R a =
+      -((Polynomial.Chebyshev.C R (a.natAbs : ℤ)).comp (X - Polynomial.C 2) - 2) := by
+  rw [normPoly, Polynomial.Chebyshev.C_natAbs]
+  ring
+
+/-- **The norm of `α ^ a - 1` has degree `|a|` in `t₀`** (X l.5601-5602), for every nonzero
+`a : ℤ`, including negative `a`. -/
+theorem natDegree_normPoly {R : Type*} [Field R] {a : ℤ} (ha : a ≠ 0) :
+    (normPoly R a).natDegree = a.natAbs := by
+  have hn : 1 ≤ a.natAbs := Int.natAbs_pos.mpr ha
+  obtain ⟨hd, -⟩ := chebyshev_C_comp_natDegree_leadingCoeff (R := R) hn
+  have hlt : natDegree (2 : R[X]) <
+      natDegree ((Polynomial.Chebyshev.C R (a.natAbs : ℤ)).comp (X - Polynomial.C 2)) := by
+    rw [natDegree_ofNat, hd]; exact hn
+  rw [normPoly_eq_neg, natDegree_neg, natDegree_sub_eq_left_of_natDegree_lt hlt, hd]
+
+/-- **The norm of `α ^ a - 1` has leading coefficient `-1` in `t₀`** (X l.5601-5602), for
+every nonzero `a : ℤ`, including negative `a`. -/
+theorem leadingCoeff_normPoly {R : Type*} [Field R] {a : ℤ} (ha : a ≠ 0) :
+    (normPoly R a).leadingCoeff = -1 := by
+  have hn : 1 ≤ a.natAbs := Int.natAbs_pos.mpr ha
+  obtain ⟨hd, hl⟩ := chebyshev_C_comp_natDegree_leadingCoeff (R := R) hn
+  have hlt : natDegree (2 : R[X]) <
+      natDegree ((Polynomial.Chebyshev.C R (a.natAbs : ℤ)).comp (X - Polynomial.C 2)) := by
+    rw [natDegree_ofNat, hd]; exact hn
+  rw [normPoly_eq_neg, leadingCoeff_neg, leadingCoeff_sub_of_degree_lt (degree_lt_degree hlt),
+    hl]
 
 end ExoticS4.ChebyshevPowerSums
