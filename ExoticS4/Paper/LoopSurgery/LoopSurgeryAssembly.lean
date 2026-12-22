@@ -1070,22 +1070,33 @@ def piTensorDiagEquiv {k H ι : Type*} [CommRing k] [CommRing H] [Algebra k H]
       ext x
       simp)
 
-/-- Degree bounds and finite bigraded subcoalgebras for conilpotency of a commutative
-cocommutative Hopf algebra `H` (Paper F, Lemma 6.5, F l.≈3924-3929, 3980-3995). -/
+/-- Bigrading with homogeneous coproduct and degree bounds, used for conilpotency of a
+commutative cocommutative Hopf algebra `H` (Paper F, Lemma 6.5, F l.≈3924-3929, 3980-3995). -/
 structure ConilpotentBigrading (k H : Type*) [Field k] [CommRing H] [Bialgebra k H] where
   /-- The bigraded pieces `H^{h,q}` indexed by `(h, q) ∈ ℤ × ℤ`. -/
   piece : ℤ × ℤ → Submodule k H
+  /-- `H` is the direct sum of the pieces `H^{h,q}`. -/
+  isInternal : DirectSum.IsInternal piece
+  /-- The coproduct is homogeneous: `Δ(H^s) ⊆ ∑_a H^a ⊗ H^{s − a}`. -/
+  comul_homogeneous : IsHomogeneousComul piece
   /-- Vanishing in positive homological degree or in `(0, q)` with `q > 0`. -/
   degBound : ∀ s : ℤ × ℤ, 0 < s.1 ∨ s.1 = 0 ∧ 0 < s.2 → piece s = ⊥
   /-- The `(0, 0)` piece lies in the line `k · 1`. -/
   degZeroLe : piece 0 ≤ Submodule.span k {(1 : H)}
-  /-- Every element lies in a finite-dimensional bigraded subcoalgebra with homogeneous
-  coproduct. -/
-  existsSubcoalgebra : ∀ x : H, ∃ (C : ℤ × ℤ → Submodule k H) (S : Finset (ℤ × ℤ)),
-    (∀ s, C s ≤ piece s) ∧ (∀ s ∉ S, C s = ⊥) ∧
-    (∀ s, (C s).map (Coalgebra.comul (R := k)) ≤
-      ⨆ a, LinearMap.range (TensorProduct.map (C a).subtype (C (s - a)).subtype)) ∧
-    x ∈ ⨆ s ∈ S, C s
+
+/-- Every element lies in a finite-dimensional bigraded subcoalgebra with homogeneous coproduct
+(Paper F, proof of Lemma 6.5, F l.≈3981-3984): the homogeneous components of a
+finite-dimensional subcoalgebra through the element. -/
+theorem ConilpotentBigrading.existsSubcoalgebra {k H : Type*} [Field k] [CommRing H]
+    [Bialgebra k H] (hb : ConilpotentBigrading k H) (x : H) :
+    ∃ (C : ℤ × ℤ → Submodule k H) (S : Finset (ℤ × ℤ)),
+      (∀ s, C s ≤ hb.piece s) ∧ (∀ s ∉ S, C s = ⊥) ∧
+      (∀ s, (C s).map (Coalgebra.comul (R := k)) ≤
+        ⨆ a, LinearMap.range (TensorProduct.map (C a).subtype (C (s - a)).subtype)) ∧
+      x ∈ ⨆ s ∈ S, C s := by
+  let _ := hb.isInternal.chooseDecomposition
+  obtain ⟨C, S, -, hC𝒜, hCS, hC, hx⟩ := exists_graded_subcoalgebra_mem hb.comul_homogeneous x
+  exact ⟨C, S, hC𝒜, hCS, hC, hx⟩
 
 variable {k H : Type*} [Field k] [CommRing H] [HopfAlgebra k H] [Coalgebra.IsCocomm k H]
 
@@ -1130,7 +1141,8 @@ def matrixPullbackHopfEquiv [CharZero k] {r : ℕ} {A : Matrix (Fin r) (Fin r) �
     (hA : A.det ≠ 0) (hb : ConilpotentBigrading k H) :
     (⨂[k] _ : Fin r, H) ≃ₐ[k] (⨂[k] _ : Fin r, H) :=
   matrixPullbackHopfEquivOfBijective hA fun _ hd =>
-    powerMap_bijective_of_degree_bounds hd hb.piece hb.degBound hb.degZeroLe hb.existsSubcoalgebra
+    powerMap_bijective_of_degree_bounds hd hb.piece hb.isInternal hb.comul_homogeneous hb.degBound
+      hb.degZeroLe
 
 /-- The underlying map of `matrixPullbackHopfEquiv` is `matrixPullback k H A`. -/
 theorem matrixPullbackHopfEquiv_apply [CharZero k] {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ}
