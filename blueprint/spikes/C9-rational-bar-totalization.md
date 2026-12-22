@@ -38,3 +38,13 @@ colimit inclusions and is natural in the diagram. This proves the rational
 cochain comparison for small filtered colimits with a common termwise lower
 bound. The comparison with the Ind-derived category and the equivariant
 base-change assertion in PI-072 remain open.
+
+For X 4345–4353,
+[`barCohomologyColimitIso`](../../ExoticS4/Lib/ArcGroup/Reduction/BarCohomologyFilteredColimits.lean)
+identifies the filtered colimit of the degree-`n` cohomologies of the signed
+rational bar totalizations with the degree-`n` cohomology after taking the
+coefficient colimit. This holds for every integer `n` under the same common
+termwise lower bound. The proof uses exactness of filtered colimits of vector
+spaces and preservation of the coefficient colimit by signed bar totalization.
+The map on each stage is induced by the coefficient colimit structure map, and
+the comparison is natural in morphisms of coefficient diagrams.
