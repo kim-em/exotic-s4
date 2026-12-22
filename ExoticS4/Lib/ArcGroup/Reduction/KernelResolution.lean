@@ -166,7 +166,7 @@ instance arcKernelAugmentation_quasiIso : QuasiIso (arcKernelAugmentation k H) :
 
 /-- Diagonal conjugation `H`-coaction on degree-`n` Hochschild cochains of `O(K₁)`. -/
 @[implicit_reducible] def arcKernelCochainCoaction (n : ℕ) :
-    Comodule k H (Comodule.Cohomology.cochains k (arcKernelHopfAlgebra k H) k n) :=
+    Comodule k H (Comodule.hochschildCochains k (arcKernelHopfAlgebra k H) k n) :=
   SplitInduced.kernelCochainCoaction (arcEvaluationHom k H) (constantArcHom k H)
     (arcSplitting k H) n
 
@@ -212,7 +212,7 @@ def arcFixedHochschildComparison
     letI : Comodule k (HopfAlgebra.positiveLoopHopfAlgebra k H) k := Comodule.trivial
     HomotopyEquiv
       (fixedComplex k (HopfAlgebra.positiveLoopHopfAlgebra k H) (arcKernelComplex k H))
-      (Comodule.Cohomology.cochainComplex k (HopfAlgebra.positiveLoopHopfAlgebra k H) k) :=
+      (Comodule.hochschildComplex k (HopfAlgebra.positiveLoopHopfAlgebra k H) k) :=
   letI : Comodule k (HopfAlgebra.positiveLoopHopfAlgebra k H) k := Comodule.trivial
   Homogeneous.fixedHochschildComparison k (HopfAlgebra.positiveLoopHopfAlgebra k H)
     (arcKernelHopfAlgebra k H) (kernelCoaction_unit k H)

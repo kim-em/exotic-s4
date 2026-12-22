@@ -46,9 +46,7 @@ theorem faithfullyFlat_of_jet_surjective
     (hjets : ∀ N : ℕ, Function.Surjective
       ((jetProjection k H k (N + 1)).comp (loopOfSourcePoint f))) :
     f.hom.toAlgHom.toRingHom.FaithfullyFlat := by
-  have : IsReduced (positiveLoopHopfAlgebra k H) :=
-    ⟨fun a ha ↦ positiveLoop_eq_zero_of_forall_point (K := k) a fun p ↦ (ha.map p).eq_zero⟩
-  apply CommHopfAlgCat.faithfullyFlat_of_injective_of_isGeometricallyReduced
+  apply CommHopfAlgCat.Hom.faithfullyFlat_of_injective
   apply (injective_iff_map_eq_zero _).2
   intro a ha
   apply positiveLoop_eq_zero_of_forall_point (K := k) a

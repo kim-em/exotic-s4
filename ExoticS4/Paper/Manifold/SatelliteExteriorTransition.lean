@@ -96,7 +96,7 @@ private theorem window_reading (p : ℕ) (hp : Odd p) (i : Option Bool) (x : awa
   refine ⟨w,?_,hθ,hs.symm ▸ hz⟩
   have he := (fromExterior_closed p hp).injective ((toBar_exterior p hp b hn).symm.trans hb)
   refine Eq.trans (congrArg (knotBoundaryCollar p hp) ?_) he
-  refine Prod.ext rfl (Subtype.ext ?_)
+  refine Prod.ext rfl (NNReal.eq ?_)
   exact EuclideanHalfSpace.normalRay_coe_apply_of_nonneg hn
 
 private def domain (p : ℕ) (hp : Odd p) (i : Option Bool) : Opens (away p hp) :=
@@ -141,7 +141,7 @@ private theorem read_avoids (p : ℕ) (hp : Odd p) (i : Option Bool) (x : domain
   change knotBoundary p hp (w.1.1,longitudeArc (endpointHeight u)) =
     knotBoundaryCollar p hp ((w.1.1,Circle.exp (w.1.2-1/2)),⟨w.2.val 0,w.2.property⟩)
   rw [ht,← knotBoundaryCollar_zero p hp]
-  exact congrArg (knotBoundaryCollar p hp) (Prod.ext rfl (Subtype.ext hs.symm))
+  exact congrArg (knotBoundaryCollar p hp) (Prod.ext rfl (NNReal.eq hs.symm))
 
 /-- The angular and nonnegative normal coordinates of every exterior overlap are
 smooth functions of its original compact knot exterior point. -/

@@ -59,7 +59,7 @@ local notation "F" w => fixedJetWeightComplex k H N w
 local notation "R" => fixedArcKernelCochainRescale k H 2
 local notation "finiteInclusion" w => fixedJetWeightToCochains k H N w
 local notation "D" w => jetWeightRelativeComplex k (N + 1) w
-local notation "C" => Comodule.Cohomology.cochainComplex k A k
+local notation "C" => Comodule.hochschildComplex k A k
 local notation "T" => TangentLie k A
 local notation "S" => TangentScalarModule k A
 
@@ -113,7 +113,7 @@ theorem quasiIsoAt_zero_finiteWeight_of_comparison (w : ℕ)
     (hi : ∀ n, Function.Injective ((finiteInclusion w).f n)) (hj : ∀ n, Function.Injective (j.f n))
     (hsq : (finiteInclusion w) ≫ f = g ≫ j) : QuasiIsoAt g 0 := by
   have h₁ : (C).d 0 1 = 0 := by
-    rw [Comodule.Cohomology.cochainComplex_d_succ]
+    rw [Comodule.hochschildComplex_d]
     exact ModuleCat.hom_ext (LinearMap.ext (hochschild_d_zero k A))
   have h₂ : (cochainComplex k T S).d 0 1 = 0 := by
     rw [cochainComplex_d_succ]

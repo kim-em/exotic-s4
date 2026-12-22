@@ -99,7 +99,7 @@ theorem weightTwo_le_markedImage : (A).Hdeg 0 2 ≤ markedImage hT r (unbarredCl
     rintro ⟨a, b, g, p⟩ hw
     cases p with
     | cons f hf p =>
-      simp [Word.degree, OpenWord.hdeg, Path.length] at hw
+      simp [Word.degree, OpenWord.hdeg, Hochschild.Path.length] at hw
       omega
     | nil =>
       have hg : g.weight = 2 := by

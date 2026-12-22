@@ -188,7 +188,7 @@ private theorem modelBlock_embedding : IsEmbedding modelBlock := by
   have hc : Continuous (fun x : Block ↦ plane (depth x,(x.2.2:ℝ))) :=
     plane.continuous.comp (by unfold depth; fun_prop)
   have he : Continuous modelBlock := continuous_fst.prodMk
-    ((continuous_fst.comp hc).prodMk ((continuous_snd.comp hc).subtype_mk _))
+    ((continuous_fst.comp hc).prodMk ((continuous_snd.comp hc).nonnegMk _))
   apply (he.isClosedEmbedding ?_).isEmbedding
   intro x y heq
   have h := plane.injective (congrArg (fun q : AnnulusEndpoint.Model ↦ (q.2.1,(q.2.2 : ℝ))) heq)
@@ -205,7 +205,7 @@ def modelRegion : Set AnnulusEndpoint.Model := {q | (signed q).1 < 1/8 ∧ (sign
 
 private theorem modelRegion_open : IsOpen modelRegion := by
   have hs : Continuous signed := plane.symm.continuous.comp
-    ((continuous_fst.comp continuous_snd).prodMk (continuous_subtypeVal.comp (continuous_snd.comp continuous_snd)))
+    ((continuous_fst.comp continuous_snd).prodMk (NNReal.continuous_coe.comp (continuous_snd.comp continuous_snd)))
   exact (isOpen_lt (continuous_fst.comp hs) continuous_const).inter
     (isOpen_lt (continuous_snd.comp hs) continuous_const)
 
@@ -221,7 +221,7 @@ private theorem modelRegion_subset_range : modelRegion ⊆ range modelBlock := b
   have hh : plane (depth b,(b.2.2:ℝ)) = (q.2.1,(q.2.2:ℝ)) := by rwa [hd]
   have h₁ : (plane (depth b,(b.2.2:ℝ))).1 = q.2.1 := congrArg Prod.fst hh
   have h₂ : (plane (depth b,(b.2.2:ℝ))).2 = (q.2.2 : ℝ) := congrArg Prod.snd hh
-  exact ⟨b,Prod.ext rfl (Prod.ext h₁ (Subtype.ext h₂))⟩
+  exact ⟨b,Prod.ext rfl (Prod.ext h₁ (NNReal.eq h₂))⟩
 
 private def nativeChart := AnnulusEndpoint.restrictEmbedding (radialBlock p hp right upper)
   (radialBlock_embedding p hp right upper) (patch p hp right) (isOpen_patch p hp right)
@@ -281,7 +281,7 @@ theorem chart_cuff (θ : Circle) :
   rw [hz] at h
   exact Prod.ext (congrArg (fun q : Circle × ℝ × ℝ ↦ q.1) h.2)
     (Prod.ext (congrArg (fun q : Circle × ℝ × ℝ ↦ q.2.1) h.2)
-      (Subtype.ext (congrArg (fun q : Circle × ℝ × ℝ ↦ q.2.2) h.2)))
+      (NNReal.eq (congrArg (fun q : Circle × ℝ × ℝ ↦ q.2.2) h.2)))
 
 /-- Exact source of the corner chart in the native radial parameters. -/
 theorem mem_chart_source_iff (y : Bar p hp) :

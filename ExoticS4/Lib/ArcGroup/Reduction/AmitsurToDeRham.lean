@@ -19,6 +19,7 @@ naturality and equivariance to be checked before taking invariants.
 @[expose] public noncomputable section
 
 open CategoryTheory TauCeti TauCeti.KaehlerDeRham
+open TauCeti.ExteriorAlgebra (algebraMap_mem_restrictScalarsIntegerGrading_zero restrictScalarsIntegerGrading)
 open scoped TensorProduct
 
 namespace ExoticS4.ArcGroup.Reduction.AmitsurToDeRham
@@ -145,47 +146,47 @@ theorem diagonal_differential (n : ℕ) (x : AmitsurTerm n) :
     | add x y hx hy => simp only [map_add, hx, hy]
 
 private theorem differentialProduct_mem_grading (n : ℕ) (x : AmitsurTerm n) :
-    differentialProduct k A n x ∈ grading k A (n + 1 : ℕ) := by
+    differentialProduct k A n x ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (n + 1 : ℕ) := by
   induction n with
   | zero =>
     induction x using TensorProduct.inductionOn with
     | tmul a c =>
-      change d (j a) * algebraMap k Ω c ∈ grading k A 1
+      change d (j a) * algebraMap k Ω c ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] 1
       simpa only [zero_add, add_zero] using SetLike.mul_mem_graded
-        (show d (j a) ∈ grading k A (0 + 1) from
-          (isDGAlgebra k A).map_mem (algebraMap_mem_grading_zero a))
-        (show algebraMap k Ω c ∈ grading k A 0 from
-          (IsScalarTower.algebraMap_apply k A Ω c).symm ▸ algebraMap_mem_grading_zero _)
+        (show d (j a) ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (0 + 1) from
+          (isDGAlgebra k A).map_mem (algebraMap_mem_restrictScalarsIntegerGrading_zero a))
+        (show algebraMap k Ω c ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] 0 from
+          (IsScalarTower.algebraMap_apply k A Ω c).symm ▸ algebraMap_mem_restrictScalarsIntegerGrading_zero _)
     | add x y hx hy => exact map_add (differentialProduct k A 0) x y ▸ add_mem hx hy
   | succ n ih =>
     induction x using TensorProduct.inductionOn with
     | tmul a x =>
-      change d (j a) * differentialProduct k A n x ∈ grading k A (↑(n + 1 + 1))
+      change d (j a) * differentialProduct k A n x ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (↑(n + 1 + 1))
       simpa only [zero_add, Nat.cast_add, Nat.cast_one, add_comm (1 : ℤ)] using
         SetLike.mul_mem_graded
-          (show d (j a) ∈ grading k A (0 + 1) from
-            (isDGAlgebra k A).map_mem (algebraMap_mem_grading_zero a)) (ih x)
+          (show d (j a) ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (0 + 1) from
+            (isDGAlgebra k A).map_mem (algebraMap_mem_restrictScalarsIntegerGrading_zero a)) (ih x)
     | add x y hx hy => exact map_add (differentialProduct k A (n + 1)) x y ▸ add_mem hx hy
 
 /-- The diagonal formula lands in forms of the corresponding cochain degree. -/
 theorem diagonal_mem_grading (n : ℕ) (x : AmitsurTerm n) :
-    diagonal k A n x ∈ grading k A n := by
+    diagonal k A n x ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] n := by
   cases n with
   | zero =>
     induction x using TensorProduct.inductionOn with
     | tmul a c =>
-      change j a * algebraMap k Ω c ∈ grading k A 0
+      change j a * algebraMap k Ω c ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] 0
       simpa only [zero_add, add_zero] using SetLike.mul_mem_graded
-        (show j a ∈ grading k A 0 from algebraMap_mem_grading_zero a)
-        (show algebraMap k Ω c ∈ grading k A 0 from
-          (IsScalarTower.algebraMap_apply k A Ω c).symm ▸ algebraMap_mem_grading_zero _)
+        (show j a ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] 0 from algebraMap_mem_restrictScalarsIntegerGrading_zero a)
+        (show algebraMap k Ω c ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] 0 from
+          (IsScalarTower.algebraMap_apply k A Ω c).symm ▸ algebraMap_mem_restrictScalarsIntegerGrading_zero _)
     | add x y hx hy => exact map_add (diagonal k A 0) x y ▸ add_mem hx hy
   | succ n =>
     induction x using TensorProduct.inductionOn with
     | tmul a x =>
-      change j a * differentialProduct k A n x ∈ grading k A (↑(n + 1))
+      change j a * differentialProduct k A n x ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (↑(n + 1))
       simpa only [zero_add] using SetLike.mul_mem_graded
-        (show j a ∈ grading k A 0 from algebraMap_mem_grading_zero a)
+        (show j a ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] 0 from algebraMap_mem_restrictScalarsIntegerGrading_zero a)
         (differentialProduct_mem_grading k A n x)
     | add x y hx hy => exact map_add (diagonal k A (n + 1)) x y ▸ add_mem hx hy
 
@@ -353,10 +354,10 @@ def regularTermMap (n : ℕ) : Homogeneous.term k H H n ⟶ deRhamTerm k H n whe
       LinearMap.ext fun ω ↦ (deRhamCoactAlgHom_extDeriv k H ω).symm
     have heq := isEquivariant_diagonal k H ρ D hj hd n
     rw [tensorCoaction_eq_termCoaction k H n] at heq
-    change _ = (grading k H (n : ℤ)).subtype.rTensor H
+    change _ = (restrictScalarsIntegerGrading k H Ω[H⁄k] (n : ℤ)).subtype.rTensor H
       (deRhamGradingCoact k H (n : ℤ) ⟨diagonal k H n x, diagonal_mem_grading k H n x⟩)
     rw [subtype_rTensor_deRhamGradingCoact k H]
-    change ((grading k H (n : ℤ)).subtype.rTensor H)
+    change ((restrictScalarsIntegerGrading k H Ω[H⁄k] (n : ℤ)).subtype.rTensor H)
       (TensorProduct.map ((diagonal k H n).codRestrict _ (diagonal_mem_grading k H n))
         LinearMap.id (Comodule.coact (R := k) (C := H) x)) = D (diagonal k H n x)
     rw [← LinearMap.comp_apply, ← LinearMap.rTensor_def, ← LinearMap.rTensor_comp]

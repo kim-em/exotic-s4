@@ -81,10 +81,10 @@ theorem no_primitive_degree : degree D (-2) 2 = ⊥ := by
   have hl : -(p.length : ℤ) = -2 := congrArg Prod.fst hw
   have hq : ((g.weight + p.weight : ℕ) : ℤ) = 2 := congrArg Prod.snd hw
   cases p with
-  | nil => simp [Path.length] at hl
+  | nil => simp [Hochschild.Path.length] at hl
   | cons f hf p =>
     have hp := p.length_le_weight
-    simp only [Path.length] at hl
+    simp only [Hochschild.Path.length] at hl
     simp only [Path.weight] at hq
     have hf0 := weight_one_zero hT r f (by omega)
     have he : f.smul 0 = f := Arrow.ext rfl ((zero_smul k f.val).trans hf0.symm)

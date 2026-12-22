@@ -130,17 +130,17 @@ variable (k A : Type u) [CommRing k] [CommRing A] [Bialgebra k A]
 local instance trivialScalarComodule : Comodule k A k := Comodule.trivial
 
 /-- The trivial-coefficient Hochschild complex has zero differential in degree zero. -/
-theorem hochschild_d_zero (a : k) : Comodule.Cohomology.d k A k 0 a = 0 := by
-  rw [Comodule.Cohomology.d_zero_apply k A k a]
+theorem hochschild_d_zero (a : k) : Comodule.hochschildDifferential k A k 0 a = 0 := by
+  rw [Comodule.hochschildDifferential_zero_apply k A k a]
   simp only [Comodule.trivial_coact_apply, sub_self]
 
 /-- Under the tensor unitors, the Hochschild differential on a regular function
 is its defect of additivity. This fixes the sign convention for differentiation. -/
 theorem hochschild_d_one (p : A) :
     ((TensorProduct.assoc k k A A).trans (TensorProduct.lid k (A ⊗[k] A)))
-      (Comodule.Cohomology.d k A k 1 (1 ⊗ₜ[k] p)) =
+      (Comodule.hochschildDifferential k A k 1 (1 ⊗ₜ[k] p)) =
         1 ⊗ₜ[k] p - Coalgebra.comul p + p ⊗ₜ[k] 1 := by
-  rw [Comodule.Cohomology.d_succ_tmul k A k 0 1 p]
+  rw [Comodule.hochschildDifferential_succ_tmul k A k 0 1 p]
   simp only [hochschild_d_zero k A, TensorProduct.zero_tmul, zero_add, pow_one,
     neg_smul, one_smul, map_neg, map_sub, LinearEquiv.trans_apply,
     TensorProduct.assoc_tmul,
@@ -150,7 +150,7 @@ theorem hochschild_d_one (p : A) :
 /-- Trivial-coefficient Hochschild one-cocycles are precisely primitive functions.
 Since `hochschild_d_zero` is zero, these cocycles have no degree-one coboundaries. -/
 theorem hochschild_one_cocycle_iff (p : A) :
-    Comodule.Cohomology.d k A k 1 (1 ⊗ₜ[k] p) = 0 ↔ Bialgebra.IsPrimitiveElem k p := by
+    Comodule.hochschildDifferential k A k 1 (1 ⊗ₜ[k] p) = 0 ↔ Bialgebra.IsPrimitiveElem k p := by
   rw [← ((TensorProduct.assoc k k A A).trans
     (TensorProduct.lid k (A ⊗[k] A))).map_eq_zero_iff, hochschild_d_one k A,
     Bialgebra.isPrimitiveElem_iff_comul_eq_tmul_add_tmul]
@@ -158,7 +158,7 @@ theorem hochschild_one_cocycle_iff (p : A) :
 
 /-- The cocycle criterion for an arbitrary tensor representative of a one-cochain. -/
 theorem hochschild_one_cocycle_iff' (c : k ⊗[k] A) :
-    Comodule.Cohomology.d k A k 1 c = 0 ↔
+    Comodule.hochschildDifferential k A k 1 c = 0 ↔
       Bialgebra.IsPrimitiveElem k (TensorProduct.lid k A c) := by
   simpa only [← TensorProduct.lid_symm_apply, LinearEquiv.symm_apply_apply] using
     hochschild_one_cocycle_iff k A (TensorProduct.lid k A c)
@@ -166,7 +166,7 @@ theorem hochschild_one_cocycle_iff' (c : k ⊗[k] A) :
 /-- The linear equivalence between actual TauCeti Hochschild one-cocycles and
 primitive regular functions; this does not use unipotence or characteristic zero. -/
 def hochschildOneCocyclesEquivPrimitive :
-    LinearMap.ker (Comodule.Cohomology.d k A k 1) ≃ₗ[k] PrimitiveFunctions k A where
+    LinearMap.ker (Comodule.hochschildDifferential k A k 1) ≃ₗ[k] PrimitiveFunctions k A where
   toFun c := ⟨TensorProduct.lid k A c, (hochschild_one_cocycle_iff' k A c).mp c.property⟩
   invFun p := ⟨(TensorProduct.lid k A).symm p, by
     simpa only [TensorProduct.lid_symm_apply, LinearMap.mem_ker] using
@@ -178,24 +178,24 @@ def hochschildOneCocyclesEquivPrimitive :
 
 /-- Degree-one differentiation on the kernel of TauCeti's Hochschild differential. -/
 def hochschildOneDifferentiation :
-    LinearMap.ker (Comodule.Cohomology.d k A k 1) →ₗ[k]
+    LinearMap.ker (Comodule.hochschildDifferential k A k 1) →ₗ[k]
       LieModule.Cohomology.oneCocycle k (TangentLie k A)
         (TrivialLieModule k (TangentLie k A) k) :=
   (primitiveDifferentiation k A).comp (hochschildOneCocyclesEquivPrimitive k A).toLinearMap
 
 /-- The incoming arrow to degree one of the rational complex is zero. -/
 theorem hochschild_incoming_one_eq_zero :
-    (Comodule.Cohomology.cochainComplex k A k).d 0 1 = 0 := by
-  rw [Comodule.Cohomology.cochainComplex_d_succ k A k 0]
+    (Comodule.hochschildComplex k A k).d 0 1 = 0 := by
+  rw [Comodule.hochschildComplex_d k A k 0]
   ext
   exact hochschild_d_zero k A 1
 
 /-- The kernel presentation using the categorical differential. -/
 def hochschildKernelOneEquivPrimitive :
-    LinearMap.ker ((Comodule.Cohomology.cochainComplex k A k).d 1 (1 + 1)).hom ≃ₗ[k]
+    LinearMap.ker ((Comodule.hochschildComplex k A k).d 1 (1 + 1)).hom ≃ₗ[k]
       PrimitiveFunctions k A :=
   (LinearEquiv.ofEq _ _ (by
-    rw [Comodule.Cohomology.cochainComplex_d_succ k A k 1]
+    rw [Comodule.hochschildComplex_d k A k 1]
     rfl)).trans
       (hochschildOneCocyclesEquivPrimitive k A)
 
@@ -203,10 +203,10 @@ def hochschildKernelOneEquivPrimitive :
 with no hypotheses of smoothness, finite type, or characteristic zero. -/
 def rationalFirstCohomologyIsoPrimitive :
     Comodule.Cohomology.cohomology k A k 1 ≅ ModuleCat.of k (PrimitiveFunctions k A) :=
-  ((Comodule.Cohomology.cochainComplex k A k).isoHomologyπ 0 1 (by simp)
+  ((Comodule.hochschildComplex k A k).isoHomologyπ 0 1 (by simp)
     (hochschild_incoming_one_eq_zero k A)).symm ≪≫
   Limits.IsLimit.conePointUniqueUpToIso
-    ((Comodule.Cohomology.cochainComplex k A k).cyclesIsKernel 1 2 (by simp))
+    ((Comodule.hochschildComplex k A k).cyclesIsKernel 1 2 (by simp))
     (ModuleCat.kernelIsLimit _) ≪≫
   (hochschildKernelOneEquivPrimitive k A).toModuleIso
 

@@ -25,7 +25,7 @@ noncomputable def diagonalHom : Kˣ →* SL₂ where
   map_mul' s t := by
     apply Subtype.ext
     simp [SpecialLinearGroup.coe_mul, SpecialLinearGroup.diag2nUnit_coe,
-      Matrix.diagonal_mul_diagonal, apply_ite₂, mul_comm]
+      Matrix.diagonal_mul_diagonal, apply_ite₂]
 
 /-- The entries of the diagonal parameter (X l.1195–1207). -/
 theorem diagonalHom_val (t : Kˣ) :
@@ -223,17 +223,17 @@ theorem diagonalNormalizer_counterexample {z : Kˣ} (hz : ¬ IsOfFinOrder z) :
     apply coordinatePair_of_columns
     · by_cases h : σ 0 = 0
       · right
-        simpa [h, TauCeti.diagGL_coe, Matrix.diagonal_apply] using
+        simpa [h, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply] using
           congrArg (fun M : GL (Fin 2) K => M.val 1 0) he
       · left
-        simpa [h, Ne.symm h, TauCeti.diagGL_coe, Matrix.diagonal_apply] using
+        simpa [h, Ne.symm h, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply] using
           congrArg (fun M : GL (Fin 2) K => M.val 0 0) he
     · by_cases h : σ 1 = 0
       · right
-        simpa [h, TauCeti.diagGL_coe, Matrix.diagonal_apply] using
+        simpa [h, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply] using
           congrArg (fun M : GL (Fin 2) K => M.val 1 1) he
       · left
-        simpa [h, Ne.symm h, TauCeti.diagGL_coe, Matrix.diagonal_apply] using
+        simpa [h, Ne.symm h, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply] using
           congrArg (fun M : GL (Fin 2) K => M.val 0 1) he
   refine ⟨hd, ?_, hpair,
     MvPolynomial.X (0, 0) * MvPolynomial.X (1, 0),

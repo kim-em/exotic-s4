@@ -229,10 +229,10 @@ theorem transcendental_baseChange {t : R} (ht : Transcendental K t) :
     simp_rw [Polynomial.coeff_monomial, Finsupp.single_apply]
     by_cases hk : k ∈ p.support
     · rw [ite_eq_left hk,
-        Finset.sum_eq_single k (fun n _ hn => ite_eq_right hn) (fun h => absurd hk h),
+        Finset.sum_eq_single k (fun n _ hn => ite_eq_right (Ne.symm hn)) (fun h => absurd hk h),
         ite_eq_left rfl]
     · rw [ite_eq_right hk]
-      exact Finset.sum_eq_zero fun n hn => ite_eq_right (fun h : n = k => hk (h ▸ hn))
+      exact Finset.sum_eq_zero fun n hn => ite_eq_right (fun h : k = n => hk (h ▸ hn))
   have hq0 : q ≠ 0 := by
     intro hq
     have hc := congrArg (fun f : K[X] => f.coeff n₀) hq

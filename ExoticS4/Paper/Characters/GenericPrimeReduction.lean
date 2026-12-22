@@ -827,7 +827,7 @@ private theorem transcendental_quotient_of_bezout
     rw [show (0 : MvPolynomial (Fin r) E).coeff α = 0 from rfl] at hcoeff
     have hpoly_coeff : polyE.coeff α = cVal α := by
       simp only [polyE, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial]
-      rw [Finset.sum_ite_eq']; simp [hα]
+      rw [Finset.sum_ite_eq]; simp [hα]
     rwa [hpoly_coeff] at hcoeff
   have hNf_zero : ((N : ℤ) : E) = 0 := by
     have hev := congrArg (fun g : ℤ[X] =>

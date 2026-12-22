@@ -1,5 +1,5 @@
 import TauCeti.AlgebraicGeometry.Birational.RationalMap.ValuationRing
-import TauCeti.AlgebraicGeometry.Modules.CoherentHartogs
+import TauCeti.AlgebraicGeometry.Modules.CoherentHartogs.Basic
 import TauCeti.AlgebraicGeometry.Modules.Differentials.Forms.Pullback
 import TauCeti.AlgebraicGeometry.Modules.Differentials.Restriction
 import TauCeti.AlgebraicGeometry.Modules.ExteriorPower.Restriction

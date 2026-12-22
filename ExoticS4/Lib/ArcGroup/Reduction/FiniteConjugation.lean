@@ -282,7 +282,7 @@ theorem arcKernelCochains_conjugation (g : WithConv (H →ₐ[k] k)) (n : ℕ) :
     let := SplitInduced.kernelCochainCoaction E S HS n
     trivialCochainsMap (arcKernelConjugation k H g) n =
       Comodule.coactComponent (R := k) (C := H)
-        (M := Comodule.Cohomology.cochains k ArcKernel k n) g.ofConv.toLinearMap := by
+        (M := Comodule.hochschildCochains k ArcKernel k n) g.ofConv.toLinearMap := by
   induction n with
   | zero =>
     apply LinearMap.ext
@@ -306,7 +306,7 @@ theorem arcKernelCochains_conjugation (g : WithConv (H →ₐ[k] k)) (n : ℕ) :
 rational constant conjugation already at its finite level. -/
 theorem jetCochains_conjugation_eq_of_fixed_pullback [Algebra.FormallySmooth k H]
     (g : WithConv (H →ₐ[k] k)) (n : ℕ)
-    (z : Comodule.Cohomology.cochains k (J) k n)
+    (z : Comodule.hochschildCochains k (J) k n)
     (hz : trivialCochainsMap (kernelJetPullback k H N) n z ∈
       Comodule.fixedSubcomodule k H (SplitInduced.kernelCochainTerm E S HS n)) :
     trivialCochainsMap (jetKernelConjugation k H N g) n z = z := by

@@ -84,7 +84,7 @@ private theorem small_disk {g : ℂ → ℂ} (hg : IsLocalDiffeomorphAt 𝓘(ℝ
     (h0 : g 0 = 0) :
     ∀ᶠ t in 𝓝[>] (0 : ℝ), ∃ f : DiskEmbedding, range f ⊆ ball 0 (1 / 3) ∧ f 0 = 0 ∧
       ∀ u : Circle, f u = g (radius t • (u : ℂ)) := by
-  obtain ⟨e, he, _, heq⟩ := hg.exists_partialDiffeomorph_eqOn isOpen_univ (mem_univ _)
+  obtain ⟨e, he, _, heq⟩ := hg.exists_partialDiffeomorph_eqOn Filter.univ_mem
   have hsmall : ∀ᶠ w in 𝓝 (0 : ℂ), w ∈ e.source ∧ g w ∈ ball (0 : ℂ) (1 / 3) :=
     (e.open_source.eventually_mem he).and (hg.contMDiffAt.continuousAt.eventually
       (by rw [h0]; exact Metric.ball_mem_nhds _ (by norm_num)))

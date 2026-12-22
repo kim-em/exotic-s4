@@ -8,7 +8,7 @@ public import ExoticS4.Paper.Manifold.ProductBarCut
 
 -- Compute the source and target of a full-domain diffeomorphism viewed as a partial one.
 import all Mathlib.Geometry.Manifold.LocalDiffeomorph
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 

@@ -133,8 +133,8 @@ theorem kernelCochainRescale_map_coact (r : k) (n : ℕ) :
   | succ n ih =>
     let := kernelCochainCoaction E S HS n
     let := conjCoaction E S HS
-    let f : Comodule.Hom k H (Comodule.Cohomology.cochains k K k n)
-        (Comodule.Cohomology.cochains k K k n) :=
+    let f : Comodule.Hom k H (Comodule.hochschildCochains k K k n)
+        (Comodule.hochschildCochains k K k n) :=
       ⟨trivialCochainsMap (kernelRescale k H r) n, ih⟩
     exact (Comodule.Hom.tensorMap f (kernelRescaleComoduleHom k H r)).map_coact
 
@@ -180,7 +180,7 @@ theorem fixedArcKernelRescale_val (r : k) (n : ℕ) (x : (F).X n) :
     (DFunLike.congr_fun (kernelCochainRescaleHom_toLinearMap k H r n) x.val)
 
 theorem fixedArcKernel_d_val (n : ℕ) (x : (F).X n) :
-    ((F).d n (n + 1) x).val = Comodule.Cohomology.d k K k n x.val := by
+    ((F).d n (n + 1) x).val = Comodule.hochschildDifferential k K k n x.val := by
   change (((fixedFunctor k H).map ((arcKernelCochainComplex k H).d n (n + 1))) x).val = _
   rw [arcKernelCochainComplex_d]
   change ((kernelCochainDiff E S HS n).fixedMap x).val = _

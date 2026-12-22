@@ -165,8 +165,8 @@ unit-preserving coalgebra morphism `f : C →ₗc[k] D` is exact, the actual
 Hochschild complex of `Ind_f N` is homotopy equivalent to that of `N`. -/
 def shapiroCochainHomotopyEquiv (N : ComoduleCat.{u, u, u} k D) :
     HomotopyEquiv
-      (Comodule.Cohomology.cochainComplex k C ((ComoduleCat.inducedFunctor f).obj N))
-      (Comodule.Cohomology.cochainComplex k D N) :=
+      (Comodule.hochschildComplex k C ((ComoduleCat.inducedFunctor f).obj N))
+      (Comodule.hochschildComplex k D N) :=
   (HomotopyEquiv.ofIso
     (Standard.fixedComplexIso k C ((ComoduleCat.inducedFunctor f).obj N)).symm).trans
     ((shapiroResolutionHomotopyEquiv f hf N
@@ -221,8 +221,8 @@ def shapiroCochainHomotopyEquivOfLinearlyReductive
     (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D)
     (N : ComoduleCat.{u, u, u} k D) :
     HomotopyEquiv
-      (Comodule.Cohomology.cochainComplex k C ((ComoduleCat.inducedFunctor f).obj N))
-      (Comodule.Cohomology.cochainComplex k D N) :=
+      (Comodule.hochschildComplex k C ((ComoduleCat.inducedFunctor f).obj N))
+      (Comodule.hochschildComplex k D N) :=
   letI := inducedFunctor_preservesHomology_of_linearlyReductive f hD
   shapiroCochainHomotopyEquiv f hf N
 

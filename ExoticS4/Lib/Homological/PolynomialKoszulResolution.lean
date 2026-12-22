@@ -668,10 +668,10 @@ private theorem add_single_sub_single_comm (α : Fin n →₀ ℕ) {j m : Fin n}
   ext x
   simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_apply]
   have hm_pos : 1 ≤ α m := Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hm)
-  by_cases hxj : j = x
+  by_cases hxj : x = j
   · subst hxj
-    simp [Ne.symm hjm]
-  · by_cases hxm : m = x
+    simp [hjm]
+  · by_cases hxm : x = m
     · subst hxm
       simp [hxj]
     · simp [hxj, hxm]
@@ -681,7 +681,7 @@ private theorem sub_single_add_single (α : Fin n →₀ ℕ) {m : Fin n} (hm : 
   ext x
   simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
   have hm_pos : 1 ≤ α m := Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hm)
-  by_cases hxm : m = x
+  by_cases hxm : x = m
   · subst hxm
     simp [Nat.sub_add_cancel hm_pos]
   · simp [hxm]

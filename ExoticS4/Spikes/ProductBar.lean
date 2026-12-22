@@ -130,13 +130,13 @@ theorem pw_mul {T : Type*} [CommRing T] (u v : Tˣ) (g : F₂) : pw (u * v) g = 
   have : pw (u * v) = pw u * pw v := by
     ext i
     fin_cases i <;> simp [pw]
-  rw [this, MonoidHom.mul_apply]
+  rw [this, mul_apply]
 
 theorem pw_one {T : Type*} [CommRing T] (g : F₂) : pw (1 : Tˣ) g = 1 := by
   have : pw (1 : Tˣ) = 1 := by
     ext i
     fin_cases i <;> simp [pw]
-  rw [this, MonoidHom.one_apply]
+  rw [this, one_apply]
 
 theorem pw_map {T T' : Type*} [CommRing T] [CommRing T'] (f : T →+* T') (u : Tˣ) (g : F₂) :
     Units.map f.toMonoidHom (pw u g) = pw (Units.map f.toMonoidHom u) g := by

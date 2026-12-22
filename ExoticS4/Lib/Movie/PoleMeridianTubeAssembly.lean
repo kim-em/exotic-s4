@@ -81,9 +81,9 @@ structure PolygonalLinkPresentation {V : Type*} [NormedAddCommGroup V] [NormedSp
   /-- The projection axis is nonzero. -/
   dir_ne_zero : dir ≠ 0
   /-- The projection along `dir` is globally regular on the polygonal family. -/
-  regular : L.toFamily.IsRegularProjection (Polygon.projAlong ℝ p₀ dir)
+  regular : L.toFamily.IsRegularProjection (TauCeti.projAlong ℝ p₀ dir)
   /-- The projected link has only finitely many double points. -/
-  finite_doublePoints : (L.toFamily.doublePoints (Polygon.projAlong ℝ p₀ dir)).Finite
+  finite_doublePoints : (L.toFamily.doublePoints (TauCeti.projAlong ℝ p₀ dir)).Finite
 
 namespace PolygonalLinkPresentation
 
@@ -103,8 +103,8 @@ theorem support_topology {L : PolygonLink V} {p₀ : V}
     (P : PolygonalLinkPresentation L p₀) :
     IsCompact L.support ∧ Finite (ConnectedComponents L.support) ∧
       IsClosedEmbedding L.realize ∧ range L.realize = L.support ∧
-      L.toFamily.IsRegularProjection (Polygon.projAlong ℝ p₀ P.dir) ∧
-      (L.toFamily.doublePoints (Polygon.projAlong ℝ p₀ P.dir)).Finite :=
+      L.toFamily.IsRegularProjection (TauCeti.projAlong ℝ p₀ P.dir) ∧
+      (L.toFamily.doublePoints (TauCeti.projAlong ℝ p₀ P.dir)).Finite :=
   ⟨L.isCompact_support, L.finite_connectedComponents_support,
     L.isClosedEmbedding_realize, L.range_realize, P.regular, P.finite_doublePoints⟩
 

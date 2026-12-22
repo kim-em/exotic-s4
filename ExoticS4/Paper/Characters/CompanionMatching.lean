@@ -2,7 +2,7 @@ module
 
 public import ExoticS4.Paper.Characters.Recovery
 public import Mathlib.GroupTheory.PresentedGroup
-public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.ConjugacyClasses
+public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Conjugacy.Classes
 
 /-!
 # Matching a torus-knot companion to a prescribed meridian

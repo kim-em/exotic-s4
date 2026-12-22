@@ -13,7 +13,8 @@ public import ExoticS4.Paper.Manifold.GenusTwoPantsEnds
 
 public import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 public import TauCeti.Geometry.Manifold.Instances.Cylinder
-public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
+public import TauCeti.Geometry.Manifold.Diffeomorph.OpenSubset
 
 /-!
 # Planar coordinates on a slit torus with a puncture

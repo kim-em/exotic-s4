@@ -36,7 +36,7 @@ theorem fixedJetWeight_tangentCE_rotation (N w n : ℕ) (x : (fixedJetWeightComp
     let A := jetKernelHopfAlgebra k H N
     let i := rotationWeightInclusion ArcRotation w ≫ fixedArcKernelInclusion k H
     let j := trivialCochainComplexMap (kernelJetPullback k H N)
-    let z : Comodule.Cohomology.cochains k A k n := (pullback.snd i j).f n x
+    let z : Comodule.hochschildCochains k A k n := (pullback.snd i j).f n x
     let β : TangentLie k A [⋀^Fin n]→ₗ[k] TangentScalarModule k A :=
       (hochschildToTangentCE k A).f n z
     let τ := derivationCompLieHom (B := k) (jetKernelRescale k H 2 N)
@@ -45,7 +45,7 @@ theorem fixedJetWeight_tangentCE_rotation (N w n : ℕ) (x : (fixedJetWeightComp
   let A := jetKernelHopfAlgebra k H N
   let i := rotationWeightInclusion ArcRotation w ≫ fixedArcKernelInclusion k H
   let j := trivialCochainComplexMap (kernelJetPullback k H N)
-  let z : Comodule.Cohomology.cochains k A k n := (pullback.snd i j).f n x
+  let z : Comodule.hochschildCochains k A k n := (pullback.snd i j).f n x
   let f := jetKernelRescale k H 2 N
   let β : TangentLie k A [⋀^Fin n]→ₗ[k] TangentScalarModule k A :=
       (hochschildToTangentCE k A).f n z
@@ -56,7 +56,7 @@ theorem fixedJetWeight_tangentCE_rotation (N w n : ℕ) (x : (fixedJetWeightComp
       (fixedJetWeight_rotation k H N w n x)
   have h := hochschildToTangentCE_pullback f n z
   have h' := congrArg (fun ω : TangentLie k A [⋀^Fin n]→ₗ[k] TangentScalarModule k A ↦ ω v) h
-  let F : Comodule.Cohomology.cochains k A k n →ₗ[k]
+  let F : Comodule.hochschildCochains k A k n →ₗ[k]
       TangentLie k A [⋀^Fin n]→ₗ[k] TangentScalarModule k A :=
     ((hochschildToTangentCE k A).f n).hom
   change F (trivialCochainsMap f n z) v = e.symm (e (β (τ ∘ v))) at h'

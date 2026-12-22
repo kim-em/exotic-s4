@@ -543,7 +543,7 @@ theorem exists_vertexChart [T2Space S] {c : C(Circle, S)} (hc : IsEmbedding c) {
     (hU : IsOpen U) (hpU : p ∈ U) : ∃ V : VertexChart (range c) p U,
       (∀ᶠ q in 𝓝[range c] p, (F q).2 = 0) → V.corner = false := by
   obtain ⟨z₀, rfl⟩ := hp
-  obtain ⟨Φ, hpΦ, -, hFΦ⟩ := hF.exists_partialDiffeomorph_eqOn isOpen_univ (mem_univ _)
+  obtain ⟨Φ, hpΦ, -, hFΦ⟩ := hF.exists_partialDiffeomorph_eqOn Filter.univ_mem
   set Ψ := Φ.toOpenPartialHomeomorph with hΨdef
   have hpΨ : c z₀ ∈ Ψ.source := hpΦ
   have hFΨ : EqOn F Ψ Ψ.source := fun z hz ↦ by simpa [Ψ] using hFΦ hz

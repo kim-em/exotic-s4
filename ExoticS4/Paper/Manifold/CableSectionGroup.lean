@@ -216,7 +216,7 @@ theorem cableCover_generate (p : Section) (hc : p ∈ coneSide) (hh : p ∈ hole
       (convex_middleBase.isPathConnected middleBase_nonempty)
   let : PathConnectedSpace ↥((coneSide : Set Section) ∩ holeSide) :=
     middleProduct.symm.pathConnectedSpace
-  apply TauCeti.FundamentalGroup.range_map_subtypeVal_sup_eq_top _ _ _ _ hc hh
+  apply TauCeti.FundamentalGroup.range_map_subtypeVal_sup_eq_top _ _ hc hh
   · rw [coneSide.isOpen.interior_eq, holeSide.isOpen.interior_eq]
     apply Set.eq_univ_of_forall
     intro x
@@ -224,8 +224,6 @@ theorem cableCover_generate (p : Section) (hc : p ∈ coneSide) (hh : p ∈ hole
     · exact Or.inl ⟨sectionOrbit_mem_disk x, hx⟩
     · exact Or.inr ⟨⟨sectionOrbit_mem_disk x, (show (1 : ℝ) < 2 by norm_num).trans_le
         (le_of_not_gt hx)⟩, x.property.2⟩
-  · exact isPathConnected_iff_pathConnectedSpace.mpr inferInstance
-  · exact isPathConnected_iff_pathConnectedSpace.mpr inferInstance
   · exact isPathConnected_iff_pathConnectedSpace.mpr inferInstance
 
 private abbrev fixedRight {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
@@ -450,9 +448,7 @@ theorem cableSection_generate_at (a : holeBase) (ha : a.val.re < 2) (b : Circle)
       a)).trans (Circle.fundamentalGroupMulEquiv (holeDirection a))
   have hq : eq (FundamentalGroup.fromPath (.mk γ)) = Multiplicative.ofAdd 1 := by
     dsimp only [eq, MulEquiv.trans_apply]
-    rw [ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply,
-      HomotopyGroup.pi1MulEquivFundamentalGroup_map, MulEquiv.apply_symm_apply,
-      FundamentalGroup.mapOfEq_rfl]
+    rw [ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply]
     change Circle.fundamentalGroupMulEquiv (conePhase pCone)
       (FundamentalGroup.map conePhase pCone (FundamentalGroup.fromPath (.mk γ))) = _
     rw [TauCeti.FundamentalGroup.map_fromPath, Circle.fundamentalGroupMulEquiv_fromPath, hγ]
@@ -516,10 +512,7 @@ theorem coneSide_class_eq_of_degree {p : coneSide} (γ δ : Path p p)
   apply MulOpposite.op_injective.eq_iff.mpr
   apply (coneSideEquiv.fundamentalGroupMulEquiv p).injective
   rw [ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply,
-    ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply,
-    HomotopyGroup.pi1MulEquivFundamentalGroup_map, MulEquiv.apply_symm_apply,
-    FundamentalGroup.mapOfEq_rfl, HomotopyGroup.pi1MulEquivFundamentalGroup_map,
-    MulEquiv.apply_symm_apply, FundamentalGroup.mapOfEq_rfl]
+    ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply]
   change FundamentalGroup.map conePhase p (FundamentalGroup.fromPath (.mk γ)) =
     FundamentalGroup.map conePhase p (FundamentalGroup.fromPath (.mk δ))
   apply (Circle.fundamentalGroupMulEquiv (conePhase p)).injective

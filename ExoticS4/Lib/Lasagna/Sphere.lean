@@ -106,7 +106,7 @@ theorem Filling.exists_notMem [T2Space W] [ConnectedSpace W] (F : Filling H W o 
     by_contra hj
     push Not at hj
     obtain ⟨j, hj⟩ := hj
-    have := (isPreconnected_closed_iff.1 (isPreconnected_univ (α := W))) _ _ (hclosed i₀) hT
+    have := (isPreconnected_closed_iff.1 (isPreconnected_univ (X := W))) _ _ (hclosed i₀) hT
       (fun x _ => by
         obtain ⟨i, hi⟩ := hcover x
         by_cases h : i = i₀

@@ -140,8 +140,8 @@ def knotCollarDiffeomorph (p : ℕ) (hp : Odd p) :
     refine ⟨(u,EuclideanHalfSpace.normalRay t),Subtype.ext (congrArg (knotBoundaryCollar p hp) ?_)⟩
     refine Prod.ext ?_ ?_
     · rfl
-    apply Subtype.ext
-    exact (EuclideanHalfSpace.normalRay_coe_apply _).trans (max_eq_left t.property)
+    apply NNReal.eq
+    exact (EuclideanHalfSpace.normalRay_coe_apply _).trans (max_eq_left t.coe_nonneg)
 
 @[simp] theorem knotCollarDiffeomorph_apply_coe (p : ℕ) (hp : Odd p)
     (q : (Circle × Circle) × EuclideanHalfSpace 1) :

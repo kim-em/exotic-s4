@@ -35,7 +35,7 @@ def chartQuotient (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X)
 theorem chartQuotient_diag (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X)
     (ψ : PartialDiffeomorph (𝓡 4) (𝓡 4) E4 X ∞) (t : I)
     {y : E4} (hy : y ∈ ψ.source) : chartQuotient Φ ψ (t, t) y = y := by
-  simpa only [chartQuotient, Φ.apply_symm_apply_mk, PartialDiffeomorph.symm] using ψ.left_inv hy
+  simpa only [chartQuotient, Φ.apply_mk_symm_apply, PartialDiffeomorph.symm] using ψ.left_inv hy
 
 /-- Joint smoothness holds whenever the original and moved points are in the chart. -/
 theorem contMDiffAt_chartQuotient (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X)
@@ -76,7 +76,7 @@ theorem eventually_chartSmall_diag (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X)
     (t : I) {y : E4} (hy : y ∈ ψ.source) :
     ∀ᶠ q in 𝓝 ((t, t), y), ChartSmall Φ ψ ε q := by
   have himage : Φ (t, Φ.symm (t, ψ y)) ∈ ψ.target := by
-    simpa only [Φ.apply_symm_apply_mk] using ψ.map_source hy
+    simpa only [Φ.apply_mk_symm_apply] using ψ.map_source hy
   have hmove : ContinuousAt
       (fun q : (I × I) × E4 => Φ (q.1.2, Φ.symm (q.1.1, ψ q.2))) ((t, t), y) :=
     (continuous_time_quotient Φ).continuousAt.comp

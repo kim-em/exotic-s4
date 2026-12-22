@@ -6,7 +6,7 @@ import all ExoticS4.Paper.Manifold.ProductBarThetaCorners
 import all ExoticS4.Paper.Manifold.ProductBarThetaOuter
 import all ExoticS4.Paper.Manifold.ProductBarThetaBand
 import all ExoticS4.Paper.Manifold.ProductBarCore
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!

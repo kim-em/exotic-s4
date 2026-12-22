@@ -76,7 +76,7 @@ theorem exists_time_subdivision {R : Set (I × I)} (hR : IsOpen R)
     (hdiag : ∀ t, (t, t) ∈ R) :
     ∃ (N : ℕ) (τ : ℕ → I), 0 < N ∧ τ 0 = 0 ∧ Monotone τ ∧ τ N = 1 ∧
       ∀ n, ∀ s ∈ Icc (τ n) (τ (n + 1)), (τ n, s) ∈ R := by
-  have hU : R ∈ 𝓤 I := nhdsSet_diagonal_eq_uniformity (α := I) ▸
+  have hU : R ∈ 𝓤 I := nhdsSet_diagonal_eq_uniformity (X := I) ▸
     hR.mem_nhdsSet.mpr (fun ⟨a, b⟩ hp => by simpa only [← (show a = b from hp)] using hdiag a)
   obtain ⟨δ, hδ, hδR⟩ := Metric.mem_uniformity_dist.mp hU
   obtain ⟨N, hN⟩ := Set.Icc.addNSMul_eq_right zero_le_one (half_pos hδ)
@@ -115,7 +115,7 @@ theorem exists_time_subdivision_small (Φ : TauCeti.Diffeotopy (𝓡 4) ∞ X)
       ∀ n, ∀ t, ∀ x ∈ K, (timeIncrement Φ (τ n) (τ (n + 1)) (t, x), x) ∈ U := by
   obtain ⟨N, τ, hN, hzero, hmono, hone, hsmall⟩ := exists_time_subdivision_uniform hK
     (hU.preimage ((continuous_time_quotient Φ).prodMk continuous_snd))
-    (fun t x hx => by simpa only [mem_preimage, Φ.apply_symm_apply_mk] using hdiag x hx)
+    (fun t x hx => by simpa only [mem_preimage, Φ.apply_mk_symm_apply] using hdiag x hx)
   refine ⟨N, τ, hN, hzero, hmono, hone,
     (timeComposite_final Φ τ hzero N).trans
       ((congrArg Φ.timeSlice hone).trans Φ.final_def.symm), ?_⟩

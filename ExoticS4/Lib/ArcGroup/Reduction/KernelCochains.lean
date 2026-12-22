@@ -24,10 +24,10 @@ isomorphism:
    `Amitsur.differential A k n` with `Standard.augLinear k A k (n + 1)`.
 2. `kernelCochainComplex`: for any split coordinate Hopf morphism `f : D ⟶ B`,
    `s : B ⟶ D` (`f ≫ s = 𝟙 D`), the Hochschild differential
-   `Comodule.Cohomology.d k (SplitKernel.kernel f) k n` is `D`-equivariant for
+   `Comodule.hochschildDifferential k (SplitKernel.kernel f) k n` is `D`-equivariant for
    the diagonal conjugation coaction, assembling into a cochain complex in
    `ComoduleCat k D` whose underlying `ModuleCat k` complex is isomorphic to
-   `Comodule.Cohomology.cochainComplex k (SplitKernel.kernel f) k`.
+   `Comodule.hochschildComplex k (SplitKernel.kernel f) k`.
 3. `fixedHomogeneousIso`: `termInducedIso` followed by degree-zero Shapiro
    (`inducedFixedIso`) commutes with the differentials, giving an isomorphism of
    cochain complexes between `fixedComplex k B (Homogeneous.complex ...)` and
@@ -61,18 +61,18 @@ variable (k A : Type u) [Field k] [CommRing A] [HopfAlgebra k A]
 
 attribute [local instance] Comodule.trivial
 
-/-- Left-associated homogeneous differential on `Cohomology.cochains k A k (n + 1)`
+/-- Left-associated homogeneous differential on `hochschildCochains k A k (n + 1)`
 obtained by transporting `Amitsur.differential A k n` across `revEquiv`. -/
 def leftHomogeneousDiff : (n : ℕ) →
-    Comodule.Cohomology.cochains k A k (n + 1) →ₗ[k]
-      Comodule.Cohomology.cochains k A k (n + 2)
+    Comodule.hochschildCochains k A k (n + 1) →ₗ[k]
+      Comodule.hochschildCochains k A k (n + 2)
   | 0 =>
     ((TensorProduct.mk k k A).flip 1).rTensor A -
-      (TensorProduct.mk k (Comodule.Cohomology.cochains k A k 1) A).flip 1
+      (TensorProduct.mk k (Comodule.hochschildCochains k A k 1) A).flip 1
   | n + 1 =>
     (leftHomogeneousDiff n).rTensor A +
       (-1 : k) ^ (n + 2) •
-        (TensorProduct.mk k (Comodule.Cohomology.cochains k A k (n + 2)) A).flip 1
+        (TensorProduct.mk k (Comodule.hochschildCochains k A k (n + 2)) A).flip 1
 
 /-- Signed tensor reversal intertwines `Amitsur.differential` with `leftHomogeneousDiff`. -/
 theorem revEquiv_comp_differential (n : ℕ) :
@@ -183,21 +183,21 @@ theorem stepShear_comp_cofreeCoact_rTensor (X : Type u) [AddCommGroup X] [Module
 
 /-- `stepShear` commutes with `(Standard.augLinear k A k (m + 1)).rTensor A` in every degree. -/
 theorem stepShear_comp_augLinear_succ_rTensor (m : ℕ) :
-    stepShear k A (Comodule.Cohomology.cochains k A k (m + 1)) ∘ₗ
+    stepShear k A (Comodule.hochschildCochains k A k (m + 1)) ∘ₗ
         (Standard.augLinear k A k (m + 1)).rTensor A =
       (Standard.augLinear k A k (m + 1)).rTensor A ∘ₗ
-        stepShear k A (Comodule.Cohomology.cochains k A k m) := by
+        stepShear k A (Comodule.hochschildCochains k A k m) := by
   dsimp only [Standard.augLinear]
   rw [LinearMap.rTensor_add, LinearMap.rTensor_smul, LinearMap.comp_add, LinearMap.add_comp,
     LinearMap.comp_smul, LinearMap.smul_comp,
     stepShear_comp_rTensor_rTensor k A (Standard.augLinear k A k m),
-    stepShear_comp_cofreeCoact_rTensor k A (Comodule.Cohomology.cochains k A k m)]
+    stepShear_comp_cofreeCoact_rTensor k A (Comodule.hochschildCochains k A k m)]
 
 /-- Evaluating `shearEquiv (n + 1)` on `u ⊗ 1` gives `cofreeCoact (shearEquiv n u)`. -/
 theorem shearEquiv_succ_tmul_one (n : ℕ)
-    (u : Comodule.Cohomology.cochains k A k (n + 1)) :
+    (u : Comodule.hochschildCochains k A k (n + 1)) :
     shearEquiv k A (n + 1) (u ⊗ₜ[k] (1 : A)) =
-      Comodule.cofreeCoact k A (Comodule.Cohomology.cochains k A k n) (shearEquiv k A n u) := by
+      Comodule.cofreeCoact k A (Comodule.hochschildCochains k A k n) (shearEquiv k A n u) := by
   rw [shearEquiv_succ_tmul]
   generalize shearEquiv k A n u = w
   induction w with
@@ -245,10 +245,10 @@ theorem shearEquiv_comp_leftHomogeneousDiff (n : ℕ) :
       shearEquiv_succ_tmul_one]
     have hstep : shearEquiv k A (n + 2) (leftHomogeneousDiff k A n u ⊗ₜ[k] a) =
         (Standard.augLinear k A k (n + 1)).rTensor A (shearEquiv k A (n + 1) (u ⊗ₜ[k] a)) := by
-      change stepShear k A (Comodule.Cohomology.cochains k A k (n + 1))
+      change stepShear k A (Comodule.hochschildCochains k A k (n + 1))
           (shearEquiv k A (n + 1) (leftHomogeneousDiff k A n u) ⊗ₜ[k] a) =
         (Standard.augLinear k A k (n + 1)).rTensor A
-          (stepShear k A (Comodule.Cohomology.cochains k A k n) (shearEquiv k A n u ⊗ₜ[k] a))
+          (stepShear k A (Comodule.hochschildCochains k A k n) (shearEquiv k A n u ⊗ₜ[k] a))
       rw [hu]
       exact LinearMap.congr_fun (stepShear_comp_augLinear_succ_rTensor k A n)
         (shearEquiv k A n u ⊗ₜ[k] a)
@@ -374,7 +374,7 @@ theorem shearedHomogeneousDiff_toLinearMap (n : ℕ) :
   rw [hd]
   exact hz
 
-/-- The inhomogeneous Hochschild differential `Comodule.Cohomology.d k (SplitKernel.kernel f) k n`
+/-- The inhomogeneous Hochschild differential `Comodule.hochschildDifferential k (SplitKernel.kernel f) k n`
 is a morphism of `D`-comodules under the conjugation coaction. -/
 def kernelCochainDiff (n : ℕ) :
     kernelCochainTerm f s hs n ⟶ kernelCochainTerm f s hs (n + 1) := by
@@ -384,14 +384,14 @@ def kernelCochainDiff (n : ℕ) :
       (ComoduleCat.corestrict s.hom.toCoalgHom).map (shearedHomogeneousDiff f s hs n) ≫
         evalKernelCatHom f s hs (kernelCochainTerm f s hs (n + 1))
   refine
-    { toLinearMap := Comodule.Cohomology.d k (SplitKernel.kernel f) k n
+    { toLinearMap := Comodule.hochschildDifferential k (SplitKernel.kernel f) k n
       map_coact := ?_ }
   have hlin : (compositeD : Comodule.Hom k D _ _).toLinearMap =
-      Comodule.Cohomology.d k (SplitKernel.kernel f) k n := by
+      Comodule.hochschildDifferential k (SplitKernel.kernel f) k n := by
     apply LinearMap.ext
     intro x
     change Comodule.cofreeCounit k (SplitKernel.kernel f)
-        (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k (n + 1))
+        (Comodule.hochschildCochains k (SplitKernel.kernel f) k (n + 1))
         ((shearedHomogeneousDiff f s hs n : Comodule.Hom k B _ _).toLinearMap
           (x ⊗ₜ[k] (1 : SplitKernel.kernel f))) = _
     rw [shearedHomogeneousDiff_toLinearMap, Standard.augLinear_succ_tmul_one]
@@ -404,7 +404,7 @@ def kernelCochainDiff (n : ℕ) :
 theorem kernelCochainDiff_toLinearMap (n : ℕ) :
     letI : Comodule k (SplitKernel.kernel f) k := Comodule.trivial
     (kernelCochainDiff f s hs n : Comodule.Hom k D _ _).toLinearMap =
-      Comodule.Cohomology.d k (SplitKernel.kernel f) k n :=
+      Comodule.hochschildDifferential k (SplitKernel.kernel f) k n :=
   rfl
 
 /-- Successive `D`-equivariant Hochschild differentials compose to zero. -/
@@ -415,7 +415,7 @@ theorem kernelCochainDiff_comp (n : ℕ) :
   change ((kernelCochainDiff f s hs (n + 1) : Comodule.Hom k D _ _).comp
     (kernelCochainDiff f s hs n)).toLinearMap = 0
   rw [Comodule.Hom.comp_toLinearMap, kernelCochainDiff_toLinearMap, kernelCochainDiff_toLinearMap]
-  exact Comodule.Cohomology.d_comp_d k (SplitKernel.kernel f) k n
+  exact Comodule.hochschildDifferential_comp_hochschildDifferential k (SplitKernel.kernel f) k n
 
 /-- The Hochschild cochain complex of `SplitKernel.kernel f` with trivial coefficients,
 viewed as a cochain complex in `ComoduleCat k D` under conjugation. -/
@@ -430,22 +430,22 @@ theorem kernelCochainComplex_d (n : ℕ) :
   CochainComplex.of_d _ _ n
 
 /-- Forgetting the `D`-coaction on `kernelCochainComplex` recovers the actual
-Hochschild complex `Comodule.Cohomology.cochainComplex k (SplitKernel.kernel f) k`. -/
+Hochschild complex `Comodule.hochschildComplex k (SplitKernel.kernel f) k`. -/
 def forgetKernelCochainComplexIso :
     letI : Comodule k (SplitKernel.kernel f) k := Comodule.trivial
     (((forget₂ (ComoduleCat.{u, u, u} k D) (ModuleCat.{u} k)).mapHomologicalComplex
       (ComplexShape.up ℕ)).obj (kernelCochainComplex f s hs)) ≅
-      Comodule.Cohomology.cochainComplex k (SplitKernel.kernel f) k := by
+      Comodule.hochschildComplex k (SplitKernel.kernel f) k := by
   letI : Comodule k (SplitKernel.kernel f) k := Comodule.trivial
   exact HomologicalComplex.Hom.isoOfComponents
     (fun n => LinearEquiv.toModuleIso (LinearEquiv.refl k
-      (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n)))
+      (Comodule.hochschildCochains k (SplitKernel.kernel f) k n)))
     (by
       rintro n _ rfl
       apply ModuleCat.hom_ext
       ext x
       dsimp only [Functor.mapHomologicalComplex_obj_d]
-      rw [kernelCochainComplex_d, Comodule.Cohomology.cochainComplex_d_succ]
+      rw [kernelCochainComplex_d, Comodule.hochschildComplex_d]
       rfl)
 
 /-- Degree-`n` module isomorphism on `fixedFunctor` objects between fixed vectors of
@@ -476,7 +476,7 @@ theorem fixedHomogeneousTermIsoAux_inv_val (n : ℕ)
   rw [Comodule.Hom.fixedMap_apply]
   change (termShearEquiv k (SplitKernel.kernel f) n).symm
     ((splitInducedLinearEquiv f s hs
-      (Comodule.Cohomology.cochains k (SplitKernel.kernel f) k n)).symm
+      (Comodule.hochschildCochains k (SplitKernel.kernel f) k n)).symm
         ⟨c.val ⊗ₜ[k] (1 : B), _⟩) = _
   rw [splitInducedLinearEquiv_symm_apply, LinearMap.lTensor_tmul]
   have hq1 : (quotientMap f).hom.toLinearMap (1 : B) = (1 : SplitKernel.kernel f) :=
@@ -523,7 +523,7 @@ def fixedHomogeneousIso :
     let _ := Homogeneous.termCoaction k B (SplitKernel.kernel f) n
     let _ := Homogeneous.termCoaction k B (SplitKernel.kernel f) (n + 1)
     change (termShearEquiv k (SplitKernel.kernel f) (n + 1)).symm
-        (Comodule.Cohomology.d k (SplitKernel.kernel f) k n c.val ⊗ₜ[k]
+        (Comodule.hochschildDifferential k (SplitKernel.kernel f) k n c.val ⊗ₜ[k]
           (1 : SplitKernel.kernel f)) =
       (Homogeneous.differential k B (SplitKernel.kernel f)
         (splitKernel_coact_one f s hs) n).toLinearMap
@@ -550,7 +550,7 @@ with trivial coefficients is homotopy equivalent to
 def splitStepAHomotopyEquiv (hD : Coalgebra.IsLinearlyReductive.{u, u, u} k D) :
     letI : Comodule k B k := Comodule.trivial
     HomotopyEquiv
-      (Comodule.Cohomology.cochainComplex k B k)
+      (Comodule.hochschildComplex k B k)
       (fixedComplex k D (kernelCochainComplex f s hs)) :=
   letI : Comodule k B k := Comodule.trivial
   letI := SplitKernel.comoduleAlgebra f s hs
@@ -594,7 +594,7 @@ def forgetArcKernelCochainComplexIso :
     letI : Comodule k (arcKernelHopfAlgebra k H) k := Comodule.trivial
     (((forget₂ (ComoduleCat.{u, u, u} k H) (ModuleCat.{u} k)).mapHomologicalComplex
       (ComplexShape.up ℕ)).obj (arcKernelCochainComplex k H)) ≅
-      Comodule.Cohomology.cochainComplex k (arcKernelHopfAlgebra k H) k :=
+      Comodule.hochschildComplex k (arcKernelHopfAlgebra k H) k :=
   forgetKernelCochainComplexIso (arcEvaluationHom k H) (constantArcHom k H) (arcSplitting k H)
 
 /-- The arc-group-fixed homogeneous complex on powers of `K₁` is isomorphic (with
@@ -613,7 +613,7 @@ subcomplex of the Hochschild cochain complex of `O(K₁)`. -/
 def arcStepAHomotopyEquiv (hH : Coalgebra.IsLinearlyReductive.{u, u, u} k H) :
     letI : Comodule k (HopfAlgebra.positiveLoopHopfAlgebra k H) k := Comodule.trivial
     HomotopyEquiv
-      (Comodule.Cohomology.cochainComplex k (HopfAlgebra.positiveLoopHopfAlgebra k H) k)
+      (Comodule.hochschildComplex k (HopfAlgebra.positiveLoopHopfAlgebra k H) k)
       (fixedComplex k H (arcKernelCochainComplex k H)) :=
   splitStepAHomotopyEquiv (arcEvaluationHom k H) (constantArcHom k H) (arcSplitting k H) hH
 
@@ -637,7 +637,7 @@ def arcStepACohomologyIso (hH : Coalgebra.IsLinearlyReductive.{u, u, u} k H) (n 
 def sl2ArcStepAHomotopyEquiv [CharZero k] :
     letI : Comodule k (ArcGroup.SL2Arc k) k := Comodule.trivial
     HomotopyEquiv
-      (Comodule.Cohomology.cochainComplex k (ArcGroup.SL2Arc k) k)
+      (Comodule.hochschildComplex k (ArcGroup.SL2Arc k) k)
       (fixedComplex k (SpecialLinear.coordinateHopfAlgebra k 2)
         (arcKernelCochainComplex k (SpecialLinear.coordinateHopfAlgebra k 2))) :=
   arcStepAHomotopyEquiv k (SpecialLinear.coordinateHopfAlgebra k 2)
@@ -657,7 +657,7 @@ def sl2ArcStepACohomologyIso [CharZero k] (n : ℕ) :
 def pgl2ArcStepAHomotopyEquiv [CharZero k] :
     letI : Comodule k (ArcGroup.PGL2Arc k) k := Comodule.trivial
     HomotopyEquiv
-      (Comodule.Cohomology.cochainComplex k (ArcGroup.PGL2Arc k) k)
+      (Comodule.hochschildComplex k (ArcGroup.PGL2Arc k) k)
       (fixedComplex k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k)
         (arcKernelCochainComplex k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k))) :=
   arcStepAHomotopyEquiv k (ProjectiveGeneralLinear.coordinateHopfAlgebra 2 k)

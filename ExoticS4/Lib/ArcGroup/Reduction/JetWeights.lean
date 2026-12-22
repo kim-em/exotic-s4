@@ -175,7 +175,7 @@ theorem kernelJetCochainRange_monotone (n : ℕ) :
 injectivity and compatibility of the maps, this realizes the cochain complex
 as the filtered union of its finite stages. -/
 theorem kernelCochain_exists_jetLift [Algebra.FormallySmooth k H]
-    (n : ℕ) (x : cochains k K k n) :
+    (n : ℕ) (x : TauCeti.Comodule.hochschildCochains k K k n) :
     ∃ N, x ∈ LinearMap.range (trivialCochainsMap (kernelJetPullback k H N) n) := by
   apply (Submodule.mem_iSup_of_directed _
     (kernelJetCochainRange_monotone k H n).directed_le).mp

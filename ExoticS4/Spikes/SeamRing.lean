@@ -257,7 +257,7 @@ theorem mem_seamIdeal_of_toSlots_eq_zero [Finite ι]
     rw [map_sum] at h
     rw [h, map_sum]
     exact Finset.sum_congr rfl fun γ _ => mk_monomial_red R inc γ _
-  have hφ : ∀ δ, ∑ γ ∈ p.support, (if wt inc γ = wt inc δ then p.coeff γ else 0) = 0 := by
+  have hφ : ∀ δ, ∑ γ ∈ p.support, (if wt inc δ = wt inc γ then p.coeff γ else 0) = 0 := by
     intro δ
     have h := congrArg (fun r => (toSlots R inc r).coeff (wt inc δ)) p.as_sum
     rw [hp, map_sum, MvPolynomial.coeff_sum] at h
@@ -271,10 +271,10 @@ theorem mem_seamIdeal_of_toSlots_eq_zero [Finite ι]
     by_cases hδ : ∃ γ ∈ p.support, red inc γ = δ
     · obtain ⟨γ₀, _, rfl⟩ := hδ
       refine (Finset.sum_congr rfl fun γ _ => ?_).trans (hφ (red inc γ₀))
-      refine if_congr ⟨fun h => by rw [← wt_red, h], fun h => ?_⟩ rfl rfl
+      refine if_congr ⟨fun h => by rw [h, wt_red], fun h => ?_⟩ rfl rfl
       exact eq_of_wt_eq inc hind _ _ (fun i => Nat.mod_lt _ two_pos)
-        (fun i => Nat.mod_lt _ two_pos) (by rw [wt_red, h])
-    · exact Finset.sum_eq_zero fun γ hγ => ite_eq_right fun h => hδ ⟨γ, hγ, h⟩
+        (fun i => Nat.mod_lt _ two_pos) (by rw [h, wt_red])
+    · exact Finset.sum_eq_zero fun γ hγ => ite_eq_right fun h => hδ ⟨γ, hγ, h.symm⟩
   rw [← Ideal.Quotient.eq_zero_iff_mem, hpq, hq0, map_zero]
 
 /-- **The presented ring embeds in the polynomial ring on square roots of the slot

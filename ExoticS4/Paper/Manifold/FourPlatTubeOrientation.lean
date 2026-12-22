@@ -63,8 +63,15 @@ private theorem sphereGerm_volume_ne_zero (G : V → CompanionSphere) (x : V)
   have ho (u) : ⟪g x, L u⟫ = 0 :=
     IsLocalExtr.inner_fderiv_eq_zero (ψ := g) (w := x)
       (isLocalExtr_const.congr (.of_forall fun y ↦ (norm_eq_of_mem_sphere (G y)).symm)) _
-  exact Orientation.volumeForm_apply_ne_zero_iff.2 (hf.finCons_of_inner_eq_zero
-    (ne_zero_of_mem_unit_sphere _) fun j ↦ by fin_cases j <;> exact ho _)
+  refine Orientation.volumeForm_apply_ne_zero_iff.2
+    (linearIndependent_finCons.2 ⟨hf, fun hx ↦ ?_⟩)
+  have h0 : ⟪(g x : E), (g x : E)⟫ = 0 := by
+    refine Submodule.span_induction (p := fun y _ ↦ ⟪(g x : E), y⟫ = 0) ?_ (by simp)
+      (fun _ _ _ _ h₁ h₂ ↦ by rw [inner_add_right, h₁, h₂, add_zero])
+      (fun a _ _ h ↦ by rw [real_inner_smul_right, h, mul_zero]) hx
+    rintro _ ⟨j, rfl⟩
+    fin_cases j <;> exact ho _
+  exact ne_zero_of_mem_unit_sphere _ (inner_self_eq_zero.1 h0)
 
 /-- The three chart derivatives form a tangent frame at every plotted point
 of the coordinates used for X Figure 4, lines 947–961. -/

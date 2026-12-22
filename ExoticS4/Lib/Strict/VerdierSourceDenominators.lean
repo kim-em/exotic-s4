@@ -26,7 +26,8 @@ private theorem source_power_factor (u : End A) (v : End B) (n : ℕ) (x : A ⟶
   match n with
   | 0 => ⟨0, by simpa using h⟩
   | n + 1 =>
-    let ⟨y, hy⟩ := source_power_factor u v n (endDifference u v x) h
+    let ⟨y, hy⟩ := source_power_factor u v n (endDifference u v x)
+      (Function.iterate_succ_apply _ n x ▸ h)
     have eqn : ((u ^ n).asHom ≫ x) ≫ v.asHom - (u ^ (n + 1)).asHom ≫ x = y ≫ v.asHom := by
       simpa only [endDifference, comp_sub, pow_succ', End.mul_asHom, assoc] using hy
     ⟨(u ^ n).asHom ≫ x - y, by rw [sub_comp, ← eqn, sub_sub_cancel]⟩
@@ -38,7 +39,8 @@ private theorem source_power_kills (u : End A) (v : End B) (n : ℕ) (x : A ⟶ 
   | 0 => by simpa using h
   | n + 1 =>
     have hδ : endDifference u v x = -(u.asHom ≫ x) := by simp [endDifference, hx]
-    have ih := source_power_kills u v n (endDifference u v x) h (by simp [hδ, assoc, hx])
+    have ih := source_power_kills u v n (endDifference u v x)
+      (Function.iterate_succ_apply _ n x ▸ h) (by simp [hδ, assoc, hx])
     by simpa [hδ, pow_succ', assoc] using ih
 
 /-- For a finite product of target tests, a source product clears a

@@ -91,7 +91,7 @@ variable (hH : Coalgebra.IsLinearlyReductive.{0, 0, 0} k H)
 attribute [local instance] Comodule.trivial
 
 local notation "K" => arcKernelHopfAlgebra k H
-local notation "A" => Comodule.Cohomology.cochainComplex k K k
+local notation "A" => Comodule.hochschildComplex k K k
 local notation "E" => arcKernelCochainComplex k H
 local notation "F" => fixedComplex k H E
 
@@ -114,10 +114,10 @@ def arcReynoldsProjection : A ⟶ F :=
     symm
     dsimp only [fixedComplex, Functor.mapHomologicalComplex_obj_d, fixedFunctor,
       ModuleCat.hom_comp, ModuleCat.hom_ofHom]
-    rw [Comodule.Cohomology.cochainComplex_d_succ]
+    rw [Comodule.hochschildComplex_d]
     erw [ModuleCat.hom_comp, ModuleCat.hom_comp]
     change Comodule.Hom.fixedMap ((E).d n (n + 1)) ∘ₗ arcReynoldsTerm k H hH n =
-      arcReynoldsTerm k H hH (n + 1) ∘ₗ Comodule.Cohomology.d k K k n
+      arcReynoldsTerm k H hH (n + 1) ∘ₗ Comodule.hochschildDifferential k K k n
     rw [arcKernelCochainComplex_d] at hf ⊢
     exact hf)
 
@@ -151,7 +151,7 @@ local notation "jetPullback" N => trivialCochainComplexMap (kernelJetPullback k 
 
 /-- Pull back to arcs, average, select the weight, and descend to the finite kernel. -/
 def finiteJetWeightRetraction (N w : ℕ) (hw : w ≤ N) :
-    Comodule.Cohomology.cochainComplex k (jetKernelHopfAlgebra k H N) k ⟶
+    Comodule.hochschildComplex k (jetKernelHopfAlgebra k H N) k ⟶
       fixedJetWeightComplex k H N w :=
   (jetPullback N) ≫ arcReynoldsProjection k H hH ≫
     rotationWeightProjection rotation (fixedArcKernelRotationWeights_span k H hH) w ≫
@@ -173,7 +173,7 @@ include hH in
 positive-degree vanishing on the finite invariant weight summand. -/
 theorem isZero_finiteJetWeight_homology_of_comparison (N w m : ℕ) (hw : w ≤ N)
     {D : CochainComplex (ModuleCat k) ℕ}
-    (f : Comodule.Cohomology.cochainComplex k (jetKernelHopfAlgebra k H N) k ⟶ D)
+    (f : Comodule.hochschildComplex k (jetKernelHopfAlgebra k H N) k ⟶ D)
     [QuasiIsoAt f m]
     (g : fixedJetWeightComplex k H N w ⟶ jetWeightRelativeComplex k (N + 1) w)
     (j : jetWeightRelativeComplex k (N + 1) w ⟶ D)
@@ -202,7 +202,7 @@ commutes with the inclusion to absolute cochains, and compares degree zero. -/
 theorem quasiIso_finiteJetWeight_of_comparison
     (hred : Coalgebra.IsLinearlyReductive.{0, 0, 0} k H) (N w : ℕ) (hw : w ≤ N)
     {D : CochainComplex (ModuleCat k) ℕ}
-    (f : Comodule.Cohomology.cochainComplex k (jetKernelHopfAlgebra k H N) k ⟶ D)
+    (f : Comodule.hochschildComplex k (jetKernelHopfAlgebra k H N) k ⟶ D)
     [QuasiIso f]
     (g : fixedJetWeightComplex k H N w ⟶ jetWeightRelativeComplex k (N + 1) w)
     (j : jetWeightRelativeComplex k (N + 1) w ⟶ D)

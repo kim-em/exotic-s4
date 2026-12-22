@@ -150,7 +150,7 @@ theorem toBar_exterior (x : Block) (hs : 0 ≤ normal x) :
       ((angle x, Circle.exp (height x - 1/2)), ⟨normal x,hs⟩)) := by
   simp only [toBar,hs,ite_true,exteriorMap]
   exact congrArg (fromExterior p hp) (congrArg (knotBoundaryCollar p hp)
-    (Prod.ext rfl (Subtype.ext (Real.coe_toNNReal _ hs))))
+    (Prod.ext rfl (NNReal.eq (Real.coe_toNNReal _ hs))))
 
 /-- Restriction to the native radial pants at the given longitude height. -/
 theorem toBar_pants (x : Block) (hs : normal x ≤ 0) (ht : height x ∈ Icc 0 1) :
@@ -220,7 +220,8 @@ private theorem pantsOpen_isOpen : IsOpen pantsOpen :=
 
 private theorem tubeOpen_isOpen : IsOpen tubeOpen :=
   (((Circle.isCoveringMap_exp.isLocalHomeomorph.isOpenMap _ isOpen_Ioo).preimage
-    (continuous_snd.comp continuous_fst))).inter (isOpen_lt (continuous_subtypeVal.comp continuous_snd) continuous_const)
+    (continuous_snd.comp continuous_fst))).inter
+      (isOpen_lt (NNReal.continuous_coe.comp continuous_snd) continuous_const)
 
 /-- An open subspace of the physical bar whose closure fits inside the compact block.
 The two excluded sets are the closed polar cuts in the native parts. -/
@@ -279,7 +280,7 @@ private theorem tubeOpen_mem_range {x : (Circle × Circle) × ℝ≥0} (hx : x �
   simp only [toBar, hs,ite_true,exteriorMap]
   apply congrArg (fromExterior p hp)
   apply congrArg (knotBoundaryCollar p hp)
-  refine Prod.ext (Prod.ext rfl ?_) (Subtype.ext (Real.coe_toNNReal _ hs))
+  refine Prod.ext (Prod.ext rfl ?_) (NNReal.eq (Real.coe_toNNReal _ hs))
   change Circle.exp (v + 1/2 - 1/2) = _
   simpa using he
 
@@ -473,7 +474,7 @@ theorem toBar_mem_pants_iff (x : Block) :
     · obtain ⟨y,hy⟩ := hx
       rw [toBar_exterior p hp x hn] at hy
       obtain ⟨u,-,hu,hs⟩ := (pants_eq_fromCollar_iff p hp _ _ _).mp hy
-      have hs' : normal x = 0 := congrArg Subtype.val hs
+      have hs' : normal x = 0 := congrArg NNReal.toReal hs
       have ha := congrArg (fun w : Circle × Circle ↦ Complex.arg (w.2 : ℂ)) hu
       change Complex.arg (Circle.exp ((u.2 : ℝ) - 1 / 2) : ℂ) =
         Complex.arg (Circle.exp (height x - 1 / 2) : ℂ) at ha
@@ -626,7 +627,7 @@ private theorem modelMap_embedding (upper : Bool) : IsEmbedding (modelMap upper)
   have hc : Continuous (fun x : Block ↦ plane upper (normal x,height x)) :=
     (plane upper).continuous.comp (normal_cont.prodMk height_cont)
   have he : Continuous (modelMap upper) :=
-    angle_cont.prodMk ((continuous_fst.comp hc).prodMk ((continuous_snd.comp hc).subtype_mk _))
+    angle_cont.prodMk ((continuous_fst.comp hc).prodMk ((continuous_snd.comp hc).nonnegMk _))
   apply (he.isClosedEmbedding ?_).isEmbedding
   intro x y heq
   have e := congrArg (fun q : Model ↦ (q.2.1,(q.2.2 : ℝ))) heq
@@ -641,7 +642,7 @@ private def modelPatch (upper : Bool) : Set Model :=
 
 private theorem modelPatch_open (upper : Bool) : IsOpen (modelPatch upper) := by
   have hs : Continuous (signed upper) := (plane upper).symm.continuous.comp
-    ((continuous_fst.comp continuous_snd).prodMk (continuous_subtypeVal.comp (continuous_snd.comp continuous_snd)))
+    ((continuous_fst.comp continuous_snd).prodMk (NNReal.continuous_coe.comp (continuous_snd.comp continuous_snd)))
   exact (isOpen_lt (continuous_fst.comp hs).abs continuous_const).inter
     (isOpen_lt ((reflect_cont upper).comp (continuous_snd.comp hs)).abs continuous_const)
 
@@ -659,7 +660,7 @@ private theorem modelPatch_subset_range (upper : Bool) : modelPatch upper ⊆ ra
   let b : Block := ⟨(q.1,⟨z.1,hs.1.le,hs.2.le⟩,⟨z.2,hheight⟩),hcorner⟩
   have h₁ : (plane upper z).1 = q.2.1 := congrArg Prod.fst hplane
   have h₂ : (plane upper z).2 = (q.2.2 : ℝ) := congrArg Prod.snd hplane
-  exact ⟨b,Prod.ext rfl (Prod.ext h₁ (Subtype.ext h₂))⟩
+  exact ⟨b,Prod.ext rfl (Prod.ext h₁ (NNReal.eq h₂))⟩
 
 /-- Height of the lower or upper end of the compact longitude strip. -/
 def endpointHeight (upper : Bool) : I := if upper then 1 else 0
@@ -681,9 +682,10 @@ private theorem center_toBar (upper : Bool) (θ : Circle) :
 
 private theorem center_model (upper : Bool) (θ : Circle) :
     modelMap upper (center upper θ) = (θ,0,0) := by
-  refine Prod.ext rfl (Prod.ext ?_ (Subtype.ext ?_)) <;>
+  refine Prod.ext rfl (Prod.ext ?_ (NNReal.eq ?_)) <;>
     cases upper <;> norm_num [modelMap,center,normal,height,plane,diagonal,reflect,
       endpointHeight,AnnulusCorner.chart,AnnulusCorner.flat]
+  all_goals rfl
 
 private theorem center_model_mem (upper : Bool) (θ : Circle) :
     modelMap upper (center upper θ) ∈ modelPatch upper := by

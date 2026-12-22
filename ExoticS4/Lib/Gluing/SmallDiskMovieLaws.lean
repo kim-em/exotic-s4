@@ -102,7 +102,7 @@ theorem Isotopic.symm {source target : FramedLink} {S T : SphericalCobordism sou
     (h : S.Isotopic T) : T.Isotopic S := by
   obtain ⟨Φ, e, ⟨a, b, ha, hb, hcol⟩, ⟨K, hK, hfix⟩, htag, hchart, hcar, hframe⟩ := h
   have hsymm_fix (t : unitInterval) (y : E4) (hy : Φ (t, y) = y) : Φ.symm (t, y) = y :=
-    (congrArg (fun z => Φ.symm (t, z)) hy).symm.trans (Φ.symm_apply_apply_mk t y)
+    (congrArg (fun z => Φ.symm (t, z)) hy).symm.trans (Φ.symm_apply_mk_apply t y)
   refine ⟨Φ.symm, e.symm, ⟨a, b, ha, hb, fun t y hy => hsymm_fix t y (hcol t y hy)⟩,
     ⟨K, hK, fun t y hy => hsymm_fix t y (hfix t y hy)⟩, fun i => ?_, fun i => ?_, ?_, ?_⟩
   · simpa only [Equiv.apply_symm_apply] using (htag (e.symm i)).symm
@@ -1331,7 +1331,7 @@ theorem BallFilling.exists_isotopicAlong_supported_in_unitBall {H : FramedLink �
     have hyb' : b' < ‖y‖ := lt_of_not_ge fun h => hy (mem_closedBall_zero_iff.mpr h)
     have hβy : β (t, y) = y := rContract_eq_self (hr₀_pos.trans hr₀_a₁') ha₁'_b' t hyb'.le
     have hβsy : β.symm (t, y) = y :=
-      (congrArg (fun z => β.symm (t, z)) hβy).symm.trans (β.symm_apply_apply_mk t y)
+      (congrArg (fun z => β.symm (t, z)) hβy).symm.trans (β.symm_apply_mk_apply t y)
     have hαR : R < ‖α.final.symm y‖ :=
       rContract_final_symm_norm_gt hR0 (lt_add_one R) (by linarith) hc_pos le_rfl
         (hexp_R.trans hyb')
@@ -1474,13 +1474,13 @@ private theorem exists_chart_pushforward_diffeotopy {H : FramedLink → Type} {�
   have hB_inv_symm (t : unitInterval) (y : E4) :
       Ψ.symm (t, y) ∈ (B : Set E4) ↔ y ∈ (B : Set E4) := by
     have h1 := hB_inv t (Ψ.symm (t, y))
-    rw [Ψ.apply_symm_apply_mk] at h1
+    rw [Ψ.apply_mk_symm_apply] at h1
     exact h1.symm
   let Λ_equiv : (unitInterval × B) ≃ (unitInterval × B) :=
     { toFun := fun p => (p.1, ⟨Ψ (p.1, p.2.val), (hB_inv p.1 p.2.val).mpr p.2.property⟩)
       invFun := fun p => (p.1, ⟨Ψ.symm (p.1, p.2.val), (hB_inv_symm p.1 p.2.val).mpr p.2.property⟩)
-      left_inv := fun ⟨t, ⟨y, hy⟩⟩ => Prod.ext rfl (Subtype.ext (Ψ.symm_apply_apply_mk t y))
-      right_inv := fun ⟨t, ⟨y, hy⟩⟩ => Prod.ext rfl (Subtype.ext (Ψ.apply_symm_apply_mk t y)) }
+      left_inv := fun ⟨t, ⟨y, hy⟩⟩ => Prod.ext rfl (Subtype.ext (Ψ.symm_apply_mk_apply t y))
+      right_inv := fun ⟨t, ⟨y, hy⟩⟩ => Prod.ext rfl (Subtype.ext (Ψ.apply_mk_symm_apply t y)) }
   let Λ : Diffeotopy (𝓡 4) ∞ B :=
     { toDiffeomorph :=
         { toEquiv := Λ_equiv
@@ -2366,7 +2366,7 @@ def comp {ℓ₀ ℓ₁ ℓ₂ : FramedLink}
   have hfix : ∀ t, ∀ y ∉ closedBall (0 : E4) (7 / 8), Φ.symm (t, y) = y := fun t y hy =>
     let h1 := rContract_eq_self (c := Real.log 2) (a₁ := 3 / 4) (b := 7 / 8)
       (by norm_num) (by norm_num) t (le_of_not_ge fun h => hy (mem_closedBall_zero_iff.mpr h))
-    (congrArg (fun z => Φ.symm (t, z)) h1).symm.trans (Φ.symm_apply_apply_mk t y)
+    (congrArg (fun z => Φ.symm (t, z)) h1).symm.trans (Φ.symm_apply_mk_apply t y)
   have hmap : ℓ₂.toSurfaceData.IsMapOf Φ.symm.final.toEquiv ℓ₂.toSurfaceData :=
     isMapOf_of_compactSupport ℓ₂ Φ.symm hK hfix
   let F := (rawComp S₁ S₂).map Φ.symm.final
@@ -2434,7 +2434,7 @@ theorem comp_filling_isotopic_rawComp {ℓ₀ ℓ₁ ℓ₂ : FramedLink}
   have hfix : ∀ t, ∀ y ∉ closedBall (0 : E4) (7 / 8), Φ.symm (t, y) = y := fun t y hy =>
     let h1 := rContract_eq_self (c := Real.log 2) (a₁ := 3 / 4) (b := 7 / 8)
       (by norm_num) (by norm_num) t (le_of_not_ge fun h => hy (mem_closedBall_zero_iff.mpr h))
-    (congrArg (fun z => Φ.symm (t, z)) h1).symm.trans (Φ.symm_apply_apply_mk t y)
+    (congrArg (fun z => Φ.symm (t, z)) h1).symm.trans (Φ.symm_apply_mk_apply t y)
   have hmap : ℓ₂.toSurfaceData.IsMapOf Φ.symm.final.toEquiv ℓ₂.toSurfaceData :=
     isMapOf_of_compactSupport ℓ₂ Φ.symm hK hfix
   exact ⟨Φ.symm.symm, (Equiv.refl (Fin (rawComp S₁ S₂).n)).symm,

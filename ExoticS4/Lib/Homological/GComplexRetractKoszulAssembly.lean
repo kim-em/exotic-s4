@@ -1748,7 +1748,9 @@ theorem coeff_basisInclHom (C : GComplex k) (I J : Finset ι) (x : C.V) :
     (rootCoeffHom R C J).f ((rootBasisInclHom R C I).f x) = if I = J then x else 0 := by
   change R.coeff J (R.basis I ⊗ₜ[k] x) = _
   rw [R.coeff_tmul, Module.Basis.repr_self, Finsupp.single_apply]
-  split_ifs <;> simp
+  by_cases h : I = J
+  · subst h; simp
+  · simp [h, Ne.symm h]
 
 /-- `rootCoeffHom R C ∅` is a chain retraction of `R.unitHom C`. -/
 theorem coeffHom_empty_unitHom (C : GComplex k) (x : C.V) :

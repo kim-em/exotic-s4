@@ -13,6 +13,7 @@ public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Kernel.Exact
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Kernel.Tensor
 public import TauCeti.Algebra.AlgebraicGroup.Unipotent.Comodule
 import Mathlib.RingTheory.Flat.Equalizer
+import Mathlib.Tactic.Group
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import TauCeti.Algebra.Coalgebra.Subcomodule.Quotient
 import TauCeti.Algebra.HopfAlgebra.HopfIdeal.Primitive
@@ -56,6 +57,96 @@ open scoped MatrixGroups PowerSeries TensorProduct
 namespace ExoticS4.ArcGroup
 
 universe u
+
+/-! ### Laws of the right conjugation coaction -/
+
+section ConjugationCoaction
+
+variable {R : Type*} {H : Type*} [CommSemiring R] [CommSemiring H] [_root_.HopfAlgebra R H]
+
+/-- Evaluation of the conjugation coaction against an algebra map `ψ` out of the tensor square:
+it conjugates the first restriction of `ψ` by the inverse of the second. -/
+private theorem comp_conjugationCoactAlgHom {A : Type*} [CommSemiring A] [Algebra R A]
+    (ψ : H ⊗[R] H →ₐ[R] A) :
+    ψ.comp (conjugationCoactAlgHom R H) =
+      ((toConv (ψ.comp Algebra.TensorProduct.includeRight))⁻¹ *
+        toConv (ψ.comp Algebra.TensorProduct.includeLeft) *
+        toConv (ψ.comp Algebra.TensorProduct.includeRight)).ofConv := by
+  apply toConv_injective
+  rw [toConv_ofConv, ← BialgHom.twoSidedTranslationCoactAlgHom_id,
+    BialgHom.toConv_comp_twoSidedTranslationCoactAlgHom, BialgHom.mapDomain_id,
+    MonoidHom.id_apply]
+
+/-- The identity element acts trivially: the right counit law of the conjugation coaction. -/
+private theorem map_counitAlgHom_comp_conjugationCoactAlgHom :
+    (Algebra.TensorProduct.map (AlgHom.id R H) (Bialgebra.counitAlgHom R H)).comp
+        (conjugationCoactAlgHom R H) =
+      Algebra.TensorProduct.includeLeft := by
+  have hone : toConv ((Algebra.TensorProduct.map (AlgHom.id R H)
+      (Bialgebra.counitAlgHom R H)).comp Algebra.TensorProduct.includeRight) =
+      (1 : WithConv (H →ₐ[R] H ⊗[R] R)) := by
+    apply ofConv_injective
+    ext p
+    simp only [AlgHom.coe_comp, Function.comp_apply, Algebra.TensorProduct.includeRight_apply,
+      Algebra.TensorProduct.map_tmul, map_one, AlgHom.convOne_apply,
+      Algebra.TensorProduct.algebraMap_apply, Bialgebra.counitAlgHom_apply]
+    rw [Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul, smul_eq_mul, mul_one]
+  rw [comp_conjugationCoactAlgHom, hone, inv_one, one_mul, mul_one,
+    Algebra.TensorProduct.map_comp_includeLeft, AlgHom.comp_id, ofConv_toConv]
+
+/-- The action-associativity law of the conjugation coaction: conjugating by `g₁` and then by `g₂`
+is conjugating by `g₁ * g₂`. -/
+private theorem assoc_comp_map_conjugationCoactAlgHom :
+    (Algebra.TensorProduct.assoc R R R H H H).toAlgHom.comp
+        ((Algebra.TensorProduct.map (conjugationCoactAlgHom R H) (AlgHom.id R H)).comp
+          (conjugationCoactAlgHom R H)) =
+      (Algebra.TensorProduct.map (AlgHom.id R H) (Bialgebra.comulAlgHom R H)).comp
+        (conjugationCoactAlgHom R H) := by
+  set assoc := (Algebra.TensorProduct.assoc R R R H H H).toAlgHom
+  -- The acted-on point `x` and the two acting points `g₁`, `g₂` of the triple tensor algebra.
+  let x : WithConv (H →ₐ[R] H ⊗[R] (H ⊗[R] H)) := toConv Algebra.TensorProduct.includeLeft
+  let g₁ : WithConv (H →ₐ[R] H ⊗[R] (H ⊗[R] H)) :=
+    toConv (Algebra.TensorProduct.includeRight.comp Algebra.TensorProduct.includeLeft)
+  let g₂ : WithConv (H →ₐ[R] H ⊗[R] (H ⊗[R] H)) :=
+    toConv (Algebra.TensorProduct.includeRight.comp Algebra.TensorProduct.includeRight)
+  have hx : toConv ((assoc.comp Algebra.TensorProduct.includeLeft).comp
+      Algebra.TensorProduct.includeLeft) = x := by
+    apply congrArg toConv
+    ext h
+    simp [assoc, Algebra.TensorProduct.one_def]
+  have hg₁ : toConv ((assoc.comp Algebra.TensorProduct.includeLeft).comp
+      Algebra.TensorProduct.includeRight) = g₁ := by
+    apply congrArg toConv
+    ext h
+    simp [assoc]
+  have hg₂ : toConv ((assoc.comp (Algebra.TensorProduct.map (conjugationCoactAlgHom R H)
+      (AlgHom.id R H))).comp Algebra.TensorProduct.includeRight) = g₂ := by
+    apply congrArg toConv
+    ext h
+    simp [assoc, Algebra.TensorProduct.one_def]
+  have hleft : (assoc.comp (Algebra.TensorProduct.map (conjugationCoactAlgHom R H)
+      (AlgHom.id R H))).comp Algebra.TensorProduct.includeLeft =
+      (assoc.comp Algebra.TensorProduct.includeLeft).comp (conjugationCoactAlgHom R H) := by
+    rw [AlgHom.comp_assoc, Algebra.TensorProduct.map_comp_includeLeft, AlgHom.comp_assoc]
+  have hcomul : toConv ((Algebra.TensorProduct.map (AlgHom.id R H)
+      (Bialgebra.comulAlgHom R H)).comp Algebra.TensorProduct.includeRight) = g₁ * g₂ := by
+    rw [Algebra.TensorProduct.map_comp_includeRight, AlgHom.toConv_comp_comulAlgHom]
+  have hmapLeft : (Algebra.TensorProduct.map (AlgHom.id R H)
+      (Bialgebra.comulAlgHom R H)).comp Algebra.TensorProduct.includeLeft =
+      (Algebra.TensorProduct.includeLeft : H →ₐ[R] H ⊗[R] (H ⊗[R] H)) := by
+    rw [Algebra.TensorProduct.map_comp_includeLeft, AlgHom.comp_id]
+  rw [← AlgHom.comp_assoc, comp_conjugationCoactAlgHom,
+    comp_conjugationCoactAlgHom, hleft, comp_conjugationCoactAlgHom, toConv_ofConv, hx, hg₁, hg₂,
+    hcomul, hmapLeft]
+  apply congrArg ofConv
+  rw [toConv_ofConv]
+  -- Conjugating by `g₁` and then by `g₂` is conjugating by `g₁ * g₂`, in any group.
+  have conj_conj {G : Type _} [Group G] (x a b : G) :
+      b⁻¹ * (a⁻¹ * x * a) * b = (a * b)⁻¹ * x * (a * b) := by
+    group
+  exact conj_conj x g₁ g₂
+
+end ConjugationCoaction
 
 /-! ### Part 1: Adjoint coaction on kernel primitives -/
 
@@ -134,7 +225,7 @@ private theorem ker_le_ker_map_q_id_comp_conjugationCoactAlgHom (h : IsShortExac
 /-- The descended adjoint coaction `O(N) →ₐ[k] O(N) ⊗[k] P` induced by right conjugation
 of `P` on the normal closed subgroup `N`. -/
 def adjointKernelCoactP (h : IsShortExact f q) : N →ₐ[k] N ⊗[k] P :=
-  (Ideal.Quotient.liftₐ (RingHom.ker q.hom.toAlgHom)
+  (Ideal.Quotient.liftₐ (RingHom.ker (q.hom.toAlgHom : P →+* N))
     ((Algebra.TensorProduct.map q.hom.toAlgHom (AlgHom.id k P)).comp
       (conjugationCoactAlgHom k P))
     (by
@@ -150,7 +241,7 @@ theorem adjointKernelCoactP_apply (h : IsShortExact f q) (x : P) :
         (conjugationCoactAlgHom k P x) := by
   have hsurj : Function.Surjective q.hom.toAlgHom := h.surjective
   have he : (Ideal.quotientKerAlgEquivOfSurjective (f := q.hom.toAlgHom) hsurj).symm
-      (q.hom x) = Ideal.Quotient.mk (RingHom.ker q.hom.toAlgHom) x := by
+      (q.hom x) = Ideal.Quotient.mk (RingHom.ker (q.hom.toAlgHom : P →+* N)) x := by
     apply (Ideal.quotientKerAlgEquivOfSurjective (f := q.hom.toAlgHom) hsurj).injective
     rw [AlgEquiv.apply_symm_apply]
     rfl
@@ -739,7 +830,7 @@ open Comodule.Cohomology
 
 /-- Pullback on trivial-coefficient Hochschild cochains along a bialgebra morphism. -/
 def trivialCochainsPullback (f : A →ₐc[k] B) :
-    (n : ℕ) → cochains k A k n →ₗ[k] cochains k B k n
+    (n : ℕ) → TauCeti.Comodule.hochschildCochains k A k n →ₗ[k] TauCeti.Comodule.hochschildCochains k B k n
   | 0 => LinearMap.id
   | n + 1 => TensorProduct.map (trivialCochainsPullback f n) f.toLinearMap
 
@@ -750,19 +841,19 @@ theorem trivialCochainsPullback_injective (f : A →ₐc[k] B) (hf : Function.In
       (trivialCochainsPullback_injective f hf n) hf
 
 theorem d_trivialCochainsPullback (f : A →ₐc[k] B) :
-    ∀ n, d k B k n ∘ₗ trivialCochainsPullback f n =
-      trivialCochainsPullback f (n + 1) ∘ₗ d k A k n
+    ∀ n, TauCeti.Comodule.hochschildDifferential k B k n ∘ₗ trivialCochainsPullback f n =
+      trivialCochainsPullback f (n + 1) ∘ₗ TauCeti.Comodule.hochschildDifferential k A k n
   | 0 => by
     ext
-    change d k B k 0 1 = TensorProduct.map LinearMap.id f.toLinearMap (d k A k 0 1)
-    rw [d_zero_apply, d_zero_apply, Comodule.trivial_coact_apply, Comodule.trivial_coact_apply,
+    change TauCeti.Comodule.hochschildDifferential k B k 0 1 = TensorProduct.map LinearMap.id f.toLinearMap (TauCeti.Comodule.hochschildDifferential k A k 0 1)
+    rw [TauCeti.Comodule.hochschildDifferential_zero_apply, TauCeti.Comodule.hochschildDifferential_zero_apply, Comodule.trivial_coact_apply, Comodule.trivial_coact_apply,
       sub_self, sub_self, map_zero]
   | n + 1 => by
     refine TensorProduct.ext' fun x a ↦ ?_
     have hassoc (v : A ⊗[k] A) :
         trivialCochainsPullback f (n + 2)
-          ((TensorProduct.assoc k (cochains k A k n) A A).symm (x ⊗ₜ[k] v)) =
-        (TensorProduct.assoc k (cochains k B k n) B B).symm
+          ((TensorProduct.assoc k (TauCeti.Comodule.hochschildCochains k A k n) A A).symm (x ⊗ₜ[k] v)) =
+        (TensorProduct.assoc k (TauCeti.Comodule.hochschildCochains k B k n) B B).symm
           (trivialCochainsPullback f n x ⊗ₜ[k]
             TensorProduct.map f.toLinearMap f.toLinearMap v) := by
       induction v with
@@ -772,17 +863,17 @@ theorem d_trivialCochainsPullback (f : A →ₐc[k] B) :
     have hcomul : TensorProduct.map f.toLinearMap f.toLinearMap (Coalgebra.comul (R := k) a) =
         Coalgebra.comul (R := k) (f a) := CoalgHomClass.map_comp_comul_apply f a
     simp only [LinearMap.comp_apply] at hrec ⊢
-    change d k B k (n + 1) (trivialCochainsPullback f n x ⊗ₜ[k] f a) =
-      trivialCochainsPullback f (n + 2) (d k A k (n + 1) (x ⊗ₜ[k] a))
-    rw [d_succ_tmul, d_succ_tmul, hrec, map_add, map_smul, map_sub, map_sub, hassoc, hcomul]
+    change TauCeti.Comodule.hochschildDifferential k B k (n + 1) (trivialCochainsPullback f n x ⊗ₜ[k] f a) =
+      trivialCochainsPullback f (n + 2) (TauCeti.Comodule.hochschildDifferential k A k (n + 1) (x ⊗ₜ[k] a))
+    rw [TauCeti.Comodule.hochschildDifferential_succ_tmul, TauCeti.Comodule.hochschildDifferential_succ_tmul, hrec, map_add, map_smul, map_sub, map_sub, hassoc, hcomul]
     simp [trivialCochainsPullback]
 
 /-- The linear equivalence identifying `cochains k A k 2 = (k ⊗ A) ⊗ A` with `A ⊗ A`. -/
 private def cochainsTwoEquiv (A : Type u) [CommRing A] [Bialgebra k A] :
-    cochains k A k 2 ≃ₗ[k] A ⊗[k] A :=
+    TauCeti.Comodule.hochschildCochains k A k 2 ≃ₗ[k] A ⊗[k] A :=
   (TensorProduct.assoc k k A A).trans (TensorProduct.lid k (A ⊗[k] A))
 
-private theorem cochainsTwoEquiv_natural (f : A →ₐc[k] B) (c : cochains k A k 2) :
+private theorem cochainsTwoEquiv_natural (f : A →ₐc[k] B) (c : TauCeti.Comodule.hochschildCochains k A k 2) :
     cochainsTwoEquiv (k := k) B (trivialCochainsPullback f 2 c) =
       TensorProduct.map f.toLinearMap f.toLinearMap (cochainsTwoEquiv (k := k) A c) := by
   induction c using TensorProduct.inductionOn with
@@ -1297,12 +1388,12 @@ private theorem d_one_mem_range_pullback (h : IsShortExact f q)
       x ⊗ₜ[k] (1 : N) + (1 : P) ⊗ₜ[k] v.val) :
     letI : Comodule k P k := Comodule.trivial
     letI : Comodule k H k := Comodule.trivial
-    Comodule.Cohomology.d k P k 1 ((1 : k) ⊗ₜ[k] x) ∈
+    Comodule.hochschildDifferential k P k 1 ((1 : k) ⊗ₜ[k] x) ∈
       LinearMap.range (trivialCochainsPullback f.hom 2) := by
   let _ : Comodule k P k := Comodule.trivial
   let _ : Comodule k H k := Comodule.trivial
   let ω : P ⊗[k] P := (1 : P) ⊗ₜ[k] x - Coalgebra.comul x + x ⊗ₜ[k] (1 : P)
-  have hω_eq : cochainsTwoEquiv (k := k) P (Comodule.Cohomology.d k P k 1 ((1 : k) ⊗ₜ[k] x)) =
+  have hω_eq : cochainsTwoEquiv (k := k) P (Comodule.hochschildDifferential k P k 1 ((1 : k) ⊗ₜ[k] x)) =
       ω := hochschild_d_one k P x
   have hinter : ω ∈ LinearMap.range
       (TensorProduct.map (LinearMap.ker (kernelTransDefect q)).subtype
@@ -1334,12 +1425,12 @@ theorem exists_transgression_cocycle (h : IsShortExact f q)
       Comodule.fixedSubcomodule k H (PrimitiveFunctions k N)) :
     letI : Comodule k H k := Comodule.trivial
     letI : Comodule k P k := Comodule.trivial
-    ∃ (x : P) (c : Comodule.Cohomology.cochains k H k 2),
+    ∃ (x : P) (c : Comodule.hochschildCochains k H k 2),
       q.hom x = v.val.val ∧
       Algebra.TensorProduct.map (AlgHom.id k P) q.hom.toAlgHom (Coalgebra.comul x) =
         x ⊗ₜ[k] (1 : N) + (1 : P) ⊗ₜ[k] v.val.val ∧
-      trivialCochainsPullback f.hom 2 c = Comodule.Cohomology.d k P k 1 ((1 : k) ⊗ₜ[k] x) ∧
-      Comodule.Cohomology.d k H k 2 c = 0 := by
+      trivialCochainsPullback f.hom 2 c = Comodule.hochschildDifferential k P k 1 ((1 : k) ⊗ₜ[k] x) ∧
+      Comodule.hochschildDifferential k H k 2 c = 0 := by
   let _ : Comodule k H k := Comodule.trivial
   let _ : Comodule k P k := Comodule.trivial
   obtain ⟨x, hqx, hx⟩ := exists_lift_rightTrans_eq_add_tmul h v.val
@@ -1349,30 +1440,31 @@ theorem exists_transgression_cocycle (h : IsShortExact f q)
   refine ⟨x, c, hqx, hx, hc, ?_⟩
   apply trivialCochainsPullback_injective f.hom h.faithfullyFlat.injective 3
   rw [map_zero, ← LinearMap.comp_apply, ← d_trivialCochainsPullback f.hom 2,
-    LinearMap.comp_apply, hc, Comodule.Cohomology.d_d]
+    LinearMap.comp_apply, hc, Comodule.hochschildDifferential_hochschildDifferential]
 
 /-- Two 2-cocycles in `cochains k H k 2` whose difference is a coboundary have the same
 cohomology class in `rationalCohomology k H 2`. -/
 private theorem homologyπ_cocyclesMk_eq_of_sub_eq_d {A : Type u} [CommRing A] [Bialgebra k A]
-    {c₁ c₂ : letI : Comodule k A k := Comodule.trivial; Comodule.Cohomology.cochains k A k 2}
-    (hc₁ : letI : Comodule k A k := Comodule.trivial; Comodule.Cohomology.d k A k 2 c₁ = 0)
-    (hc₂ : letI : Comodule k A k := Comodule.trivial; Comodule.Cohomology.d k A k 2 c₂ = 0)
-    (w : letI : Comodule k A k := Comodule.trivial; Comodule.Cohomology.cochains k A k 1)
-    (hw : letI : Comodule k A k := Comodule.trivial; Comodule.Cohomology.d k A k 1 w = c₁ - c₂) :
+    {c₁ c₂ : letI : Comodule k A k := Comodule.trivial; Comodule.hochschildCochains k A k 2}
+    (hc₁ : letI : Comodule k A k := Comodule.trivial; Comodule.hochschildDifferential k A k 2 c₁ = 0)
+    (hc₂ : letI : Comodule k A k := Comodule.trivial; Comodule.hochschildDifferential k A k 2 c₂ = 0)
+    (w : letI : Comodule k A k := Comodule.trivial; Comodule.hochschildCochains k A k 1)
+    (hw : letI : Comodule k A k := Comodule.trivial; Comodule.hochschildDifferential k A k 1 w = c₁ - c₂) :
     letI : Comodule k A k := Comodule.trivial
-    ((Comodule.Cohomology.cochainComplex k A k).homologyπ 2).hom
+    ((Comodule.hochschildComplex k A k).homologyπ 2).hom
         (Comodule.Cohomology.cocyclesMk c₁ hc₁) =
-      ((Comodule.Cohomology.cochainComplex k A k).homologyπ 2).hom
+      ((Comodule.hochschildComplex k A k).homologyπ 2).hom
         (Comodule.Cohomology.cocyclesMk c₂ hc₂) := by
   let _ : Comodule k A k := Comodule.trivial
-  set C := Comodule.Cohomology.cochainComplex k A k
+  set C := Comodule.hochschildComplex k A k
   rw [← sub_eq_zero, ← map_sub]
   have hsub : Comodule.Cohomology.cocyclesMk c₁ hc₁ - Comodule.Cohomology.cocyclesMk c₂ hc₂ =
       (C.toCycles 1 2).hom w := by
     apply (ConcreteCategory.mono_iff_injective_of_preservesPullback (C.iCycles 2)).mp inferInstance
     rw [map_sub, Comodule.Cohomology.iCycles_cocyclesMk, Comodule.Cohomology.iCycles_cocyclesMk]
     have hcomp := congrArg (fun g ↦ g.hom w) (C.toCycles_i 1 2)
-    simp only [ModuleCat.hom_comp, C] at hcomp
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Comodule.hochschildComplex_d,
+      ModuleCat.hom_ofHom, C] at hcomp
     exact hw.symm.trans hcomp.symm
   rw [hsub]
   have hcomp := congrArg (fun g ↦ g.hom w) (C.toCycles_comp_homologyπ 1 2)
@@ -1382,14 +1474,14 @@ private theorem homologyπ_cocyclesMk_eq_of_sub_eq_d {A : Type u} [CommRing A] [
 /-- A 2-cocycle has trivial class in `rationalCohomology k H 2` if and only if it is a
 coboundary. -/
 private theorem homologyπ_cocyclesMk_eq_zero_iff {A : Type u} [CommRing A] [Bialgebra k A]
-    (c : letI : Comodule k A k := Comodule.trivial; Comodule.Cohomology.cochains k A k 2)
-    (hc : letI : Comodule k A k := Comodule.trivial; Comodule.Cohomology.d k A k 2 c = 0) :
+    (c : letI : Comodule k A k := Comodule.trivial; Comodule.hochschildCochains k A k 2)
+    (hc : letI : Comodule k A k := Comodule.trivial; Comodule.hochschildDifferential k A k 2 c = 0) :
     letI : Comodule k A k := Comodule.trivial
-    ((Comodule.Cohomology.cochainComplex k A k).homologyπ 2).hom
+    ((Comodule.hochschildComplex k A k).homologyπ 2).hom
         (Comodule.Cohomology.cocyclesMk c hc) = 0 ↔
-      ∃ w : Comodule.Cohomology.cochains k A k 1, Comodule.Cohomology.d k A k 1 w = c := by
+      ∃ w : Comodule.hochschildCochains k A k 1, Comodule.hochschildDifferential k A k 1 w = c := by
   let _ : Comodule k A k := Comodule.trivial
-  set C := Comodule.Cohomology.cochainComplex k A k
+  set C := Comodule.hochschildComplex k A k
   constructor
   · intro h0
     let S := ShortComplex.mk (C.toCycles 1 2) (C.homologyπ 2) (C.toCycles_comp_homologyπ 1 2)
@@ -1400,14 +1492,14 @@ private theorem homologyπ_cocyclesMk_eq_zero_iff {A : Type u} [CommRing A] [Bia
     refine ⟨w, ?_⟩
     have hi := congrArg (C.iCycles 2).hom hw
     have hto := congrArg (fun g ↦ g.hom w) (C.toCycles_i 1 2)
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Comodule.Cohomology.cochainComplex_d_succ,
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Comodule.hochschildComplex_d,
       Comodule.Cohomology.iCycles_cocyclesMk, C] at hi hto
     exact hto.symm.trans hi
   · rintro ⟨w, hw⟩
-    have h0 : Comodule.Cohomology.d k A k 2 (0 : Comodule.Cohomology.cochains k A k 2) = 0 :=
-      map_zero _
+    have h0 : Comodule.hochschildDifferential k A k 2 (0 : Comodule.hochschildCochains k A k 2) = 0 :=
+      LinearMap.map_zero _
     have hzero :
-        Comodule.Cohomology.cocyclesMk (0 : Comodule.Cohomology.cochains k A k 2) h0 = 0 := by
+        Comodule.Cohomology.cocyclesMk (0 : Comodule.hochschildCochains k A k 2) h0 = 0 := by
       apply (ConcreteCategory.mono_iff_injective_of_preservesPullback (C.iCycles 2)).mp
         inferInstance
       rw [Comodule.Cohomology.iCycles_cocyclesMk, map_zero]
@@ -1421,21 +1513,21 @@ theorem transgression_class_unique (h : IsShortExact f q)
     {v : letI := adjointKernelPrimitiveComodule h
       Comodule.fixedSubcomodule k H (PrimitiveFunctions k N)}
     {x₁ x₂ : P}
-    {c₁ c₂ : letI : Comodule k H k := Comodule.trivial; Comodule.Cohomology.cochains k H k 2}
+    {c₁ c₂ : letI : Comodule k H k := Comodule.trivial; Comodule.hochschildCochains k H k 2}
     (hx₁ : Algebra.TensorProduct.map (AlgHom.id k P) q.hom.toAlgHom (Coalgebra.comul x₁) =
       x₁ ⊗ₜ[k] (1 : N) + (1 : P) ⊗ₜ[k] v.val.val)
     (hx₂ : Algebra.TensorProduct.map (AlgHom.id k P) q.hom.toAlgHom (Coalgebra.comul x₂) =
       x₂ ⊗ₜ[k] (1 : N) + (1 : P) ⊗ₜ[k] v.val.val)
     (hc₁ : letI : Comodule k H k := Comodule.trivial; letI : Comodule k P k := Comodule.trivial
-      trivialCochainsPullback f.hom 2 c₁ = Comodule.Cohomology.d k P k 1 ((1 : k) ⊗ₜ[k] x₁))
+      trivialCochainsPullback f.hom 2 c₁ = Comodule.hochschildDifferential k P k 1 ((1 : k) ⊗ₜ[k] x₁))
     (hc₂ : letI : Comodule k H k := Comodule.trivial; letI : Comodule k P k := Comodule.trivial
-      trivialCochainsPullback f.hom 2 c₂ = Comodule.Cohomology.d k P k 1 ((1 : k) ⊗ₜ[k] x₂))
-    (hd₁ : letI : Comodule k H k := Comodule.trivial; Comodule.Cohomology.d k H k 2 c₁ = 0)
-    (hd₂ : letI : Comodule k H k := Comodule.trivial; Comodule.Cohomology.d k H k 2 c₂ = 0) :
+      trivialCochainsPullback f.hom 2 c₂ = Comodule.hochschildDifferential k P k 1 ((1 : k) ⊗ₜ[k] x₂))
+    (hd₁ : letI : Comodule k H k := Comodule.trivial; Comodule.hochschildDifferential k H k 2 c₁ = 0)
+    (hd₂ : letI : Comodule k H k := Comodule.trivial; Comodule.hochschildDifferential k H k 2 c₂ = 0) :
     letI : Comodule k H k := Comodule.trivial
-    ((Comodule.Cohomology.cochainComplex k H k).homologyπ 2).hom
+    ((Comodule.hochschildComplex k H k).homologyπ 2).hom
         (Comodule.Cohomology.cocyclesMk c₁ hd₁) =
-      ((Comodule.Cohomology.cochainComplex k H k).homologyπ 2).hom
+      ((Comodule.hochschildComplex k H k).homologyπ 2).hom
         (Comodule.Cohomology.cocyclesMk c₂ hd₂) := by
   let _ : Comodule k H k := Comodule.trivial
   let _ : Comodule k P k := Comodule.trivial
@@ -1466,15 +1558,15 @@ def kernelPrimitiveTransgression (h : IsShortExact f q) :
     let data := Classical.choose_spec (exists_transgression_cocycle h v)
     let c := Classical.choose data
     let hc := Classical.choose_spec data
-    ((Comodule.Cohomology.cochainComplex k H k).homologyπ 2).hom
+    ((Comodule.hochschildComplex k H k).homologyπ 2).hom
       (Comodule.Cohomology.cocyclesMk c hc.2.2.2)
   have hφ_eq : ∀ (v : Comodule.fixedSubcomodule k H (PrimitiveFunctions k N))
-      (x : P) (c : Comodule.Cohomology.cochains k H k 2),
+      (x : P) (c : Comodule.hochschildCochains k H k 2),
       Algebra.TensorProduct.map (AlgHom.id k P) q.hom.toAlgHom (Coalgebra.comul x) =
         x ⊗ₜ[k] (1 : N) + (1 : P) ⊗ₜ[k] v.val.val →
-      trivialCochainsPullback f.hom 2 c = Comodule.Cohomology.d k P k 1 ((1 : k) ⊗ₜ[k] x) →
-      (hd : Comodule.Cohomology.d k H k 2 c = 0) →
-      φ v = ((Comodule.Cohomology.cochainComplex k H k).homologyπ 2).hom
+      trivialCochainsPullback f.hom 2 c = Comodule.hochschildDifferential k P k 1 ((1 : k) ⊗ₜ[k] x) →
+      (hd : Comodule.hochschildDifferential k H k 2 c = 0) →
+      φ v = ((Comodule.hochschildComplex k H k).homologyπ 2).hom
         (Comodule.Cohomology.cocyclesMk c hd) := by
     intro v x c hx hc hd
     let data := Classical.choose_spec (exists_transgression_cocycle h v)
@@ -1495,15 +1587,15 @@ def kernelPrimitiveTransgression (h : IsShortExact f q) :
       simp only [map_add, hx₁, hx₂, TensorProduct.add_tmul]
       abel
     have hc12 : trivialCochainsPullback f.hom 2 (c₁ + c₂) =
-        Comodule.Cohomology.d k P k 1 ((1 : k) ⊗ₜ[k] (x₁ + x₂)) := by
+        Comodule.hochschildDifferential k P k 1 ((1 : k) ⊗ₜ[k] (x₁ + x₂)) := by
       rw [map_add, hc₁, hc₂, TensorProduct.tmul_add, map_add]
-    have hd12 : Comodule.Cohomology.d k H k 2 (c₁ + c₂) = 0 := by
+    have hd12 : Comodule.hochschildDifferential k H k 2 (c₁ + c₂) = 0 := by
       rw [map_add, hd₁, hd₂, add_zero]
     rw [hφ_eq (v₁ + v₂) (x₁ + x₂) (c₁ + c₂) hx12 hc12 hd12,
       hφ_eq v₁ x₁ c₁ hx₁ hc₁ hd₁, hφ_eq v₂ x₂ c₂ hx₂ hc₂ hd₂, ← map_add]
     congr 1
     apply (ConcreteCategory.mono_iff_injective_of_preservesPullback
-      ((Comodule.Cohomology.cochainComplex k H k).iCycles 2)).mp inferInstance
+      ((Comodule.hochschildComplex k H k).iCycles 2)).mp inferInstance
     simp
     rfl
   · obtain ⟨x, c, _, hx, hc, hd⟩ := exists_transgression_cocycle h v
@@ -1514,15 +1606,15 @@ def kernelPrimitiveTransgression (h : IsShortExact f q) :
       rw [hvr]
       simp only [map_smul, hx, smul_add, TensorProduct.smul_tmul', TensorProduct.tmul_smul]
     have hcr : trivialCochainsPullback f.hom 2 (r • c) =
-        Comodule.Cohomology.d k P k 1 ((1 : k) ⊗ₜ[k] (r • x)) := by
+        Comodule.hochschildDifferential k P k 1 ((1 : k) ⊗ₜ[k] (r • x)) := by
       rw [map_smul, hc, TensorProduct.tmul_smul, map_smul]
-    have hdr : Comodule.Cohomology.d k H k 2 (r • c) = 0 := by
+    have hdr : Comodule.hochschildDifferential k H k 2 (r • c) = 0 := by
       rw [map_smul, hd, smul_zero]
     rw [hφ_eq (r • v) (r • x) (r • c) hxr hcr hdr, hφ_eq v x c hx hc hd, RingHom.id_apply,
       ← map_smul]
     congr 1
     apply (ConcreteCategory.mono_iff_injective_of_preservesPullback
-      ((Comodule.Cohomology.cochainComplex k H k).iCycles 2)).mp inferInstance
+      ((Comodule.hochschildComplex k H k).iCycles 2)).mp inferInstance
     simp
     rfl
 
@@ -1531,15 +1623,15 @@ theorem kernelPrimitiveTransgression_eq (h : IsShortExact f q)
     (v : letI := adjointKernelPrimitiveComodule h
       Comodule.fixedSubcomodule k H (PrimitiveFunctions k N))
     (x : P)
-    (c : letI : Comodule k H k := Comodule.trivial; Comodule.Cohomology.cochains k H k 2)
+    (c : letI : Comodule k H k := Comodule.trivial; Comodule.hochschildCochains k H k 2)
     (hx : Algebra.TensorProduct.map (AlgHom.id k P) q.hom.toAlgHom (Coalgebra.comul x) =
       x ⊗ₜ[k] (1 : N) + (1 : P) ⊗ₜ[k] v.val.val)
     (hc : letI : Comodule k H k := Comodule.trivial; letI : Comodule k P k := Comodule.trivial
-      trivialCochainsPullback f.hom 2 c = Comodule.Cohomology.d k P k 1 ((1 : k) ⊗ₜ[k] x))
-    (hd : letI : Comodule k H k := Comodule.trivial; Comodule.Cohomology.d k H k 2 c = 0) :
+      trivialCochainsPullback f.hom 2 c = Comodule.hochschildDifferential k P k 1 ((1 : k) ⊗ₜ[k] x))
+    (hd : letI : Comodule k H k := Comodule.trivial; Comodule.hochschildDifferential k H k 2 c = 0) :
     letI : Comodule k H k := Comodule.trivial
     kernelPrimitiveTransgression h v =
-      ((Comodule.Cohomology.cochainComplex k H k).homologyπ 2).hom
+      ((Comodule.hochschildComplex k H k).homologyπ 2).hom
         (Comodule.Cohomology.cocyclesMk c hd) := by
   let _ := adjointKernelPrimitiveComodule h
   let _ : Comodule k H k := Comodule.trivial
@@ -1569,7 +1661,7 @@ theorem ker_kernelPrimitiveTransgression_eq_range (h : IsShortExact f q) :
     let p : P := x - f.hom a
     have hp : Bialgebra.IsPrimitiveElem k p := by
       rw [← hochschild_one_cocycle_iff k P p]
-      change Comodule.Cohomology.d k P k 1 ((1 : k) ⊗ₜ[k] (x - f.hom a)) = 0
+      change Comodule.hochschildDifferential k P k 1 ((1 : k) ⊗ₜ[k] (x - f.hom a)) = 0
       rw [TensorProduct.tmul_sub, map_sub, ← hc, ← hw, ← hw_eq]
       have h1 : (1 : k) ⊗ₜ[k] f.hom a = trivialCochainsPullback f.hom 1 ((1 : k) ⊗ₜ[k] a) := by
         simp [trivialCochainsPullback]
@@ -1597,8 +1689,8 @@ theorem ker_kernelPrimitiveTransgression_eq_range (h : IsShortExact f q) :
       rw [p.property.comul_eq_tmul_add_tmul, map_add, Algebra.TensorProduct.map_tmul,
         Algebra.TensorProduct.map_tmul, AlgHom.id_apply, AlgHom.id_apply, map_one,
         kernelPrimitiveRestrict_apply_val, BialgHom.coe_toAlgHom, add_comm]
-    have hc : trivialCochainsPullback f.hom 2 (0 : Comodule.Cohomology.cochains k H k 2) =
-        Comodule.Cohomology.d k P k 1 ((1 : k) ⊗ₜ[k] p.val) := by
+    have hc : trivialCochainsPullback f.hom 2 (0 : Comodule.hochschildCochains k H k 2) =
+        Comodule.hochschildDifferential k P k 1 ((1 : k) ⊗ₜ[k] p.val) := by
       rw [map_zero, (hochschild_one_cocycle_iff k P p.val).mpr p.property]
     rw [kernelPrimitiveTransgression_eq h (kernelPrimitiveRestrict h p) p.val 0 hx hc (map_zero _)]
     exact (homologyπ_cocyclesMk_eq_zero_iff 0 (map_zero _)).mpr ⟨0, map_zero _⟩

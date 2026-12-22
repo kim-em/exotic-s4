@@ -41,9 +41,10 @@ theorem jetProjection_surjective_of_formallySmooth [Algebra.FormallySmooth k H]
   let f := (PowerSeries.jet A N).restrictScalars k
   have hf : Function.Surjective f := PowerSeries.jet_surjective
   let e := Ideal.quotientKerAlgEquivOfSurjective hf
-  have hker : RingHom.ker f = Ideal.span {(PowerSeries.X : A⟦X⟧) ^ N} :=
+  have hker : RingHom.ker (f : A⟦X⟧ →+* AdjoinRoot (Polynomial.X ^ N : Polynomial A)) = Ideal.span {(PowerSeries.X : A⟦X⟧) ^ N} :=
     PowerSeries.ker_jet
-  have hlift : Function.Surjective ((Ideal.Quotient.mkₐ k (RingHom.ker f)).comp :
+  have hlift : Function.Surjective
+      ((Ideal.Quotient.mkₐ k (RingHom.ker (f : A⟦X⟧ →+* AdjoinRoot (Polynomial.X ^ N : Polynomial A)))).comp :
       (H →ₐ[k] A⟦X⟧) → _) := by
     rw [hker]
     exact mkₐ_span_X_pow_comp_surjective H A N

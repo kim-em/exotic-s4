@@ -5,6 +5,7 @@ module
 
 public import ExoticS4.Lib.Movie.RegularSlabs
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+public import TauCeti.Geometry.Manifold.Morse.CriticalPoints.Band
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 

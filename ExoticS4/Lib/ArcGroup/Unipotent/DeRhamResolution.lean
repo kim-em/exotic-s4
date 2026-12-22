@@ -18,6 +18,7 @@ characteristic-zero route to X Lemma 7.9 (lines 4830–4913).
 @[expose] public noncomputable section
 
 open CategoryTheory TauCeti TauCeti.KaehlerDeRham
+open TauCeti.ExteriorAlgebra (algebraMap_mem_restrictScalarsIntegerGrading_zero restrictScalarsIntegerGrading)
 open scoped TensorProduct
 
 namespace ExoticS4.ArcGroup.Unipotent
@@ -32,7 +33,7 @@ attribute [local instance] Comodule.trivial Comodule.cofree
 abbrev deRhamTrivial := ComoduleCat.of k A k
 
 /-- Algebraic forms in degree `n`, with the right translation coaction. -/
-abbrev deRhamTerm (n : ℕ) := ComoduleCat.of k A ↥(grading k A (n : ℕ))
+abbrev deRhamTerm (n : ℕ) := ComoduleCat.of k A ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ))
 
 /-- The de Rham differential as a map of comodules. -/
 def deRhamDifferential (n : ℕ) : deRhamTerm k A n ⟶ deRhamTerm k A (n + 1) :=
@@ -53,10 +54,10 @@ theorem deRhamResolutionComplex_d (n : ℕ) :
   CochainComplex.of_d _ _ n
 
 /-- The scalar inclusion into the degree-zero de Rham module. -/
-def deRhamScalarLinear : k →ₗ[k] ↥(grading k A 0) :=
-  (Algebra.linearMap k (ExteriorAlgebra A Ω[A⁄k])).codRestrict (grading k A 0) fun c ↦
+def deRhamScalarLinear : k →ₗ[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] 0) :=
+  (Algebra.linearMap k (ExteriorAlgebra A Ω[A⁄k])).codRestrict (restrictScalarsIntegerGrading k A Ω[A⁄k] 0) fun c ↦
     (IsScalarTower.algebraMap_apply k A (ExteriorAlgebra A Ω[A⁄k]) c).symm ▸
-      algebraMap_mem_grading_zero _
+      algebraMap_mem_restrictScalarsIntegerGrading_zero _
 
 /-- Inclusion of the scalars in the equivariant degree-zero forms. -/
 def deRhamScalar : deRhamTrivial k A ⟶ deRhamTerm k A 0 where
@@ -66,7 +67,7 @@ def deRhamScalar : deRhamTrivial k A ⟶ deRhamTerm k A 0 where
     simp only [LinearMap.comp_apply, Comodule.trivial_coact_apply, TensorProduct.map_tmul,
       LinearMap.id_apply, LinearMap.rTensor_tmul, deRhamGradingComodule_coact,
       Submodule.subtype_apply]
-    change _ = (grading k A 0).subtype.rTensor A
+    change _ = (restrictScalarsIntegerGrading k A Ω[A⁄k] 0).subtype.rTensor A
       (deRhamGradingCoact k A 0 (deRhamScalarLinear k A c))
     rw [subtype_rTensor_deRhamGradingCoact k A 0]
     exact (AlgHom.commutes (deRhamCoactAlgHom k A) c).symm
@@ -87,7 +88,7 @@ def deRhamAugmentation :
 instance : Mono (deRhamScalar k A) := by
   apply ConcreteCategory.mono_of_injective
   intro c d h
-  have h' := congrArg (fun x : ↥(grading k A 0) ↦ (deRhamCounitDG k A) x.val) h
+  have h' := congrArg (fun x : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] 0) ↦ (deRhamCounitDG k A) x.val) h
   change (deRhamCounitDG k A).toAlgHom (algebraMap k _ c) =
     (deRhamCounitDG k A).toAlgHom (algebraMap k _ d) at h'
   simpa only [AlgHom.commutes, Algebra.algebraMap_self_apply] using h'
@@ -117,13 +118,13 @@ private theorem deRhamPolynomial_leftInverse :
     AlgEquiv.symm_comp, TauCeti.KaehlerDeRham.map_id, DGAlgHom.id_apply]
 
 private theorem deRhamPolynomial_closed_zero {x : ExteriorAlgebra A Ω[A⁄k]}
-    (hx : x ∈ grading k A 0) (hclosed : extDeriv k A x = 0) :
+    (hx : x ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] 0) (hclosed : extDeriv k A x = 0) :
     ∃ c : k, algebraMap k (ExteriorAlgebra A Ω[A⁄k]) c = x := by
   let F := TauCeti.KaehlerDeRham.map e.toAlgHom
   have hd : extDeriv k (MvPolynomial σ k) (F x) = 0 :=
     (F.map_d x).trans ((congrArg F hclosed).trans (map_zero F))
   have hid := extDeriv_radialHomotopy_add_radialHomotopy_extDeriv k σ (F x)
-  have hmem : F x ∈ grading k (MvPolynomial σ k) 0 := F.map_mem hx
+  have hmem : F x ∈ restrictScalarsIntegerGrading k (MvPolynomial σ k) Ω[(MvPolynomial σ k)⁄k] 0 := F.map_mem hx
   rw [radialHomotopy_eq_zero_of_mem_grading_zero k σ hmem,
     hd, map_zero, map_zero, add_zero] at hid
   obtain ⟨c, hc⟩ := radialConstantProj_mem_zero k σ (F x)
@@ -132,13 +133,13 @@ private theorem deRhamPolynomial_closed_zero {x : ExteriorAlgebra A Ω[A⁄k]}
     (hc.trans (sub_eq_zero.mp hid.symm).symm)
 
 private theorem deRhamPolynomial_closed_succ (n : ℕ) {x : ExteriorAlgebra A Ω[A⁄k]}
-    (hx : x ∈ grading k A (n + 1 : ℕ)) (hclosed : extDeriv k A x = 0) :
-    ∃ y ∈ grading k A (n : ℕ), extDeriv k A y = x := by
+    (hx : x ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (n + 1 : ℕ)) (hclosed : extDeriv k A x = 0) :
+    ∃ y ∈ restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℕ), extDeriv k A y = x := by
   let F := TauCeti.KaehlerDeRham.map e.toAlgHom
   let G := TauCeti.KaehlerDeRham.map e.symm.toAlgHom
   have hd : extDeriv k (MvPolynomial σ k) (F x) = 0 :=
     (F.map_d x).trans ((congrArg F hclosed).trans (map_zero F))
-  have hmem : F x ∈ grading k (MvPolynomial σ k) (n + 1 : ℕ) := F.map_mem hx
+  have hmem : F x ∈ restrictScalarsIntegerGrading k (MvPolynomial σ k) Ω[(MvPolynomial σ k)⁄k] (n + 1 : ℕ) := F.map_mem hx
   have hy := radialHomotopy_mem_grading k σ hmem
   rw [Nat.cast_add_one, add_sub_cancel_right] at hy
   have hid := extDeriv_radialHomotopy_add_radialHomotopy_extDeriv_of_pos k σ n hmem
@@ -241,7 +242,7 @@ variable [CharZero k] {σ : Type*} [Finite σ] (e : A ≃ₐ[k] MvPolynomial σ 
 /-- Over a field of characteristic zero, a commutative Hopf algebra with finite
 polynomial coordinates has homotopy equivalent Hochschild and tangent CE complexes. -/
 def polynomialHopfCochainHomotopyEquiv :
-    HomotopyEquiv (Comodule.Cohomology.cochainComplex k A k)
+    HomotopyEquiv (Comodule.hochschildComplex k A k)
       (TauCeti.LieModule.Cohomology.cochainComplex k (TangentLie k A)
         (TangentScalarModule k A)) := by
   haveI := isIso_invariantFormsToCECochainMap_of_mvPolynomial e
@@ -281,7 +282,7 @@ private theorem polynomialPrimitiveDifferentiation_injective :
   have hclosed : extDeriv K H (algebraMap H (ExteriorAlgebra H Ω[H⁄K]) p.val) = 0 :=
     neg_eq_zero.mp (congrArg Subtype.val hform)
   obtain ⟨c, hc⟩ := deRhamPolynomial_closed_zero K H e
-    (algebraMap_mem_grading_zero p.val) hclosed
+    (algebraMap_mem_restrictScalarsIntegerGrading_zero p.val) hclosed
   have hz : c = 0 := by
     have hε := congrArg (deRhamCounitDG K H).toAlgHom hc
     change (deRhamCounitDG K H).toAlgHom (algebraMap K _ c) =

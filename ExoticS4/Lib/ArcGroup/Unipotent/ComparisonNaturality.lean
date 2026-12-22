@@ -17,6 +17,7 @@ to homotopy gives naturality under coordinate bialgebra isomorphisms.
 @[expose] public noncomputable section
 
 open CategoryTheory TauCeti TauCeti.KaehlerDeRham
+open TauCeti.ExteriorAlgebra (restrictScalarsIntegerGrading)
 open scoped TensorProduct
 
 namespace ExoticS4.ArcGroup.Unipotent
@@ -31,25 +32,25 @@ local notation "m" => TauCeti.KaehlerDeRham.map φ.toAlgHom
 
 /-- Pullback of forms preserves the degree and is equivariant after corestriction. -/
 def deRhamTermMap (n : ℕ) : (F).obj (deRhamTerm k A n) ⟶ deRhamTerm k B n where
-  toLinearMap := ((m).toGradedAlgHom.toAlgHom.toLinearMap.comp (grading k A n).subtype).codRestrict
-    (grading k B n) (fun x => (m).map_mem x.property)
+  toLinearMap := ((m).toGradedAlgHom.toAlgHom.toLinearMap.comp (restrictScalarsIntegerGrading k A Ω[A⁄k] n).subtype).codRestrict
+    (restrictScalarsIntegerGrading k B Ω[B⁄k] n) (fun x => (m).map_mem x.property)
   map_coact := by
     apply LinearMap.ext
     intro x
-    change ↥(grading k A (n : ℤ)) at x
+    change ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] (n : ℤ)) at x
     apply subtype_rTensor_injective k B n
     let L := (m).toGradedAlgHom.toAlgHom.toLinearMap
-    let Ls := (L.comp (grading k A n).subtype).codRestrict
-      (grading k B n) (fun x => (m).map_mem x.property)
-    change (grading k B n).subtype.rTensor B
+    let Ls := (L.comp (restrictScalarsIntegerGrading k A Ω[A⁄k] n).subtype).codRestrict
+      (restrictScalarsIntegerGrading k B Ω[B⁄k] n) (fun x => (m).map_mem x.property)
+    change (restrictScalarsIntegerGrading k B Ω[B⁄k] n).subtype.rTensor B
       (TensorProduct.map Ls (LinearMap.id : B →ₗ[k] B)
-        (TensorProduct.map (LinearMap.id : ↥(grading k A n) →ₗ[k] ↥(grading k A n))
+        (TensorProduct.map (LinearMap.id : ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] n) →ₗ[k] ↥(restrictScalarsIntegerGrading k A Ω[A⁄k] n))
           φ.toCoalgHom.toLinearMap (deRhamGradingCoact k A n x))) =
-      (grading k B n).subtype.rTensor B (deRhamGradingCoact k B n (Ls x))
+      (restrictScalarsIntegerGrading k B Ω[B⁄k] n).subtype.rTensor B (deRhamGradingCoact k B n (Ls x))
     rw [subtype_rTensor_deRhamGradingCoact]
     calc
       _ = TensorProduct.map L φ.toCoalgHom.toLinearMap
-          ((grading k A n).subtype.rTensor A (deRhamGradingCoact k A n x)) := by
+          ((restrictScalarsIntegerGrading k A Ω[A⁄k] n).subtype.rTensor A (deRhamGradingCoact k A n x)) := by
         generalize deRhamGradingCoact k A n x = z
         induction z using TensorProduct.inductionOn with
         | tmul a c =>
@@ -223,8 +224,8 @@ def cofreeResolutionTermMap (n : ℕ) :
     intro x
     change TensorProduct.map ((T) (n + 1)) (LinearMap.id : D →ₗ[K] D)
       (TensorProduct.map LinearMap.id f.toCoalgHom.toLinearMap
-        (Comodule.cofreeCoact K C (cochains K C K n) x)) =
-      Comodule.cofreeCoact K D (cochains K D K n) ((T) (n + 1) x)
+        (Comodule.cofreeCoact K C (TauCeti.Comodule.hochschildCochains K C K n) x)) =
+      Comodule.cofreeCoact K D (TauCeti.Comodule.hochschildCochains K D K n) ((T) (n + 1) x)
     have h := cofreeCoact_map f ((T) n) x
     rw [← LinearMap.comp_apply, ← TensorProduct.map_comp, LinearMap.comp_id, LinearMap.id_comp]
     exact h
@@ -473,7 +474,7 @@ theorem cofreeFixedResolutionMap_eq :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  let z := Comodule.cofreeCounit K C (Comodule.Cohomology.cochains K C K n) x.val
+  let z := Comodule.cofreeCounit K C (Comodule.hochschildCochains K C K n) x.val
   have hz : z ⊗ₜ[K] (1 : C) = x.val :=
     congrArg Subtype.val ((fixedTermEquiv K C K n).left_inv x)
   have hC : (fixedComplexIso K C K).hom.f n =
@@ -487,7 +488,7 @@ theorem cofreeFixedResolutionMap_eq :
   change trivialCochainsMap (f) n (fixedTermEquiv K C K n x) = fixedTermEquiv K D K n y
   erw [fixedTermEquiv_apply K C K n x, fixedTermEquiv_apply K D K n y, hy]
   change trivialCochainsMap (f) n z =
-    Comodule.cofreeCounit K D (Comodule.Cohomology.cochains K D K n)
+    Comodule.cofreeCounit K D (Comodule.hochschildCochains K D K n)
       (trivialCochainsMap (f) (n + 1) x.val)
   rw [← hz, trivialCochainsMap_succ_tmul, map_one]
   simp

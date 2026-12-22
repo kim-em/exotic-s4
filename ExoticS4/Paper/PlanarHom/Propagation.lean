@@ -39,7 +39,7 @@ theorem AgreeUpTo.of_step {j : ℕ} {x y : S.PFoot} (h0 : x.1 = y.1)
   intro n hn
   cases n with
   | zero => exact h0
-  | succ n => exact h n (by omega)
+  | succ n => simpa only [Function.iterate_succ_apply] using h n (by omega)
 
 theorem step_ι (x : S.PFoot) : S.step (S.ι x) = ⟨(x.1.1, !x.1.2), x.2⟩ := by
   unfold step

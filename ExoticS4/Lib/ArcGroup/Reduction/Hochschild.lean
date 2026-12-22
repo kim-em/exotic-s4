@@ -12,8 +12,8 @@ public import TauCeti.Algebra.Coalgebra.Comodule.Hochschild.Cofree
 
 The resolution route to X Lemma 7.9 (lines 4830–4913), step A, needs acyclicity of
 cofree coefficients for the complex actually used by `ArcGroup.rationalCohomology`.
-Tau Ceti provides this for its cosimplicial Hochschild complex; this file compares
-that complex with `Comodule.Cohomology.cochainComplex`.
+Tau Ceti provides this for its cosimplicial Hochschild complex `Comodule.hochschildComplex`,
+which is also the complex defining comodule cohomology, so the comparison here is the identity.
 -/
 
 @[expose] public noncomputable section
@@ -30,71 +30,30 @@ variable (M : Type v) [AddCommGroup M] [Module R M] [TauCeti.Comodule R H M]
 
 open TauCeti.Comodule
 
-/-- The comparison adds the same tensor factor on the right in both implementations. -/
-def cochainsEquiv : (n : ℕ) →
-    Cohomology.cochains R H M n ≃ₗ[R] hochschildCochains R H M n
-  | 0 => LinearEquiv.refl R M
-  | n + 1 => TensorProduct.congr (cochainsEquiv n) (LinearEquiv.refl R H)
+/-- The comparison of cochains. Tau Ceti now defines comodule cohomology directly through
+`hochschildComplex`, so both sides are `hochschildCochains R H M n` and the comparison is the
+identity. -/
+def cochainsEquiv (n : ℕ) :
+    hochschildCochains R H M n ≃ₗ[R] hochschildCochains R H M n :=
+  LinearEquiv.refl R _
 
 /-- The comparison respects every coface, including the coefficient coaction. -/
 theorem cochainsEquiv_coface (n : ℕ) (i : Fin (n + 2)) :
-    (cochainsEquiv R H M (n + 1)).toLinearMap ∘ₗ Cohomology.coface R H M n i =
-      hochschildCoface R H M n i ∘ₗ (cochainsEquiv R H M n).toLinearMap := by
-  induction n with
-  | zero =>
-    induction i using Fin.lastCases with
-    | last =>
-      ext x
-      simp only [cochainsEquiv, TensorProduct.congr_refl_refl, LinearEquiv.refl_toLinearMap,
-        LinearMap.id_comp, LinearMap.comp_id]
-      rw [Cohomology.coface_last_apply, hochschildCoface_last_apply]
-    | cast i =>
-      rw [hochschildCoface_zero_castSucc, Subsingleton.elim i 0]
-      simp [cochainsEquiv]
-  | succ n ih =>
-    induction i using Fin.lastCases with
-    | last =>
-      apply LinearMap.ext
-      intro x
-      rw [LinearMap.comp_apply, LinearMap.comp_apply,
-        Cohomology.coface_last_apply R H M (n + 1) x,
-        hochschildCoface_last_apply R H M (n + 1)]
-      exact TensorProduct.congr_tmul _ _ _ _
-    | cast i =>
-      induction i using Fin.lastCases with
-      | last =>
-        have hc : Cohomology.coface R H M (n + 1) (Fin.last (n + 1)).castSucc =
-            cofreeCoact R H (Cohomology.cochains R H M n) :=
-          TensorProduct.ext' fun x h => (Cohomology.coface_succ_castSucc_last_apply
-            R H M n x h).trans (cofreeCoact_tmul x h).symm
-        rw [hc, hochschildCoface_succ_castSucc_last]
-        exact (cofreeCoact_comp_rTensor (cochainsEquiv R H M n).toLinearMap).symm
-      | cast i =>
-        rw [Cohomology.coface_succ_castSucc_castSucc,
-          hochschildCoface_succ_castSucc_castSucc]
-        exact (LinearMap.rTensor_comp _ _ _).symm.trans
-          ((congrArg (LinearMap.rTensor H) (ih i.castSucc)).trans
-            (LinearMap.rTensor_comp _ _ _))
+    (cochainsEquiv R H M (n + 1)).toLinearMap ∘ₗ hochschildCoface R H M n i =
+      hochschildCoface R H M n i ∘ₗ (cochainsEquiv R H M n).toLinearMap :=
+  rfl
 
 /-- The coface comparison intertwines the alternating-sum differentials. -/
 theorem cochainsEquiv_d (n : ℕ) :
-    (cochainsEquiv R H M (n + 1)).toLinearMap ∘ₗ Cohomology.d R H M n =
-      hochschildDifferential R H M n ∘ₗ (cochainsEquiv R H M n).toLinearMap := by
-  refine LinearMap.ext fun x => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, Cohomology.d_apply,
-    hochschildDifferential_apply]
-  simp only [map_sum, map_smul]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← LinearMap.comp_apply, cochainsEquiv_coface, LinearMap.comp_apply]
-  norm_cast
+    (cochainsEquiv R H M (n + 1)).toLinearMap ∘ₗ hochschildDifferential R H M n =
+      hochschildDifferential R H M n ∘ₗ (cochainsEquiv R H M n).toLinearMap :=
+  rfl
 
-/-- The Hochschild complex used for rational cohomology is isomorphic to the
-alternating-coface complex of the Hochschild cosimplicial module. -/
-def hochschildIso : Cohomology.cochainComplex R H M ≅ hochschildComplex R H M :=
-  HomologicalComplex.Hom.isoOfComponents (fun n => (cochainsEquiv R H M n).toModuleIso) (by
-    rintro n _ rfl
-    rw [Cohomology.cochainComplex_d_succ, hochschildComplex_d]
-    exact ModuleCat.hom_ext (cochainsEquiv_d R H M n).symm)
+/-- The Hochschild complex used for rational cohomology is the Hochschild complex of the
+Hochschild cosimplicial module; since Tau Ceti defines comodule cohomology through
+`hochschildComplex`, this is the identity isomorphism. -/
+def hochschildIso : hochschildComplex R H M ≅ hochschildComplex R H M :=
+  Iso.refl _
 
 section Cofree
 
@@ -105,14 +64,14 @@ attribute [local instance] TauCeti.Comodule.cofree
 /-- Cofree coefficients retract onto their cogenerators in degree zero, for the
 complex used by `rationalCohomology`. No flatness assumption is needed. -/
 def cofreeHomotopyEquiv :
-    HomotopyEquiv (Cohomology.cochainComplex R H (N ⊗[R] H))
+    HomotopyEquiv (hochschildComplex R H (N ⊗[R] H))
       ((CochainComplex.single₀ (ModuleCat R)).obj (ModuleCat.of R N)) :=
   (HomotopyEquiv.ofIso (hochschildIso R H (N ⊗[R] H))).trans
     (hochschildComplexCofreeHomotopyEquiv R H N)
 
 /-- Cofree coefficients are acyclic in positive degrees for actual Hochschild cohomology. -/
 theorem exactAt_cofree (n : ℕ) :
-    (Cohomology.cochainComplex R H (N ⊗[R] H)).ExactAt (n + 1) :=
+    (hochschildComplex R H (N ⊗[R] H)).ExactAt (n + 1) :=
   (exactAt_hochschildComplex_cofree R H N n).of_iso
     (hochschildIso R H (N ⊗[R] H)).symm
 

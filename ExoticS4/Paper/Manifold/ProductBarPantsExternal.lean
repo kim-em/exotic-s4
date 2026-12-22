@@ -159,6 +159,11 @@ private theorem rawExternalEndDisk_val (horizontal : Bool) (w : roundDiskOpen) :
     let z := (punctureDiskCylinder horizontal (punctureDiskDiffeomorph.symm w)).val
     rawExternalEndDisk horizontal w = (1 - (wholeCylinderPlane z).val) / 2 := by
   let z := (punctureDiskCylinder horizontal (punctureDiskDiffeomorph.symm w)).val
+  simp only [rawExternalEndDisk, TauCeti.SmoothEmbedding.transDiffeomorph_apply,
+    TauCeti.SmoothEmbedding.compDiffeomorph_apply, TauCeti.SmoothEmbedding.ofOpens_apply,
+    Diffeomorph.coe_trans, Function.comp_apply, diskCylinderPlane]
+  rw [show ∀ y, (punctureImageDiffeomorph y : ℂ) = y.val.val from fun _ ↦ rfl,
+    Diffeomorph.subtype_apply_coe]
   change (-1 / 2 : ℝ) • (wholeCylinderPlane z).val + 1 / 2 = (1 - (wholeCylinderPlane z).val) / 2
   rw [Complex.real_smul]
   push_cast

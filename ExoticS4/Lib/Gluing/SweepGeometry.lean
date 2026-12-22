@@ -6,7 +6,7 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.LinearAlgebra.Determinant
 public import TauCeti.Geometry.Manifold.Orientation.Prod
 public import TauCeti.Geometry.Manifold.Orientation.Sign
-public import TauCeti.Geometry.Manifold.Orientation.Sphere
+public import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 public import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
@@ -241,11 +241,40 @@ end LiftedPresentation
 
 /-- An adapted lifted presentation is transverse at every specified cut (F l.2485–2496). -/
 structure AdaptedPresentation extends G.LiftedPresentation where
+  /-- With one primary color, its prescribed lift is the lift of the whole link. -/
+  singleColor_lift : G.numColors = 1 → ∀ i, HEq (toLiftedPresentation.colorLift i)
+    toLiftedPresentation.lift
   transverse : ∀ t, toLiftedPresentation.Transverse t 0
 
 namespace AdaptedPresentation
 
 variable {G} (p : G.AdaptedPresentation)
+
+/-- The framed surface and its prescribed lift determine a one-color adapted presentation. -/
+theorem eq_of_surface_eq_of_lift_heq (q : G.AdaptedPresentation) (one : G.numColors = 1)
+    (hs : p.surface = q.surface) (hl : HEq p.lift q.lift) : p = q := by
+  have hw : p.wire = q.wire := by
+    let : Subsingleton (Fin G.numColors) := by
+      rw [one]
+      infer_instance
+    funext i
+    have wire_eq_carrier (r : G.AdaptedPresentation) : r.wire i = r.surface.carrier := by
+      rw [r.carrier_eq]
+      exact Set.Subset.antisymm (Set.subset_iUnion _ _) (Set.iUnion_subset (fun j =>
+        (Subsingleton.elim j i) ▸ Set.Subset.rfl))
+    rw [wire_eq_carrier p, wire_eq_carrier q, hs]
+  have hc (i) := (p.singleColor_lift one i).trans (hl.trans (q.singleColor_lift one i).symm)
+  rcases p with ⟨⟨w, _, _, s, _, _, l, c⟩, _, _⟩
+  rcases q with ⟨⟨w', _, _, s', _, _, l', c'⟩, _, _⟩
+  change s = s' at hs
+  change w = w' at hw
+  cases hs
+  cases hw
+  have colors_eq : c = c' := funext (fun i => eq_of_heq (hc i))
+  have lift_eq : l = l' := eq_of_heq hl
+  cases colors_eq
+  cases lift_eq
+  rfl
 
 /-- X l.2025–2028. The width tuple at the original cut levels. -/
 def width (t : Fin G.numCuts) (i : Fin G.numColors) : ℕ :=

@@ -1337,6 +1337,7 @@ private theorem isFunctionField_adjoin_simple {k F : Type*} [Field k] [Field F] 
     exact Subtype.ext hwz ▸ hw
   have hrank : Module.finrank k⟮x₀⟯ k⟮x⟯ = 1 :=
     IntermediateField.finrank_eq_one_iff_eq_top.mpr htop
+  have : Module.Free k⟮x₀⟯ k⟮x⟯ := Module.Free.of_divisionRing _ _
   have : FiniteDimensional k⟮x₀⟯ k⟮x⟯ := Module.finite_of_finrank_pos (hrank ▸ Nat.one_pos)
   exact IsFunctionField.of_finiteDimensional_adjoin hx₀
 

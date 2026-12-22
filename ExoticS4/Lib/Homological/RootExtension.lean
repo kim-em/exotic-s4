@@ -68,7 +68,7 @@ def sumEquiv : (⨁ _ : Finset ι, C.V) ≃ₗ[k] S ⊗[k] C.V :=
 
 @[simp] theorem sumEquiv_symm_apply (z : S ⊗[k] C.V) (I : Finset ι) :
     (R.sumEquiv C).symm z I = R.coeff I z := by
-  simp [sumEquiv, coeff]
+  simp [sumEquiv, coeff, Finsupp.lapply_apply]
 
 /-- The chains whose coefficients all lie in bidegree `(h, q)`. -/
 def deg (h q : ℤ) : Submodule k (S ⊗[k] C.V) :=

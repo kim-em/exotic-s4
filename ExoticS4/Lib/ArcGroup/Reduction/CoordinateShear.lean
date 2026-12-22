@@ -22,7 +22,7 @@ This file builds:
 2. The 2-factor right tensor shear `rightShearEquiv` (`a ⊗ b ↦ Δ(a) * (1 ⊗ b)`) on
    any commutative Hopf algebra `A`.
 3. The signed reversal `revEquiv` from right-associated `Amitsur.cochain A k n` to
-   left-associated `Cohomology.cochains k A k (n + 1)` and the recursive consecutive-ratio
+   left-associated `hochschildCochains k A k (n + 1)` and the recursive consecutive-ratio
    shear `shearEquiv`, together with their equivariance theorems.
 -/
 
@@ -200,11 +200,11 @@ def isoOfEquivariantLinearEquiv {X Y : Type u}
       hom_inv_id := Comodule.Hom.toLinearMap_injective h1
       inv_hom_id := Comodule.Hom.toLinearMap_injective h2 }
 
-/-- Recursive diagonal linear coaction on left-associated `Cohomology.cochains k A k n`. -/
+/-- Recursive diagonal linear coaction on left-associated `hochschildCochains k A k n`. -/
 def cochainCoactLinear {A : Type u} [Ring A] [Bialgebra k A]
     (ρ : A →ₗ[k] A ⊗[k] C) :
-    (n : ℕ) → Comodule.Cohomology.cochains k A k n →ₗ[k]
-      Comodule.Cohomology.cochains k A k n ⊗[k] C
+    (n : ℕ) → Comodule.hochschildCochains k A k n →ₗ[k]
+      Comodule.hochschildCochains k A k n ⊗[k] C
   | 0 => (TensorProduct.mk k k C).flip 1
   | n + 1 => tensorCoactOf (cochainCoactLinear ρ n) ρ
 
@@ -278,14 +278,14 @@ theorem rightShearEquiv_tmul (a b : A) :
   simp [rightShearEquiv, rightShearHom]
 
 /-- Signed reversal linear equivalence from right-associated `Amitsur.cochain A k n` to
-left-associated `Cohomology.cochains k A k (n + 1)`. -/
+left-associated `hochschildCochains k A k (n + 1)`. -/
 def revEquiv : (n : ℕ) →
     Amitsur.cochain (R := k) A k n ≃ₗ[k]
-      Comodule.Cohomology.cochains k A k (n + 1)
+      Comodule.hochschildCochains k A k (n + 1)
   | 0 => TensorProduct.comm k A k
   | n + 1 =>
     let e := TensorProduct.congr (LinearEquiv.refl k A) (revEquiv n) ≪≫ₗ
-      TensorProduct.comm k A (Comodule.Cohomology.cochains k A k (n + 1))
+      TensorProduct.comm k A (Comodule.hochschildCochains k A k (n + 1))
     LinearEquiv.ofLinearMap
       ((-1 : k) ^ (n + 1) • e.toLinearMap)
       ((-1 : k) ^ (n + 1) • e.symm.toLinearMap)
@@ -316,40 +316,40 @@ theorem revEquiv_succ_tmul (n : ℕ) (a : A) (x : Amitsur.cochain (R := k) A k n
 /-- Recursive right-shear linear equivalence transforming `(z₀, …, zₙ)` into consecutive
 ratios `(z₀ z₁⁻¹, …, zₙ₋₁ zₙ⁻¹, zₙ)`. -/
 def shearEquiv : (n : ℕ) →
-    Comodule.Cohomology.cochains k A k (n + 1) ≃ₗ[k]
-      Comodule.Cohomology.cochains k A k n ⊗[k] A
+    Comodule.hochschildCochains k A k (n + 1) ≃ₗ[k]
+      Comodule.hochschildCochains k A k n ⊗[k] A
   | 0 => LinearEquiv.refl k (k ⊗[k] A)
   | n + 1 =>
     TensorProduct.congr (shearEquiv n) (LinearEquiv.refl k A) ≪≫ₗ
-      (TensorProduct.assoc k (Comodule.Cohomology.cochains k A k n) A A ≪≫ₗ
+      (TensorProduct.assoc k (Comodule.hochschildCochains k A k n) A A ≪≫ₗ
       (TensorProduct.congr
-        (LinearEquiv.refl k (Comodule.Cohomology.cochains k A k n))
+        (LinearEquiv.refl k (Comodule.hochschildCochains k A k n))
         (rightShearEquiv k A).toLinearEquiv ≪≫ₗ
-      (TensorProduct.assoc k (Comodule.Cohomology.cochains k A k n) A A).symm))
+      (TensorProduct.assoc k (Comodule.hochschildCochains k A k n) A A).symm))
 
 /-- Degree-zero evaluation of `shearEquiv`. -/
 @[simp]
-theorem shearEquiv_zero (z : Comodule.Cohomology.cochains k A k 1) :
+theorem shearEquiv_zero (z : Comodule.hochschildCochains k A k 1) :
     shearEquiv k A 0 z = z :=
   rfl
 
 /-- Positive-degree evaluation of `shearEquiv` on pure tensors. -/
 @[simp]
 theorem shearEquiv_succ_tmul (n : ℕ)
-    (u : Comodule.Cohomology.cochains k A k (n + 1)) (a : A) :
+    (u : Comodule.hochschildCochains k A k (n + 1)) (a : A) :
     shearEquiv k A (n + 1) (u ⊗ₜ[k] a) =
-      (TensorProduct.assoc k (Comodule.Cohomology.cochains k A k n) A A).symm
+      (TensorProduct.assoc k (Comodule.hochschildCochains k A k n) A A).symm
         ((rightShearEquiv k A).toLinearMap.lTensor
-          (Comodule.Cohomology.cochains k A k n)
-          (TensorProduct.assoc k (Comodule.Cohomology.cochains k A k n) A A
+          (Comodule.hochschildCochains k A k n)
+          (TensorProduct.assoc k (Comodule.hochschildCochains k A k n) A A
             (shearEquiv k A n u ⊗ₜ[k] a))) :=
   rfl
 
 /-- Composite coordinate-shear linear equivalence from `Amitsur.cochain A k n` to
-`Cohomology.cochains k A k n ⊗ A`. -/
+`hochschildCochains k A k n ⊗ A`. -/
 def termShearEquiv (n : ℕ) :
     Amitsur.cochain (R := k) A k n ≃ₗ[k]
-      Comodule.Cohomology.cochains k A k n ⊗[k] A :=
+      Comodule.hochschildCochains k A k n ⊗[k] A :=
   revEquiv k A n ≪≫ₗ shearEquiv k A n
 
 /-- Evaluation of `termShearEquiv`. -/

@@ -62,7 +62,7 @@ private theorem orientUnion (U V : Opens M) (oU : Ori U) (oV : Ori V) (hc : IsPr
     exact map_orientationAt_eq_of_comp_eventuallyEq hf hg (oP := ol) (w := w) (ρ₁ := l) (ρ₂ := r)
       (isOrientationPreservingAt_pullback _ _ _ _ w)
       (by rw [he]; exact isOrientationPreservingAt_pullback _ _ _ _ w)
-      ((hl w).mdifferentiableAt (by simp)) ((hr w).mdifferentiableAt (by simp)) (.of_forall fun _ ↦ rfl)
+      (.of_forall fun _ ↦ rfl)
 
 private def imageOrientation {E H X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace H] {J : ModelWithCorners ℝ E H} [TopologicalSpace X] [ChartedSpace H X]

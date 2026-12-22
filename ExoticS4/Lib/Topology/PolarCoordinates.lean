@@ -4,7 +4,7 @@ Polar coordinates on a three-dimensional parameter family.
 module
 
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Basic
-public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 
 /-!

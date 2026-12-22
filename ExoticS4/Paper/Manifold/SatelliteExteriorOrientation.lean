@@ -1,6 +1,6 @@
 import ExoticS4.Paper.Manifold.SatelliteGluedExterior
 import TauCeti.Geometry.Manifold.RegularValue
-import TauCeti.Geometry.Manifold.Orientation.Sphere
+import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 import TauCeti.Geometry.Manifold.Orientation.Glue
 import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 
@@ -147,8 +147,6 @@ private theorem matchBank {X Y M : Type*} [TopologicalSpace X] [TopologicalSpace
   apply map_orientationAt_eq_of_comp_eventuallyEq hf hg (oP := oA)
     (isOrientationPreservingAt_pullback _ _ _ _ q)
   · rw [he]; exact isOrientationPreservingAt_pullback _ _ _ _ q
-  · exact (hl q).mdifferentiableAt (by simp)
-  · exact (hr q).mdifferentiableAt (by simp)
   · exact Filter.Eventually.of_forall h
 
 section Cover

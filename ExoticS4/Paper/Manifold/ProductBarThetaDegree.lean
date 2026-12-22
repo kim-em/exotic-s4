@@ -3,9 +3,9 @@ module
 public import ExoticS4.Paper.Manifold.ProductBarThetaCollars
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-import TauCeti.Geometry.Manifold.Orientation.Euclidean
+import TauCeti.Geometry.Manifold.Orientation.Euclidean.Basic
 import TauCeti.Geometry.Manifold.Orientation.Prod
-import TauCeti.Geometry.Manifold.Orientation.Sphere
+import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 import TauCeti.Topology.Circle.FreeLoop
 
 /-! # Winding numbers on the rounded band sum of bar 45

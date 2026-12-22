@@ -313,7 +313,7 @@ theorem eventually_regular_centeredDifference {P W : Type*}
     rw [fderiv_centeredDifference_of_divisor_eq_zero hf z hG]
     exact fun w =>
       let ⟨v, hv⟩ := hsurj ((2 * z.2)⁻¹ • w)
-      ⟨v, by simp only [ContinuousLinearMap.smul_apply, hv, smul_smul,
+      ⟨v, by simp only [smul_apply, hv, smul_smul,
         mul_inv_cancel₀ (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hu), one_smul]⟩
 
 end ExoticS4.Movie.ProjectionDividedDifference

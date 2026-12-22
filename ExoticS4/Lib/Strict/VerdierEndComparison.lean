@@ -35,7 +35,7 @@ private theorem kernel_power (u : End A) (v : End B) (n : ℕ) (x : A ⟶ B)
   | 0 => by simpa using h
   | n + 1 =>
     have hδ : endDifference u v x = x ≫ v.asHom := by simp [endDifference, hx]
-    have ih :=  kernel_power u v n (endDifference u v x) h
+    have ih :=  kernel_power u v n (endDifference u v x) (Function.iterate_succ_apply _ n x ▸ h)
       (by simp [hδ, ← assoc, hx])
     by simpa [hδ, pow_succ, assoc] using ih
 
@@ -45,7 +45,8 @@ private theorem cokernel_power (u : End A) (v : End B) (n : ℕ) (x : A ⟶ B)
   match n with
   | 0 => ⟨0, by simpa using h⟩
   | n + 1 =>
-    let ⟨y, hy⟩ := cokernel_power u v n (endDifference u v x) h
+    let ⟨y, hy⟩ := cokernel_power u v n (endDifference u v x)
+      (Function.iterate_succ_apply _ n x ▸ h)
     have eqn : x ≫ (v ^ (n + 1)).asHom - u.asHom ≫ x ≫ (v ^ n).asHom = u.asHom ≫ y := by
       simpa only [endDifference, sub_comp, pow_succ, End.mul_asHom, assoc] using hy
     ⟨y + x ≫ (v ^ n).asHom, by rw [comp_add, ← eqn, sub_add_cancel]⟩

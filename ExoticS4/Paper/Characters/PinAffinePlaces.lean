@@ -31,7 +31,7 @@ and its kernel determines the place (X l.1537–1545). -/
 theorem exists_affine_evaluation (P : Place k F) (hP : P.degree = 1)
     (hR : ∀ r : R, algebraMap R F r ∈ P.integers) :
     ∃ (p : HeightOneSpectrum R) (f : R →ₐ[k] k),
-      P = Place.ofPrime k F p ∧ RingHom.ker f = p.asIdeal := by
+      P = Place.ofPrime k F p ∧ RingHom.ker (f : R →+* k) = p.asIdeal := by
   obtain ⟨p, hp, _⟩ := Valuation.existsUnique_heightOneSpectrum_valuation_eq R
     P.valuation_surjective (fun r ↦ P.mem_integers_iff.mp (hR r))
   have he : P = Place.ofPrime k F p := Place.ext (by rw [Place.valuation_ofPrime, hp])
