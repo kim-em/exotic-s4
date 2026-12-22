@@ -3,6 +3,7 @@ import TauCeti.Algebra.Coalgebra.Comodule.Abelian
 import Mathlib.CategoryTheory.Abelian.Transfer
 import TauCeti.Algebra.AlgebraicGroup.CommHopfAlgCat.SchemePoints
 import TauCeti.AlgebraicGeometry.Modules.Tilde.Basic
+import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Basic
 import TauCeti.Algebra.Coalgebra.Convolution
 
@@ -396,13 +397,18 @@ abbrev atlasPullback (V : Descent k H) (A : CommAlgCat.{u} k) :=
   (Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom (algebraMap k A)))).obj
     (tilde (atlasModule k H V))
 
+/-- Pullback from the point corresponds to extension of scalars (X 4673–4717). -/
+def scalarExtensionIso (M : ModuleCat.{u} k) (A : CommAlgCat.{u} k) :
+    (Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom (algebraMap k A)))).obj (tilde M) ≅
+      tilde (ModuleCat.of A (A ⊗[k] M)) :=
+  (TauCeti.AlgebraicGeometry.tildeFunctorCompPullbackIso
+    (CommRingCat.ofHom (algebraMap k A))).app M ≪≫
+      (tilde.functor (CommRingCat.of A)).mapIso (ModuleCat.extendScalarsAlgebraMapIso M)
+
 private def atlasPullbackIso (V : Descent k H) (A : CommAlgCat.{u} k) :
     atlasPullback k H V A ≅
       (tilde.functor (CommRingCat.of A)).obj (ModuleCat.of A (A ⊗[k] V)) :=
-  (TauCeti.AlgebraicGeometry.tildeFunctorCompPullbackIso
-    (CommRingCat.ofHom (algebraMap k A))).app (atlasModule k H V) ≪≫
-      (tilde.functor (CommRingCat.of A)).mapIso
-        (ModuleCat.extendScalarsAlgebraMapIso (atlasModule k H V))
+  scalarExtensionIso k (atlasModule k H V) A
 
 private def sheafIso (V : Descent k H) {A : CommAlgCat.{u} k}
     (a : scalarExtensionAutomorphisms (V := V) A) :
@@ -455,27 +461,29 @@ theorem schemeAction_mul (V : Descent k H) {A : CommAlgCat.{u} k}
   rw [← Functor.map_comp_assoc]
   rfl
 
-private def tensorBaseChangeIso (V : Descent k H) {A B : CommAlgCat.{u} k}
+private def tensorBaseChangeIso (M : Type u) [AddCommMonoid M] [Module k M]
+    {A B : CommAlgCat.{u} k}
     (φ : A ⟶ B) :
-    (ModuleCat.extendScalars (φ.hom : A →+* B)).obj (ModuleCat.of A (A ⊗[k] V)) ≅
-      ModuleCat.of B (B ⊗[k] V) :=
+    (ModuleCat.extendScalars (φ.hom : A →+* B)).obj (ModuleCat.of A (A ⊗[k] M)) ≅
+      ModuleCat.of B (B ⊗[k] M) :=
   letI : Algebra A B := φ.hom.toRingHom.toAlgebra
   letI : IsScalarTower k A B := IsScalarTower.of_algebraMap_eq' φ.hom.comp_algebraMap.symm
-  ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of A (A ⊗[k] V)) ≪≫
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange k A B B V).toModuleIso
+  ModuleCat.extendScalarsAlgebraMapIso (ModuleCat.of A (A ⊗[k] M)) ≪≫
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange k A B B M).toModuleIso
 
 open scoped ChangeOfRings in
 set_option backward.isDefEq.respectTransparency false in
-private theorem tensorBaseChangeIso_tmul (V : Descent k H) {A B : CommAlgCat.{u} k}
-    (φ : A ⟶ B) (b : B) (z : A ⊗[k] V) :
-    (tensorBaseChangeIso k H V φ).hom (b ⊗ₜ[A, (φ.hom : A →+* B)] z) =
-      b • scalarExtensionMap (V := V) φ z := by
+private theorem tensorBaseChangeIso_tmul (M : Type u) [AddCommMonoid M] [Module k M]
+    {A B : CommAlgCat.{u} k}
+    (φ : A ⟶ B) (b : B) (z : A ⊗[k] M) :
+    (tensorBaseChangeIso k M φ).hom (b ⊗ₜ[A, (φ.hom : A →+* B)] z) =
+      b • scalarExtensionMap (V := M) φ z := by
   let : Algebra A B := φ.hom.toRingHom.toAlgebra
   let : IsScalarTower k A B := IsScalarTower.of_algebraMap_eq' φ.hom.comp_algebraMap.symm
-  change (tensorBaseChangeIso k H V φ).hom (b ⊗ₜ[A, (φ.hom : A →+* B)] z) = _
+  change (tensorBaseChangeIso k M φ).hom (b ⊗ₜ[A, (φ.hom : A →+* B)] z) = _
   rw [tensorBaseChangeIso]
   erw [Iso.trans_hom, ModuleCat.comp_apply, ModuleCat.extendScalarsAlgebraMapIso_hom_tmul]
-  change TensorProduct.AlgebraTensorModule.cancelBaseChange k A B B V (b ⊗ₜ[A] z) = _
+  change TensorProduct.AlgebraTensorModule.cancelBaseChange k A B B M (b ⊗ₜ[A] z) = _
   induction z using TensorProduct.inductionOn with
   | add z₁ z₂ h₁ h₂ => simp only [TensorProduct.tmul_add, map_add, h₁, h₂, smul_add]
   | tmul a v =>
@@ -483,12 +491,102 @@ private theorem tensorBaseChangeIso_tmul (V : Descent k H) {A B : CommAlgCat.{u}
     change (φ.hom a * b) ⊗ₜ[k] v = _
     rw [TensorProduct.smul_tmul', smul_eq_mul, mul_comm b]
 
+private theorem structureMap_comp {A B : CommAlgCat.{u} k} (φ : A ⟶ B) :
+    Spec.map (CommRingCat.ofHom φ.hom.toRingHom) ≫ Spec.map (CommRingCat.ofHom (algebraMap k A)) = Spec.map (CommRingCat.ofHom (algebraMap k B)) := by
+  rw [← Spec.map_comp]
+  exact congrArg (fun f : k →+* B ↦ Spec.map (CommRingCat.ofHom f)) φ.hom.comp_algebraMap
+
+open Scheme.Modules in
+private def iteratedScalarExtensionIso (M : ModuleCat.{u} k) {A B : CommAlgCat.{u} k}
+    (φ : A ⟶ B) :
+    (pullback (Spec.map (CommRingCat.ofHom φ.hom.toRingHom))).obj (tilde (ModuleCat.of A (A ⊗[k] M))) ≅
+      tilde (ModuleCat.of B (B ⊗[k] M)) :=
+  (TauCeti.AlgebraicGeometry.tildeFunctorCompPullbackIso
+    (CommRingCat.ofHom φ.hom.toRingHom)).app (ModuleCat.of A (A ⊗[k] M)) ≪≫
+    (tilde.functor (CommRingCat.of B)).mapIso (tensorBaseChangeIso k M φ)
+
+section PullbackComposition
+
+open Scheme.Modules TauCeti.AlgebraicGeometry
+open scoped ChangeOfRings
+
+set_option maxHeartbeats 800000 in
+-- The adjunction and section functors have several definitionally equal presentations.
+private theorem affine_pullback_comp {R : CommRingCat.{u}} {Y Z : Scheme.{u}}
+    (g : Y ⟶ Spec R) (f : Z ⟶ Y) {gf : Z ⟶ Spec R} (h : f ≫ g = gf)
+    (M : ModuleCat.{u} R) {N : Y.Modules} {P : Z.Modules}
+    (a : (pullback g).obj (tilde M) ⟶ N) (b : (pullback f).obj N ⟶ P)
+    (c : (pullback gf).obj (tilde M) ⟶ P)
+    (e : ∀ m : M, b.app ⊤ (f.pullbackSections N ⊤
+      (a.app ⊤ (g.pullbackSections (tilde M) ⊤ (tilde.toOpen M ⊤ m)))) =
+      c.app ⊤ (gf.pullbackSections (tilde M) ⊤ (tilde.toOpen M ⊤ m))) :
+    (pullbackCongr h).inv.app (tilde M) ≫ (pullbackComp f g).inv.app (tilde M) ≫
+      (pullback f).map a ≫ b = c := by
+  subst gf
+  erw [Category.id_comp]
+  apply ((pullbackPushforwardAdjunction (f ≫ g)).homEquiv (tilde M) P).injective
+  refine TauCeti.AlgebraicGeometry.tilde_hom_ext (M := M) fun m ↦ ?_
+  exact (pullbackComp_inv_comp_app_pullbackSections f g a b ⊤ (tilde.toOpen M ⊤ m)).trans (e m)
+
+set_option maxHeartbeats 800000 in
+-- The proof identifies the section functors for the two successive pullbacks.
+/-- The comparison of affine pullback with scalar extension respects composition when the
+scalar-extension maps agree on the images of the original module (X 4673–4717). -/
+theorem tilde_pullback_comp {R S T : CommRingCat.{u}} (g : R ⟶ S) (f : S ⟶ T)
+    (gf : R ⟶ T) (h : Spec.map f ≫ Spec.map g = Spec.map gf) (M : ModuleCat.{u} R)
+    {N : ModuleCat.{u} S} {P : ModuleCat.{u} T}
+    (a : (ModuleCat.extendScalars g.hom).obj M ⟶ N)
+    (b : (ModuleCat.extendScalars f.hom).obj N ⟶ P)
+    (c : (ModuleCat.extendScalars gf.hom).obj M ⟶ P)
+    (e : ∀ m : M, b ((1 : T) ⊗ₜ[S, f.hom] a ((1 : S) ⊗ₜ[R, g.hom] m)) =
+      c ((1 : T) ⊗ₜ[R, gf.hom] m)) :
+    (pullbackCongr h).inv.app (tilde M) ≫ (pullbackComp (Spec.map f) (Spec.map g)).inv.app
+      (tilde M) ≫
+      (pullback (Spec.map f)).map ((tildeFunctorCompPullbackIso g).hom.app M ≫ tilde.map a) ≫
+      (tildeFunctorCompPullbackIso f).hom.app N ≫ tilde.map b =
+      (tildeFunctorCompPullbackIso gf).hom.app M ≫ tilde.map c := by
+  refine affine_pullback_comp _ _ h M (N := tilde N) (P := tilde P) _ _ _ fun m ↦ ?_
+  have ha := moduleSpecΓFunctor_map_comp_tilde_map g a m
+  have hb := moduleSpecΓFunctor_map_comp_tilde_map f b (a ((1 : S) ⊗ₜ[R, g.hom] m))
+  have hc := moduleSpecΓFunctor_map_comp_tilde_map gf c m
+  rw [e m] at hb
+  exact (congrArg (fun x ↦ moduleSpecΓFunctor.map
+    ((tildeFunctorCompPullbackIso f).hom.app N ≫ tilde.map b)
+    (moduleSpecΓFunctor.map ((pullbackPushforwardAdjunction (Spec.map f)).unit.app (tilde N)) x))
+      ha).trans (hb.trans hc.symm)
+
+end PullbackComposition
+
 open scoped ChangeOfRings in
-private theorem tensorBaseChangeIso_naturality (V : Descent k H) {A B : CommAlgCat.{u} k}
-    (φ : A ⟶ B) (a : scalarExtensionAutomorphisms (V := V) A) :
+private theorem tensorBaseChangeIso_one_tmul (M : ModuleCat.{u} k)
+    {A B : CommAlgCat.{u} k} (φ : A ⟶ B) (m : M) :
+    (tensorBaseChangeIso k M φ).hom
+      ((1 : B) ⊗ₜ[A, (φ.hom : A →+* B)] ((1 : A) ⊗ₜ[k] m)) = (1 : B) ⊗ₜ[k] m := by
+  have h := tensorBaseChangeIso_tmul k M φ 1 ((1 : A) ⊗ₜ[k] m)
+  simpa only [one_smul, scalarExtensionMap_tmul, map_one] using h
+
+open Scheme.Modules in
+set_option maxHeartbeats 400000 in
+private theorem scalarExtensionIso_comp (M : ModuleCat.{u} k) {A B : CommAlgCat.{u} k}
+    (φ : A ⟶ B) :
+    (pullbackCongr (structureMap_comp k φ)).inv.app (tilde M) ≫
+      (pullbackComp (Spec.map (CommRingCat.ofHom φ.hom.toRingHom)) (Spec.map (CommRingCat.ofHom (algebraMap k A)))).inv.app (tilde M) ≫
+      (pullback (Spec.map (CommRingCat.ofHom φ.hom.toRingHom))).map (scalarExtensionIso k M A).hom ≫
+      (iteratedScalarExtensionIso k M φ).hom = (scalarExtensionIso k M B).hom := by
+  have h := tilde_pullback_comp (CommRingCat.ofHom (algebraMap k A))
+    (CommRingCat.ofHom φ.hom.toRingHom) (CommRingCat.ofHom (algebraMap k B))
+    (structureMap_comp k φ) M (ModuleCat.extendScalarsAlgebraMapIso (S := A) M).hom
+    (tensorBaseChangeIso k M φ).hom (ModuleCat.extendScalarsAlgebraMapIso (S := B) M).hom
+    (tensorBaseChangeIso_one_tmul k M φ)
+  exact h
+
+open scoped ChangeOfRings in
+private theorem tensorBaseChangeIso_naturality
+    (M : Type u) [AddCommMonoid M] [Module k M] {A B : CommAlgCat.{u} k}
+    (φ : A ⟶ B) (a : scalarExtensionAutomorphisms (V := M) A) :
     (ModuleCat.extendScalars (φ.hom : A →+* B)).map (ModuleCat.ofHom a.val) ≫
-        (tensorBaseChangeIso k H V φ).hom =
-      (tensorBaseChangeIso k H V φ).hom ≫
+        (tensorBaseChangeIso k M φ).hom =
+      (tensorBaseChangeIso k M φ).hom ≫
         ModuleCat.ofHom (mapScalarExtensionAutomorphisms φ a).val := by
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun t ↦ ?_
@@ -496,17 +594,17 @@ private theorem tensorBaseChangeIso_naturality (V : Descent k H) {A B : CommAlgC
   | add t₁ t₂ h₁ h₂ => erw [map_add, map_add, h₁, h₂]
   | tmul b z =>
     let f : A →+* B := φ.hom
-    let N := ModuleCat.of A (A ⊗[k] V)
+    let N := ModuleCat.of A (A ⊗[k] M)
     let ab : N ⟶ N := ModuleCat.ofHom a.val
     have hmap : (ModuleCat.extendScalars f).map ab (b ⊗ₜ[A, f] z) =
         b ⊗ₜ[A, f] a.val z := rfl
-    change (tensorBaseChangeIso k H V φ).hom
+    change (tensorBaseChangeIso k M φ).hom
         ((ModuleCat.extendScalars f).map ab (b ⊗ₜ[A, f] z)) =
       (mapScalarExtensionAutomorphisms φ a).val
-        ((tensorBaseChangeIso k H V φ).hom (b ⊗ₜ[A, f] z))
+        ((tensorBaseChangeIso k M φ).hom (b ⊗ₜ[A, f] z))
     rw [hmap]
-    have h₁ := tensorBaseChangeIso_tmul k H V φ b (a.val z)
-    have h₂ := tensorBaseChangeIso_tmul k H V φ b z
+    have h₁ := tensorBaseChangeIso_tmul k M φ b (a.val z)
+    have h₂ := tensorBaseChangeIso_tmul k M φ b z
     refine h₁.trans ?_
     refine Eq.trans ?_ (congrArg (mapScalarExtensionAutomorphisms φ a).val h₂.symm)
     let c : B := b
@@ -522,10 +620,47 @@ def restrictAtlasIso (V : Descent k H) {A B : CommAlgCat.{u} k} (φ : A ⟶ B) :
     (Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom φ.hom.toRingHom))).obj
       (atlasPullback k H V A) ≅ atlasPullback k H V B :=
   (Scheme.Modules.pullback _).mapIso (atlasPullbackIso k H V A) ≪≫
-    (TauCeti.AlgebraicGeometry.tildeFunctorCompPullbackIso
-      (CommRingCat.ofHom φ.hom.toRingHom)).app (ModuleCat.of A (A ⊗[k] V)) ≪≫
-    (tilde.functor (CommRingCat.of B)).mapIso (tensorBaseChangeIso k H V φ) ≪≫
+    iteratedScalarExtensionIso k (atlasModule k H V) φ ≪≫
     (atlasPullbackIso k H V B).symm
+
+private theorem pullbackComp_eq_of_inv_comp {C D L : Type*} [Category C] [Category D] [Category L]
+    (F : D ⥤ C) (G : L ⥤ D) (M : L) {X Y : L ⥤ C} {Z : D} {T : C}
+    (i : G ⋙ F ≅ X) (j : X ≅ Y) (Q : G.obj M ≅ Z) (R : F.obj Z ≅ T) (c : Y.obj M ≅ T)
+    (h : j.inv.app M ≫ i.inv.app M ≫ F.map Q.hom ≫ R.hom = c.hom) :
+    F.mapIso Q ≪≫ R ≪≫ c.symm = i.app M ≪≫ j.app M := by
+  apply Iso.ext
+  have hh := (Iso.inv_comp_eq (i.app M)).mp ((Iso.inv_comp_eq (j.app M)).mp h)
+  change F.map Q.hom ≫ R.hom ≫ c.inv = (i.app M).hom ≫ (j.app M).hom
+  erw [← Category.assoc (F.map Q.hom), hh, Category.assoc, Category.assoc, Iso.hom_inv_id,
+    Category.comp_id]
+
+open Scheme.Modules in
+private theorem restrictScalarExtensionIso_eq_pullbackComp
+    (M : ModuleCat.{u} k) {A B : CommAlgCat.{u} k} (φ : A ⟶ B) :
+    (pullback (Spec.map (CommRingCat.ofHom φ.hom.toRingHom))).mapIso
+      (scalarExtensionIso k M A) ≪≫
+      iteratedScalarExtensionIso k M φ ≪≫ (scalarExtensionIso k M B).symm =
+    (pullbackComp (Spec.map (CommRingCat.ofHom φ.hom.toRingHom))
+      (Spec.map (CommRingCat.ofHom (algebraMap k A)))).app (tilde M) ≪≫
+    (pullbackCongr (structureMap_comp k φ)).app (tilde M) :=
+  pullbackComp_eq_of_inv_comp (pullback (Spec.map (CommRingCat.ofHom φ.hom.toRingHom)))
+    (pullback (Spec.map (CommRingCat.ofHom (algebraMap k A)))) (tilde M)
+    (pullbackComp (Spec.map (CommRingCat.ofHom φ.hom.toRingHom))
+      (Spec.map (CommRingCat.ofHom (algebraMap k A))))
+    (pullbackCongr (structureMap_comp k φ)) (scalarExtensionIso k M A)
+    (iteratedScalarExtensionIso k M φ) (scalarExtensionIso k M B)
+    (scalarExtensionIso_comp k M φ)
+
+open Scheme.Modules in
+/-- Cancellation of scalar extension agrees with the canonical composition of pullback
+for the point atlas sheaf (X 4673–4717). -/
+theorem restrictAtlasIso_eq_pullbackComp (V : Descent k H)
+    {A B : CommAlgCat.{u} k} (φ : A ⟶ B) :
+    restrictAtlasIso k H V φ =
+      (pullbackComp (Spec.map (CommRingCat.ofHom φ.hom.toRingHom))
+        (Spec.map (CommRingCat.ofHom (algebraMap k A)))).app (tilde (atlasModule k H V)) ≪≫
+      (pullbackCongr (structureMap_comp k φ)).app (tilde (atlasModule k H V)) :=
+  restrictScalarExtensionIso_eq_pullbackComp k (atlasModule k H V) φ
 
 private theorem map_conjugate_comp {C D E : Type*} [Category C] [Category D] [Category E]
     {F : C ⥤ D} {P : D ⥤ E} {G : C ⥤ E} (τ : F ⋙ P ≅ G)
@@ -550,10 +685,10 @@ private theorem restrictAtlasIso_comm (V : Descent k H) {A B : CommAlgCat.{u} k}
   let d : ModuleCat.of A (A ⊗[k] V) ⟶ ModuleCat.of A (A ⊗[k] V) := ModuleCat.ofHom a.val
   let d' : ModuleCat.of B (B ⊗[k] V) ⟶ ModuleCat.of B (B ⊗[k] V) :=
     ModuleCat.ofHom (mapScalarExtensionAutomorphisms φ a).val
-  have hn := congrArg G.map (tensorBaseChangeIso_naturality k H V φ a)
+  have hn := congrArg G.map (tensorBaseChangeIso_naturality k V φ a)
   simp only [Functor.map_comp] at hn
   exact map_conjugate_comp (TauCeti.AlgebraicGeometry.tildeFunctorCompPullbackIso f)
-    (atlasPullbackIso k H V A) (G.mapIso (tensorBaseChangeIso k H V φ))
+    (atlasPullbackIso k H V A) (G.mapIso (tensorBaseChangeIso k V φ))
     (atlasPullbackIso k H V B) d (G.map d') hn
 
 /-- Given an arrow and an affine scheme map, restricting the arrow pulls back its action
